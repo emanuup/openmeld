@@ -8,7 +8,7 @@
     <a href="https://openmeld.amplify.app/">
       <img src="https://img.shields.io/badge/Probar-OpenMeld-18181b?style=for-the-badge" alt="Probar OpenMeld" />
     </a>
-    <a href="https://youtu.be/A3pOOpqEMKI">
+    <a href="https://youtu.be/61psDDFVpGA">
       <img src="https://img.shields.io/badge/YouTube-Ver_presentación-red?style=for-the-badge&logo=youtube" alt="Ver presentación" />
     </a>
   </p>
