@@ -1,7 +1,19 @@
+
+
 <div align="center">
   <img src="frontend/public/openmeld.svg" alt="Logo de OpenMeld" width="80" height="80" />
   <h1>OpenMeld</h1>
+  <p><strong>El mundo ya escribió el código. Ahora es tu turno de crear.</strong></p>
+  <p>
+    <a href="https://openmeld.amplify.app/">
+      <img src="https://img.shields.io/badge/Probar-OpenMeld-18181b?style=for-the-badge" alt="Probar OpenMeld" />
+    </a>
+    <a href="https://youtu.be/A3pOOpqEMKI">
+      <img src="https://img.shields.io/badge/YouTube-Ver_presentación-red?style=for-the-badge&logo=youtube" alt="Ver presentación" />
+    </a>
+  </p>
 </div>
+
 
 > Describe la herramienta o el negocio digital que quieres crear. Nuestros agentes de IA buscan proyectos de código abierto, los combinan y los convierten en una aplicación funcional y personalizada, que puedes usar o comercializar según sus licencias, sin necesidad de saber programar.
 
