@@ -29,6 +29,9 @@ class Item(BaseModel):
     nombre: str
     descripcion: str = ""
     precio: str = Field(default="", description="precio en quetzales, p. ej. Q25, o vacío si no aplica")
+    categoria: str = Field(default="", description="categoría corta en español, p. ej. Bebidas calientes")
+    foto_en: str = Field(default="", description="2 a 4 palabras en inglés que describan lo que se ve en la foto: "
+                         "objeto + recipiente, p. ej. 'cup of black coffee', 'plate of scrambled eggs'; sin gentilicios")
 
 
 class Requisitos(BaseModel):
