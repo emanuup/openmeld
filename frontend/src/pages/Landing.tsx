@@ -115,7 +115,7 @@ export default function Landing() {
               </Btn>
               <a href="#sistema" className={buttonVariants({ size: "lg", variant: "secondary", className: "oml-cta" })}>Cómo funciona</a>
             </div>
-            <p className="oml-hero-note">No necesitas saber programar para empezar. Hoy puedes probar el flujo para tiendas en línea.</p>
+            <p className="oml-hero-note">No necesitas saber programar para empezar. Hoy puedes probar el flujo con tiendas en línea y páginas para cafeterías, restaurantes, servicios y más.</p>
           </div>
         </section>
 
@@ -123,9 +123,9 @@ export default function Landing() {
           <Reveal><p className="oml-kicker">Tu idea. Tu herramienta. Tu negocio.</p><h2 id="purpose-title">Aprovecha lo que ya existe.</h2><p className="oml-section-lead">Las comunidades de código abierto comparten software que puede reutilizarse según sus licencias. OpenMeld te ayuda a encontrarlo, comprenderlo y adaptarlo antes de gastar tiempo y dinero creando todo de nuevo.</p></Reveal>
           <div className="oml-purpose-grid">
             <article><span>Para ti</span><h3>Una herramienta a tu medida.</h3><p>Adapta una aplicación para tus necesidades y reduce tu dependencia de otros servicios.</p></article>
-            <article><span>Para tu negocio</span><h3>Una base para tu propia marca.</h3><p>Empieza con una tienda en línea y explora qué puedes personalizar y comercializar según sus licencias.</p></article>
+            <article><span>Para tu negocio</span><h3>Una base para tu propia marca.</h3><p>Empieza con una tienda o la página de tu negocio y explora qué puedes personalizar y comercializar según sus licencias.</p></article>
           </div>
-          <p className="oml-section-lead">El prototipo actual se enfoca en tiendas. Sistemas de pedidos, viajes y otras herramientas son parte de nuestra visión futura.</p>
+          <p className="oml-section-lead">El prototipo actual arma tiendas en línea y páginas para negocios locales. Sistemas de pedidos, viajes y otras herramientas son parte de nuestra visión futura.</p>
           <Link to="/nosotros" className="oml-codex-cta">Conoce nuestra visión <ArrowRight size={16}/></Link>
         </section>
 

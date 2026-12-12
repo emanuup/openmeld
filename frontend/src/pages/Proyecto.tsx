@@ -188,7 +188,7 @@ export default function Proyecto() {
         <p className="om-ahora" aria-live="polite">{fraseAmable(eventos, status)}</p>
 
         <div key={status} className="om-stage">
-          {proyecto?.status === "entrevista" && <Entrevista proyecto={proyecto} alResponder={seguir} />}
+          {proyecto?.status === "entrevista" && <Entrevista key={"ronda-" + (proyecto.ronda ?? 1)} proyecto={proyecto} alResponder={seguir} />}
           {proyecto?.status === "esperando_aprobacion" && <Eleccion proyecto={proyecto} alElegir={seguir} />}
           {proyecto?.status === "listo" && <Entrega proyecto={proyecto} />}
           {status === "trabajando" && <Buscando eventos={eventos} />}
@@ -235,7 +235,8 @@ function Entrevista({ proyecto, alResponder }: { proyecto: P; alResponder: () =>
 
   return (
     <form className="om-panel om-chat" onSubmit={enviar}>
-      <h2>Unas preguntas fáciles</h2>
+      <h2>{(proyecto.ronda ?? 1) > 1 ? "Unos detalles más" : "Unas preguntas fáciles"}</h2>
+      {(proyecto.ronda ?? 1) > 1 && <p className="om-agent-line">Gracias. Con tus respuestas ya casi está; solo nos falta esto:</p>}
       <div className="om-thread">
         {preguntas.map((q) => (
           <div key={q.id} className="om-turn">

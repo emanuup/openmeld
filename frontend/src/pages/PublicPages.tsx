@@ -93,7 +93,7 @@ export function Articulo() {
 
 const FAQ = [
   ["¿Qué es OpenMeld?","Una plataforma de agentes que descubre, evalúa y adapta proyectos de código abierto para que puedas comenzar desde una base existente."],
-  ["¿Qué puedo construir hoy?","El MVP actual está enfocado en tiendas en línea para pequeños negocios. Otras categorías forman parte de la visión futura."],
+  ["¿Qué puedo construir hoy?","Hoy: tiendas en línea y páginas para negocios locales (cafeterías, restaurantes, servicios, portafolios, eventos). Otras categorías forman parte de la visión futura."],
   ["¿Necesito saber programar?","No para explorar el flujo inicial: describes tu idea y eliges una base. Algunas personalizaciones, integraciones y revisiones finales pueden necesitar conocimientos técnicos."],
   ["¿Cuánto cuesta?","Las tarifas y los paquetes de créditos todavía no están definidos. No hay pagos habilitados en esta versión."],
   ["¿Puedo comercializar el resultado?","Depende de las licencias del proyecto y sus dependencias, además de las revisiones de seguridad y los requisitos legales de tu negocio."],

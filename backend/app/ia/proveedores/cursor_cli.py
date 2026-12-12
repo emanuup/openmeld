@@ -86,7 +86,8 @@ class CursorCLI(ProveedorCLI):
     def comando(self, system: str, prompt: str, schema: type[BaseModel], max_tokens: int):
         texto = f"{system}\n\n{prompt}{instruccion_esquema(schema)}\n\nNo uses herramientas ni edites archivos; solo responde el JSON."
         # Sin --force: no queremos que escriba en el servidor
-        return ([self.BIN, "-p", texto, "--output-format", "json"], None)
+        # --trust: sin él la CLI pide confirmar la confianza del directorio y falla en modo no interactivo
+        return ([self.BIN, "-p", texto, "--output-format", "json", "--trust"], None)
 
     def extraer(self, salida: str, schema: type[BaseModel]):
         salida = salida.strip()

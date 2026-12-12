@@ -1,0 +1,86 @@
+{
+  "id": "sitios",
+  "nombre": "Sitios para negocios",
+  "que_arma": "una página web para un pequeño negocio (cafetería, restaurante, servicios, portafolio o eventos)",
+  "palabras": [
+    "pagina",
+    "página",
+    "sitio",
+    "web",
+    "landing",
+    "restaurante",
+    "cafeteria",
+    "cafetería",
+    "comedor",
+    "menu",
+    "menú",
+    "portafolio",
+    "portfolio",
+    "servicios",
+    "eventos",
+    "evento",
+    "boda",
+    "salon",
+    "salón",
+    "barberia",
+    "barbería",
+    "clinica",
+    "clínica",
+    "consultorio",
+    "taller",
+    "academia",
+    "hotel",
+    "presentar"
+  ],
+  "busquedas": [
+    "restaurant website react vite in:name,description,topics",
+    "cafe landing page react tailwind in:name,description,topics",
+    "business landing page react vite in:name,description,topics"
+  ],
+  "calificadores": "stars:>=5 archived:false size:<30000",
+  "bases_verificadas": [
+    "themixlyweb/react-restaurant-website-template"
+  ],
+  "archivos_prioritarios": [
+    "index.html",
+    "hero",
+    "header",
+    "about",
+    "menu",
+    "chef",
+    "team",
+    "service",
+    "footer",
+    "pages/index",
+    "app"
+  ],
+  "riesgos_dependencias": {
+    "prisma": "necesita una base de datos",
+    "@prisma/client": "necesita una base de datos",
+    "mongoose": "necesita MongoDB",
+    "pg": "necesita PostgreSQL",
+    "mysql2": "necesita MySQL",
+    "stripe": "procesa pagos (fuera del MVP)",
+    "@stripe/stripe-js": "procesa pagos (fuera del MVP)",
+    "firebase": "necesita una cuenta de Firebase",
+    "@supabase/supabase-js": "necesita una cuenta de Supabase",
+    "next-auth": "necesita configurar autenticación",
+    "@shopify/hydrogen-react": "necesita una cuenta de Shopify"
+  },
+  "fuera_de_alcance": [
+    "reservas reales con base de datos",
+    "pagos en línea",
+    "cuentas de usuario"
+  ],
+  "datos_entrevista": [
+    "nombre del negocio",
+    "qué ofrece (platos, productos o servicios) con precios aproximados en quetzales",
+    "dónde está (ciudad o dirección)",
+    "horario",
+    "contacto o WhatsApp",
+    "historia o lo que lo hace especial",
+    "estilo y colores",
+    "qué fotos quiere mostrar"
+  ],
+  "traducciones_es": {}
+}

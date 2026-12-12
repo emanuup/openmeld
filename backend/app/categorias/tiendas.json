@@ -139,5 +139,14 @@
     "Add To Wishlist": "Agregar a favoritos",
     "View Products": "Ver productos",
     "Shop Now": "Comprar ahora"
-  }
+  },
+  "datos_entrevista": [
+    "nombre del negocio",
+    "productos que vende con precios aproximados en quetzales",
+    "dónde está o a dónde envía",
+    "contacto o WhatsApp",
+    "estilo y colores",
+    "quién le compra",
+    "qué fotos quiere mostrar"
+  ]
 }
