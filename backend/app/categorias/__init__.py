@@ -1,7 +1,7 @@
 """Categorías: lo que cambia de un tipo de aplicación a otro (búsquedas, riesgos, archivos a adaptar).
 
 Los agentes son los mismos para todas; agregar una categoría = agregar un JSON aquí.
-El MVP del Deskathon trae solo «tiendas».
+Trae «tiendas» y «sitios» (páginas de negocio); si nada coincide se usa «sitios».
 """
 import json
 import unicodedata
@@ -22,4 +22,5 @@ def elegir(descripcion: str) -> dict | None:
         n = sum(1 for p in cat["palabras"] if _plano(p) in texto)
         if n > puntos:
             mejor, puntos = cat, n
-    return mejor
+    # Sin coincidencias: una página de negocio es la base más general (antes se rechazaba la idea).
+    return mejor or CATEGORIAS.get("sitios")

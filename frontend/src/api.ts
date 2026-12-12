@@ -56,6 +56,7 @@ export interface Proyecto {
   error?: string;
   events: EventoAgente[];
   preguntas?: Pregunta[];
+  ronda?: number;
   requisitos?: Requisitos;
   candidatos?: Candidato[];
   recomendado?: string | null;

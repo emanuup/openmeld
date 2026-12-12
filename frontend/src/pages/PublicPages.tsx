@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, CheckCircle2, Code2, Compass, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Code2, Compass, ShieldCheck, Wallet } from "lucide-react";
 import { OpenMeldMark } from "@/components/OpenMeldMark";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -64,18 +64,6 @@ export function Nosotros() {
   </Page>;
 }
 
-export function Precio() {
-  return <Page title="Precios">
-    <Hero label="Precios · Versión alpha" title="Invierte en construir lo que realmente necesitas.">Transparente, medible y con tope. Hoy el prototipo es gratis en demo; los planes de créditos vienen después.</Hero>
-    <section className="oml-shell om-public-pricing">
-      <Card className="om-price-feature"><Badge variant="outline" className="self-start">Ahora · Deskathon</Badge><h2>Prototipo gratis en demo.</h2><p>Flujo completo: descubrir, elegir, adaptar y validar una tienda. Límites según el entorno.</p><ul>{["Descubrimiento open source","Licencias y alternativas","Adaptación de la base","Informe y entrega cuando esté"].map(t=><li key={t}><CheckCircle2 size={18}/>{t}</li>)}</ul><StartLink texto="Probar la aplicación"/></Card>
-      <Card className="om-public-card om-price-plan"><Wallet size={28}/><Badge variant="secondary" className="self-start">Próximamente</Badge><h2>Créditos por trabajo de agentes</h2><p>Consumo ligado al trabajo real, con presupuestos para no quemar tokens en bucles.</p><div className="om-price-status"><strong>Tarifas por definir</strong><p>Sin paquetes publicados ni pagos aún. Avisaremos en el repo y en esta página.</p></div><Link to="/faq" className="om-public-link">Preguntas frecuentes <ArrowRight size={16}/></Link></Card>
-    </section>
-    <section className="oml-shell om-public-section"><p className="oml-kicker">Qué queremos controlar</p><h2>Menos incertidumbre en cada proyecto.</h2><div className="om-public-grid three">{[{title:"Consumo visible",text:"Conocer el trabajo de los agentes y el consumo de tokens cuando esté disponible."},{title:"Límites definidos",text:"Acotar la ejecución y evitar ciclos de corrección interminables."},{title:"Tu punto de partida",text:"Poder conservar y continuar el trabajo entregado según sus licencias."}].map(item=><Card className="om-public-card" key={item.title}><h3>{item.title}</h3><p>{item.text}</p></Card>)}</div><p className="om-public-small">Los costes de alojamiento, servicios externos e integraciones pueden ser independientes del trabajo de OpenMeld. El modelo de créditos es una propuesta pendiente de implementación comercial.</p></section>
-    <Closing title="Antes de gastar, descubre." text="Empieza por conocer la base que puedes reutilizar."/>
-  </Page>;
-}
-
 const ARTICLES = [
   { slug:"antes-de-programar", category:"Filosofía", title:"Antes de programar, descubre.", description:"Por qué reutilizar software existente puede darte una mejor ruta antes del vibe coding.", date:"2026-12-11", source:WIKI, sourceLabel:"Leer en la Wiki", number:"01", icon:Compass, paragraphs:[
     ["¿Por qué empezar desde cero?","Hoy podemos crear aplicaciones con inteligencia artificial, pero también terminar consumiendo tokens en correcciones y funcionalidades que otros desarrolladores ya resolvieron. OpenMeld busca empezar por identificar qué soluciones existen."],
@@ -105,7 +93,7 @@ export function Articulo() {
 
 const FAQ = [
   ["¿Qué es OpenMeld?","Una plataforma de agentes que descubre, evalúa y adapta proyectos de código abierto para que puedas comenzar desde una base existente."],
-  ["¿Qué puedo construir hoy?","El MVP actual está enfocado en tiendas en línea para pequeños negocios. Otras categorías forman parte de la visión futura."],
+  ["¿Qué puedo construir hoy?","Hoy: tiendas en línea y páginas para negocios locales (cafeterías, restaurantes, servicios, portafolios, eventos). Otras categorías forman parte de la visión futura."],
   ["¿Necesito saber programar?","No para explorar el flujo inicial: describes tu idea y eliges una base. Algunas personalizaciones, integraciones y revisiones finales pueden necesitar conocimientos técnicos."],
   ["¿Cuánto cuesta?","Las tarifas y los paquetes de créditos todavía no están definidos. No hay pagos habilitados en esta versión."],
   ["¿Puedo comercializar el resultado?","Depende de las licencias del proyecto y sus dependencias, además de las revisiones de seguridad y los requisitos legales de tu negocio."],

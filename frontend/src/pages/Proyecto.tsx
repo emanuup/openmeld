@@ -1,84 +1,71 @@
-import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowUp, MessageCircle, PenLine, Scale, Search, ShieldCheck, type LucideIcon } from "lucide-react";
+import { ArrowUp, Check, Hand, MessageCircle, Paintbrush, Scale, Search, ShieldCheck, type LucideIcon } from "lucide-react";
 import { OpenMeldMark } from "@/components/OpenMeldMark";
-import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Message, MessageContent } from "@/components/ui/message";
 import { Input } from "@/components/ui/input";
 import { api, type Candidato, type EventoAgente, type Proyecto as P, type Resultado } from "../api";
 import "./Proyecto.css";
 
-const FASES: { id: string; etiqueta: string; detalle: string; agentes: readonly string[]; icono: LucideIcon }[] = [
-  { id: "entrevista", etiqueta: "Contarte", detalle: "Tu negocio", agentes: ["Entrevistador"], icono: MessageCircle },
-  { id: "buscar", etiqueta: "Buscar", detalle: "Qué ya existe", agentes: ["Investigador"], icono: Search },
-  { id: "elegir", etiqueta: "Elegir", detalle: "Tú decides", agentes: ["Evaluador", "Tú"], icono: Scale },
-  { id: "adaptar", etiqueta: "Ajustar", detalle: "Tu marca", agentes: ["Adaptador"], icono: PenLine },
-  { id: "probar", etiqueta: "Probar", detalle: "Que abra", agentes: ["Validación", "Tester"], icono: ShieldCheck },
+/* El recorrido: seis pasos contados como los vive el cliente. */
+type Paso = { id: string; etiqueta: string; detalle: string; agentes: readonly string[]; icono: LucideIcon; color: string; quien: string };
+const PASOS: Paso[] = [
+  { id: "entender", etiqueta: "Te entiende", detalle: "Tu negocio", agentes: ["Entrevistador"], icono: MessageCircle, color: "#0a0a0a", quien: "Entrevistador" },
+  { id: "buscar", etiqueta: "Busca lo que ya existe", detalle: "En GitHub", agentes: ["Investigador"], icono: Search, color: "#2563eb", quien: "Investigador" },
+  { id: "calificar", etiqueta: "Califica", detalle: "Permisos y calidad", agentes: ["Evaluador"], icono: Scale, color: "#7c3aed", quien: "Evaluador" },
+  { id: "elegir", etiqueta: "Eliges", detalle: "Tú decides", agentes: ["Tú"], icono: Hand, color: "#ea580c", quien: "Tú" },
+  { id: "adaptar", etiqueta: "Lo hace tuyo", detalle: "Nombre y colores", agentes: ["Adaptador"], icono: Paintbrush, color: "#db2777", quien: "Adaptador" },
+  { id: "probar", etiqueta: "Lo prueba como cliente", detalle: "Que abra", agentes: ["Validación", "Tester"], icono: ShieldCheck, color: "#16a34a", quien: "Validación" },
 ];
-
-const NOMBRES: Record<string, string> = {
-  Entrevistador: "Contarte",
-  Investigador: "Buscar",
-  Evaluador: "Comparar",
-  Tú: "Tú",
-  Adaptador: "Ajustar",
-  Validación: "Probar",
-  Tester: "Revisar",
-};
 
 const TITULOS: Record<string, string> = {
   trabajando: "Estamos en ello",
   entrevista: "Cuéntanos un poco más",
   esperando_aprobacion: "Elige con cuál seguir",
-  listo: "Lista para ver",
+  listo: "¡Tu tienda está lista!",
   error: "Nos detuvimos un momento",
 };
 
-type FaseEstado = "espera" | "activa" | "tuya" | "lista" | "error";
+const NOMBRES: Record<string, string> = { Entrevistador: "Te entiende", Investigador: "Busca", Evaluador: "Califica", Tú: "Tú", Adaptador: "Lo hace tuyo", Validación: "Lo prueba", Tester: "Revisa" };
+
+type PasoEstado = "espera" | "activo" | "tuyo" | "listo" | "error";
 
 function oculto(nombre: string) {
   return /claude|antigravity/i.test(nombre);
 }
 
-function ultimoEstado(eventos: EventoAgente[], agente: string) {
-  for (let i = eventos.length - 1; i >= 0; i--) {
-    if (eventos[i].agente === agente) return eventos[i].estado;
-  }
-  return undefined;
+function limpio(texto: string) {
+  return texto.replace(/\s*\((sin modelo|IA: modo de prueba)[^)]*\)/gi, "").trim();
 }
 
-function indiceActivo(eventos: EventoAgente[], status: string) {
-  if (status === "listo") return FASES.length;
+function pasoDe(agente: string) {
+  return PASOS.findIndex((p) => p.agentes.includes(agente));
+}
+
+function pasoActivo(eventos: EventoAgente[], status: string) {
+  if (status === "listo") return PASOS.length;
   if (status === "entrevista") return 0;
-  if (status === "esperando_aprobacion") return 2;
+  if (status === "esperando_aprobacion") return 3;
   if (status === "error") {
     const err = eventos.find((e) => e.estado === "error");
-    const i = err ? FASES.findIndex((f) => f.agentes.includes(err.agente)) : 0;
-    return i < 0 ? 0 : i;
+    return Math.max(0, err ? pasoDe(err.agente) : 0);
   }
   for (let i = eventos.length - 1; i >= 0; i--) {
-    const idx = FASES.findIndex((f) => f.agentes.includes(eventos[i].agente));
-    if (idx >= 0) return idx;
+    const idx = pasoDe(eventos[i].agente);
+    if (idx < 0) continue;
+    const terminado = PASOS[idx].agentes.every((a) => eventos.some((e) => e.agente === a && e.estado === "listo"));
+    return terminado ? Math.min(idx + 1, PASOS.length - 1) : idx;
   }
   return 0;
 }
 
-function llenado(agentes: readonly string[], eventos: EventoAgente[]) {
-  const listos = agentes.filter((a) => ultimoEstado(eventos, a) === "listo").length;
-  if (listos === agentes.length) return 1;
-  if (listos === 0) return 0.38;
-  return 0.38 + (0.5 * listos) / agentes.length;
-}
-
-function presentar(i: number, activo: number, status: string, base: number): { estado: FaseEstado; fill: number } {
-  if (status === "listo" || i < activo) return { estado: "lista", fill: 1 };
-  if (i > activo) return { estado: "espera", fill: 0 };
-  if (status === "error") return { estado: "error", fill: 0.4 };
-  if (status === "entrevista" || status === "esperando_aprobacion") return { estado: "tuya", fill: 0.72 };
-  if (base >= 1) return { estado: "lista", fill: 1 };
-  return { estado: "activa", fill: base };
+function estadoPaso(i: number, activo: number, status: string): PasoEstado {
+  if (status === "listo" || i < activo) return "listo";
+  if (i > activo) return "espera";
+  if (status === "error") return "error";
+  if (status === "entrevista" || status === "esperando_aprobacion") return "tuyo";
+  return "activo";
 }
 
 function nombreIa(id?: string | null) {
@@ -87,31 +74,50 @@ function nombreIa(id?: string | null) {
   return null;
 }
 
-function fraseAmable(eventos: EventoAgente[], status: string) {
-  if (status === "error") return "No pudimos seguir. El motivo está aquí abajo.";
-  if (status === "entrevista") return "Responde como puedas. Con una frase basta.";
-  if (status === "esperando_aprobacion") return "Elige la que más se parezca a tu negocio.";
-  if (status === "listo") return "Ya puedes verla, o llevártela.";
-  const ultimo = [...eventos].reverse().find((e) => !oculto(e.agente));
-  if (!ultimo) return "Un momento, estamos empezando…";
-  if (ultimo.estado === "error") return ultimo.mensaje;
-  if (ultimo.agente === "Entrevistador") return ultimo.estado === "pregunta" ? "Te dejamos unas preguntas fáciles." : "Estamos leyendo lo que contaste…";
-  if (ultimo.agente === "Investigador") return ultimo.estado === "listo" ? "Ya hay opciones parecidas." : "Buscando algo que ya se parezca…";
-  if (ultimo.agente === "Evaluador") return ultimo.estado === "listo" ? "Ya puedes comparar." : "Mirando cuál te conviene…";
-  if (ultimo.agente === "Tú") return "Te toca elegir.";
-  if (ultimo.agente === "Adaptador") return ultimo.estado === "listo" ? "Ya tiene tu marca." : "Poniéndole tu nombre y tus textos…";
-  if (ultimo.agente === "Validación") return ultimo.estado === "listo" ? "La prueba principal ya pasó." : "Probando que abra bien…";
-  if (ultimo.agente === "Tester") return ultimo.estado === "listo" ? "Ya tenemos el resultado." : "Revisando cómo quedó…";
-  return "Seguimos con tu proyecto…";
+/* Lo que dice el agente del paso, en sus palabras (el último mensaje real que mandó). */
+function narracion(eventos: EventoAgente[], status: string, activo: number, proyecto: P | null): { paso: Paso; texto: string } {
+  const paso = PASOS[Math.min(activo, PASOS.length - 1)];
+  const visibles = eventos.filter((e) => !oculto(e.agente));
+  const ultimo = visibles[visibles.length - 1];
+  if (status === "error") return { paso, texto: limpio(eventos.find((e) => e.estado === "error")?.mensaje || proyecto?.error || "Algo se detuvo.") };
+  if (status === "entrevista") return { paso: PASOS[0], texto: "Te dejo unas preguntas fáciles. Con una frase basta en cada una." };
+  if (status === "esperando_aprobacion") {
+    const ev = [...visibles].reverse().find((e) => e.agente === "Evaluador");
+    return { paso: PASOS[2], texto: ev ? `${limpio(ev.mensaje)}. ¿Cuál usamos?` : "Elige la que más se parezca a tu negocio." };
+  }
+  if (status === "listo") {
+    const ev = [...visibles].reverse().find((e) => e.agente === "Tester" || e.agente === "Validación");
+    return { paso: PASOS[5], texto: ev ? limpio(ev.mensaje) : "Ya puedes verla, o llevártela." };
+  }
+  if (!ultimo) return { paso, texto: "Un momento, estamos empezando…" };
+  const idx = pasoDe(ultimo.agente);
+  return { paso: idx >= 0 ? PASOS[idx] : paso, texto: limpio(ultimo.mensaje) };
 }
 
-const DETALLE: Record<FaseEstado, string> = {
-  espera: "en espera",
-  activa: "en curso",
-  tuya: "te toca",
-  lista: "listo",
-  error: "se detuvo",
-};
+function numero(eventos: EventoAgente[], agente: string, patron: RegExp) {
+  for (let i = eventos.length - 1; i >= 0; i--) {
+    if (eventos[i].agente !== agente) continue;
+    const m = eventos[i].mensaje.match(patron);
+    if (m) return Number(m[1]);
+  }
+  return null;
+}
+
+function cifras(eventos: EventoAgente[], proyecto: P | null) {
+  const validacion = proyecto?.validacion ?? [];
+  if (validacion.length) {
+    const bien = validacion.filter((r) => r.estado === "ok").length;
+    const cambios = (proyecto?.adaptacion?.cambios ?? []).filter((c) => c.aplicado).length;
+    return [
+      { valor: bien, total: validacion.length, texto: "pruebas bien" },
+      { valor: cambios, texto: "cambios para hacerla tuya" },
+    ];
+  }
+  return [
+    { valor: numero(eventos, "Investigador", /(\d+)\s+proyectos?/i), texto: "proyectos encontrados" },
+    { valor: numero(eventos, "Investigador", /(\d+)\s+búsquedas?/i), texto: "búsquedas en GitHub" },
+  ];
+}
 
 export default function Proyecto() {
   const { id = "" } = useParams();
@@ -139,13 +145,14 @@ export default function Proyecto() {
   const seguir = () => { if (proyecto) setProyecto({ ...proyecto, status: "trabajando" }); setRonda((r) => r + 1); };
   const error = eventos.find((e) => e.estado === "error");
   const status = !proyecto || proyecto.status === "trabajando" ? (error ? "error" : "trabajando") : proyecto.status;
-  const activo = indiceActivo(eventos, status);
-  const progreso = status === "listo" ? 1 : activo / (FASES.length - 1);
+  const activo = pasoActivo(eventos, status);
   const ia = nombreIa(proyecto?.proveedor_ia);
+  const voz = narracion(eventos, status, activo, proyecto);
+  const llenado = Math.min(activo, PASOS.length - 1) / (PASOS.length - 1);
 
   return (
     <main className="om-work">
-      <div className="om-col">
+      <div className="om-col om-col-ancha">
         <header className="om-top">
           <Link to="/" className="om-wordmark"><OpenMeldMark size={20}/>OpenMeld</Link>
           <p className="om-top-meta">
@@ -155,46 +162,56 @@ export default function Proyecto() {
           </p>
         </header>
 
-        <div className="om-progress-slot">
-          <Progress value={Math.round(progreso * 100)} className="w-full">
-            <ProgressLabel>Avance</ProgressLabel>
-            <ProgressValue />
-          </Progress>
-        </div>
+        <h1>{TITULOS[status] ?? "Tu proyecto"}</h1>
 
-        <div className="om-rail-wrap" role="group" aria-label="Fases del proyecto" style={{ "--om-progreso": String(progreso) } as CSSProperties}>
-          <span className="om-rail-track" aria-hidden="true" />
-          <span className="om-rail-bar" aria-hidden="true" />
-          <ol className="om-rail">
-            {FASES.map((fase, i) => {
-              const vista = presentar(i, activo, status, llenado(fase.agentes, eventos));
-              const Icono = fase.icono;
-              const detalle = vista.estado === "tuya" ? "Ahora tú" : vista.estado === "activa" ? "En curso" : vista.estado === "error" ? "Se detuvo" : fase.detalle;
+        <div className="om-r-track" role="group" aria-label="Pasos de tu proyecto" style={{ "--om-r-fill": String(llenado) } as CSSProperties}>
+          <span className="om-r-rail" aria-hidden="true" />
+          <span className="om-r-bar" aria-hidden="true" />
+          <ol>
+            {PASOS.map((paso, i) => {
+              const est = estadoPaso(i, activo, status);
+              const Icono = paso.icono;
               return (
-                <li key={fase.id} className={`om-fase is-${vista.estado}`} aria-current={vista.estado === "activa" || vista.estado === "tuya" ? "step" : undefined}>
-                  <span className="om-fase-icono" style={{ "--om-fill": String(vista.fill) } as CSSProperties}>
-                    <span className="om-fase-level" />
-                    <Icono className="om-fase-glyph" strokeWidth={1.5} aria-hidden="true" />
+                <li key={paso.id} className={`om-r-paso is-${est}`} aria-current={est === "activo" || est === "tuyo" ? "step" : undefined}>
+                  <span className="om-r-nodo">
+                    {est === "listo" ? <Check className="om-r-check" strokeWidth={2.6} aria-hidden="true" /> : <Icono strokeWidth={2} aria-hidden="true" />}
                   </span>
-                  <span className="om-fase-nombre">{fase.etiqueta}<span className="sr-only">, {DETALLE[vista.estado]}</span></span>
-                  <span className="om-fase-detalle">{detalle}</span>
+                  <span className="om-r-nombre">{paso.etiqueta}</span>
+                  <span className="om-r-detalle">{est === "tuyo" ? "Te toca" : est === "activo" ? "Ahora" : est === "error" ? "Se detuvo" : paso.detalle}</span>
                 </li>
               );
             })}
           </ol>
         </div>
 
-        <h1>{TITULOS[status] ?? "Tu proyecto"}</h1>
-        <p className="om-ahora" aria-live="polite">{fraseAmable(eventos, status)}</p>
+        <div className={`om-r-escena ${status === "listo" ? "is-final" : status === "esperando_aprobacion" ? "is-elegir" : ""}`}>
+          <div key={`${status}-${activo}`} className="om-r-lienzo">
+            {proyecto?.status === "entrevista" && <Entrevista key={"ronda-" + (proyecto.ronda ?? 1)} proyecto={proyecto} alResponder={seguir} />}
+            {proyecto?.status === "esperando_aprobacion" && <Eleccion proyecto={proyecto} alElegir={seguir} />}
+            {proyecto?.status === "listo" && <Entrega proyecto={proyecto} />}
+            {status === "trabajando" && <EscenaTrabajo paso={activo} proyecto={proyecto} />}
+            {status === "error" && <p className="om-error" role="alert">{error?.mensaje || proyecto?.error || "Algo se detuvo."}</p>}
+          </div>
 
-        <div key={status} className="om-stage">
-          {proyecto?.status === "entrevista" && <Entrevista proyecto={proyecto} alResponder={seguir} />}
-          {proyecto?.status === "esperando_aprobacion" && <Eleccion proyecto={proyecto} alElegir={seguir} />}
-          {proyecto?.status === "listo" && <Entrega proyecto={proyecto} />}
-          {status === "trabajando" && <Buscando eventos={eventos} />}
-          {status === "error" && <p className="om-error" role="alert">{error?.mensaje || proyecto?.error || "Algo se detuvo."}</p>}
+          <aside className="om-r-voz" aria-live="polite">
+            <div className="om-r-quien">
+              <Avatar paso={voz.paso} />
+              <div><strong>{voz.paso.quien}</strong><span>{voz.paso.etiqueta}</span></div>
+            </div>
+            <Escribe texto={voz.texto} />
+            {cifras(eventos, proyecto).some((c) => c.valor !== null) && <div className="om-r-cifras">
+              {cifras(eventos, proyecto).map((c) => (
+                <div key={c.texto} className="om-r-cifra">
+                  <strong>{c.valor === null ? "—" : <Cuenta a={c.valor} />}{"total" in c && c.total ? <small> de {c.total}</small> : null}</strong>
+                  <span>{c.texto}</span>
+                </div>
+              ))}
+            </div>}
+            {status === "trabajando" && <p className="om-espera">Puedes dejar esta ventana abierta.</p>}
+          </aside>
         </div>
 
+        {proyecto?.status === "listo" && <Detalles proyecto={proyecto} />}
         <Bitacora eventos={eventos} />
         {proyecto?.requisitos && <RequisitosVista r={proyecto.requisitos} />}
       </div>
@@ -202,20 +219,117 @@ export default function Proyecto() {
   );
 }
 
-function Buscando({ eventos }: { eventos: EventoAgente[] }) {
-  const ultimo = [...eventos].reverse().find((e) => !oculto(e.agente));
-  const pista = ultimo?.mensaje || "Buscando bases open source…";
+function Avatar({ paso }: { paso: Paso }) {
+  const Icono = paso.icono;
+  return <span className="om-r-ava" style={{ background: paso.color }}><Icono strokeWidth={2.2} aria-hidden="true" /></span>;
+}
+
+/* El texto del agente aparece letra a letra. */
+function Escribe({ texto }: { texto: string }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    setN(0);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setN(texto.length); return; }
+    const t = setInterval(() => setN((v) => { if (v >= texto.length) { clearInterval(t); return v; } return v + 1; }), 22);
+    return () => clearInterval(t);
+  }, [texto]);
+  return <p className="om-r-burbuja">{texto.slice(0, n)}{n < texto.length && <i className="om-r-cursor" aria-hidden="true" />}</p>;
+}
+
+/* Los números suben desde el valor anterior. */
+function Cuenta({ a }: { a: number }) {
+  const [v, setV] = useState(0);
+  const desde = useRef(0);
+  useEffect(() => {
+    const ini = desde.current, t0 = performance.now(), dur = 900;
+    let raf = 0;
+    const paso = (t: number) => {
+      const k = Math.min(1, (t - t0) / dur);
+      setV(Math.round(ini + (a - ini) * (1 - (1 - k) ** 3)));
+      if (k < 1) raf = requestAnimationFrame(paso); else desde.current = a;
+    };
+    raf = requestAnimationFrame(paso);
+    return () => cancelAnimationFrame(raf);
+  }, [a]);
+  return <>{v}</>;
+}
+
+/* Dibujo de una tienda en miniatura. */
+function Tienda({ color = "#18181b", fondo = "#eef2ff", nombre }: { color?: string; fondo?: string; nombre?: string }) {
   return (
-    <div className="om-buscar" aria-live="polite">
-      <div className="om-scan" aria-hidden="true" />
-      <p className="om-buscar-msg">{pista}</p>
-      <div className="om-buscar-skel">
-        <Skeleton className="h-4 w-[72%]" />
-        <Skeleton className="h-4 w-[58%]" />
-        <Skeleton className="h-4 w-[84%]" />
-        <Skeleton className="mt-2 h-20 w-full rounded-xl" />
+    <div className="om-r-tienda" style={{ "--c": color, "--c2": fondo } as CSSProperties}>
+      <div className="om-r-tienda-h"><i>{nombre}</i><i /></div>
+      <div className="om-r-tienda-hero" />
+      <div className="om-r-tienda-grid"><i /><i /><i /></div>
+    </div>
+  );
+}
+
+const TONOS = [["#111111", "#e7efff"], ["#1e3a8a", "#e0f2fe"], ["#7c2d12", "#ffedd5"], ["#334155", "#f1f5f9"], ["#065f46", "#d1fae5"], ["#4c1d95", "#ede9fe"], ["#9f1239", "#ffe4e6"], ["#0f766e", "#ccfbf1"]];
+function tono(texto: string) {
+  let h = 0;
+  for (const ch of texto) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return TONOS[h % TONOS.length];
+}
+
+/* La escena grande: enseña lo que hace el agente en este momento. */
+function EscenaTrabajo({ paso, proyecto }: { paso: number; proyecto: P | null }) {
+  const req = proyecto?.requisitos;
+  if (paso === 0) {
+    const palabras = (proyecto?.descripcion ?? "").split(/[,.;]/).map((s) => s.trim()).filter(Boolean).slice(0, 4);
+    return (
+      <div className="om-r-centro">
+        <p className="om-r-rotulo">Leyendo lo que nos contaste</p>
+        <div className="om-r-chips">{(palabras.length ? palabras : ["Tu idea"]).map((p, i) => <span key={p} className="om-r-chip om-r-pop" style={{ animationDelay: `${i * 90}ms` }}>{p}</span>)}</div>
       </div>
-      <p className="om-espera">Puedes dejar esta página abierta.</p>
+    );
+  }
+  if (paso === 1) {
+    return (
+      <div className="om-r-buscar">
+        <span className="om-r-lupa" aria-hidden="true" />
+        <div className="om-r-repos">
+          {TONOS.map(([c, f], i) => (
+            <div key={c} className="om-r-repo om-r-entra" style={{ animationDelay: `${i * 140}ms` }}><Tienda color={c} fondo={f} /></div>
+          ))}
+        </div>
+        <p className="om-r-rotulo">Buscando tiendas que ya funcionan</p>
+      </div>
+    );
+  }
+  if (paso === 2) {
+    return (
+      <div className="om-r-centro om-r-medir">
+        {["Licencia: ¿se puede vender?", "Mantenimiento: ¿está al día?", "Riesgos: ¿es segura?"].map((t, i) => (
+          <div key={t} className="om-r-fila om-r-entra" style={{ animationDelay: `${i * 120}ms` }}>
+            <span>{t}</span>
+            <span className="om-r-medidor"><i style={{ animationDelay: `${i * 300}ms` }} /></span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (paso === 4) {
+    const color = req?.colores?.[0] ?? "#2563eb";
+    return (
+      <div className="om-r-centro">
+        <div className="om-r-antes-despues">
+          <Tienda color="#18181b" fondo="#f4f4f5" />
+          <span className="om-r-flecha" aria-hidden="true">→</span>
+          <div className="om-r-pop" style={{ animationDelay: "500ms" }}><Tienda color={color} fondo="#eef2ff" nombre={req?.nombre_negocio} /></div>
+        </div>
+        <p className="om-r-rotulo">Poniéndole tu nombre, tus textos y tus colores</p>
+      </div>
+    );
+  }
+  return (
+    <div className="om-r-centro">
+      <ul className="om-r-pruebas">
+        {["Instala y construye la tienda", "Abre la tienda", "Abre un producto", "Agrega al carrito", "Revisa que no haya errores"].map((t, i) => (
+          <li key={t} style={{ animationDelay: `${i * 0.9}s` }}><i />{t}</li>
+        ))}
+      </ul>
+      <p className="om-r-rotulo">Probándola como lo haría un cliente</p>
     </div>
   );
 }
@@ -235,7 +349,8 @@ function Entrevista({ proyecto, alResponder }: { proyecto: P; alResponder: () =>
 
   return (
     <form className="om-panel om-chat" onSubmit={enviar}>
-      <h2>Unas preguntas fáciles</h2>
+      <h2>{(proyecto.ronda ?? 1) > 1 ? "Unos detalles más" : "Unas preguntas fáciles"}</h2>
+      {(proyecto.ronda ?? 1) > 1 && <p className="om-agent-line">Gracias. Con tus respuestas ya casi está; solo nos falta esto:</p>}
       <div className="om-thread">
         {preguntas.map((q) => (
           <div key={q.id} className="om-turn">
@@ -273,73 +388,90 @@ function Entrevista({ proyecto, alResponder }: { proyecto: P; alResponder: () =>
   );
 }
 
-function Eleccion({ proyecto, alElegir }: { proyecto: P; alElegir: () => void }) {
-  const [elegido, setElegido] = useState(proyecto.recomendado ?? "");
-  const [enviando, setEnviando] = useState(false);
-  const [error, setError] = useState("");
-  const actual = (proyecto.candidatos ?? []).find((c) => c.repo === elegido);
 
-  async function aprobar() {
-    setEnviando(true);
+function corto(texto: string, max: number) {
+  const t = texto.replace(/\s+/g, " ").trim();
+  return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
+}
+
+const LIBRES = /^(mit|apache|bsd|isc|0bsd|unlicense|zlib|mpl)/i;
+
+function Eleccion({ proyecto, alElegir }: { proyecto: P; alElegir: () => void }) {
+  const [enviando, setEnviando] = useState("");
+  const [error, setError] = useState("");
+  const todos = proyecto.candidatos ?? [];
+  const usables = todos.filter((c) => !c.excluido).sort((a, b) => Number(b.repo === proyecto.recomendado) - Number(a.repo === proyecto.recomendado) || b.puntos - a.puntos);
+  const top = usables.slice(0, 3);
+  const resto = [...usables.slice(3), ...todos.filter((c) => c.excluido)];
+
+  async function usar(repo: string) {
+    setEnviando(repo);
     try {
-      await api.aprobar(proyecto.id, elegido);
+      await api.aprobar(proyecto.id, repo);
       alElegir();
     } catch (e) {
       setError((e as Error).message);
-      setEnviando(false);
+      setEnviando("");
     }
   }
 
   return (
-    <section className="om-panel">
-      <h2>Estas se parecen</h2>
-      {proyecto.por_que && <p className="om-nota">{proyecto.por_que}</p>}
-      <ul className="om-opciones">
-        {(proyecto.candidatos ?? []).map((c) => (
-          <CandidatoVista key={c.repo} c={c} marcado={elegido === c.repo} alMarcar={() => setElegido(c.repo)} />
+    <section className="om-r-elegir">
+      <ul className="om-r-cartas">
+        {top.map((c, i) => (
+          <Carta key={c.repo} c={c} mejor={c.repo === proyecto.recomendado} orden={i} enviando={enviando} alUsar={() => usar(c.repo)} />
         ))}
       </ul>
-      <div className="om-acciones">
-        <button type="button" className="om-btn" disabled={!elegido || !!actual?.excluido || enviando} onClick={aprobar}>
-          {enviando ? "Ajustando…" : "Seguir con esta"}
-        </button>
-      </div>
+      {!!resto.length && (
+        <details className="om-details om-r-resto">
+          <summary>Ver las otras {resto.length}</summary>
+          <ul>
+            {resto.map((c) => (
+              <li key={c.repo}>
+                <strong>{c.repo}</strong>
+                {c.excluido ? <span className="om-aviso-txt">No se puede usar: {corto(c.razon_exclusion ?? "", 120)}</span> : <span>{c.puntos}/100 · {c.licencia}</span>}
+                {!c.excluido && <button type="button" className="om-btn-suave" disabled={!!enviando} onClick={() => usar(c.repo)}>Usar esta</button>}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <p className="om-nota">Hacemos una copia y la ajustamos. El original no se toca.</p>
       {error && <p className="om-error">{error}</p>}
     </section>
   );
 }
 
-function CandidatoVista({ c, marcado, alMarcar }: { c: Candidato; marcado: boolean; alMarcar: () => void }) {
+function Carta({ c, mejor, orden, enviando, alUsar }: { c: Candidato; mejor: boolean; orden: number; enviando: string; alUsar: () => void }) {
+  const [color, fondo] = tono(c.repo);
+  const libre = LIBRES.test(c.licencia);
+  const corto_ = c.repo.split("/").pop() ?? c.repo;
   return (
-    <li className={`om-opcion ${marcado ? "marcada" : ""} ${c.excluido ? "excluida" : ""}`}>
-      <label>
-        <input type="radio" name="base" checked={marcado} disabled={c.excluido} onChange={alMarcar} />
+    <li className={`om-r-carta om-r-entra ${mejor ? "is-mejor" : ""}`} style={{ animationDelay: `${orden * 90}ms` }}>
+      {mejor && <span className="om-r-cinta">Recomendada</span>}
+      <Tienda color={color} fondo={fondo} />
+      <div className="om-r-carta-cabeza">
         <div>
-          <div className="cabeza">
-            <strong>{c.repo}</strong>
-            {c.recomendado && <span className="om-insignia">La que más encaja</span>}
-            {c.verificada && <span className="om-insignia-suave">Ya la probamos</span>}
-            {!c.excluido && <span className="om-puntos">{c.puntos}/100</span>}
-          </div>
-          <p>{c.descripcion || "Sin descripción"}</p>
-          <div className="om-meta">
-            <span className="om-lic">{c.licencia}</span>
-            <span aria-label={`${c.estrellas} estrellas`}>★ {c.estrellas}</span>
-            <span>último cambio {c.ultimo_cambio}</span>
-            <a href={c.url} target="_blank" rel="noreferrer">ver en GitHub</a>
-          </div>
-          {c.excluido ? (
-            <span className="om-aviso-txt">No se puede usar: {c.razon_exclusion}</span>
-          ) : (
-            <ul className="om-criterios">
-              {c.criterios.map((k) => (
-                <li key={k.nombre} className={k.ok ? "ok" : "mal"}><span>{k.ok ? "✓" : "!"}</span> {k.nombre}: {k.detalle}</li>
-              ))}
-            </ul>
-          )}
+          <strong title={c.repo}>{corto_}</strong>
+          <a href={c.url} target="_blank" rel="noreferrer">{c.repo.split("/")[0]} · ★ {c.estrellas}</a>
         </div>
-      </label>
+        <span className="om-r-anillo" style={{ "--p": c.puntos } as CSSProperties}><b>{c.puntos}</b></span>
+      </div>
+      <p className="om-r-carta-desc">{corto(c.descripcion || "Sin descripción", 110)}</p>
+      <div className="om-r-chips">
+        <span className={`om-r-chip ${libre ? "is-ok" : "is-aviso"}`}>{libre ? "Puedes venderla" : "Revisa los permisos"} · {c.licencia}</span>
+        <span className="om-r-chip">Último cambio {c.ultimo_cambio}</span>
+        {c.verificada && <span className="om-r-chip is-ok">Ya la probamos</span>}
+      </div>
+      <details className="om-r-porque">
+        <summary>Por qué</summary>
+        <ul>
+          {c.criterios.map((k) => <li key={k.nombre} className={k.ok ? "ok" : "mal"}><span>{k.ok ? "✓" : "!"}</span> {k.nombre}: {corto(k.detalle, 120)}</li>)}
+        </ul>
+      </details>
+      <button type="button" className={`om-r-usar ${mejor ? "is-mejor" : ""}`} disabled={!!enviando} onClick={alUsar}>
+        {enviando === c.repo ? "Empezando…" : "Usar esta"}
+      </button>
     </li>
   );
 }
@@ -348,24 +480,29 @@ const ICONO = { ok: "✓", aviso: "!", fallo: "✗", omitida: "–" };
 const VEREDICTO = { funciona: "Funciona", funciona_con_avisos: "Funciona, con avisos", no_funciona: "Todavía no abre bien" };
 
 function Entrega({ proyecto }: { proyecto: P }) {
-  const cambios = [...(proyecto.adaptacion?.cambios ?? []), ...(proyecto.adaptacion?.vista_previa ?? [])];
   return (
-    <section className="om-panel">
-      <h2 className={`om-veredicto ${proyecto.veredicto ?? "no_funciona"}`}>{VEREDICTO[proyecto.veredicto ?? "no_funciona"]}</h2>
-      <p className="om-nota">{proyecto.informe?.resumen}</p>
-      <div className="om-acciones">
-        {proyecto.vista_previa && (
-          <a className="om-btn" href={api.previaUrl(proyecto.vista_previa)} target="_blank" rel="noreferrer">Abrir vista previa</a>
-        )}
-        {proyecto.entrega && <a className="om-btn-suave" href={api.entregaUrl(proyecto.id)}>Descargar tu proyecto (.zip)</a>}
-        <button type="button" className="om-btn-suave" disabled title="El conector de Vercel está en camino">Desplegar en Vercel · pronto</button>
+    <section className="om-r-entrega">
+      <div className="om-r-entrega-cabeza">
+        <span className={`om-veredicto ${proyecto.veredicto ?? "no_funciona"}`}>{VEREDICTO[proyecto.veredicto ?? "no_funciona"]}</span>
+        <div className="om-acciones">
+          {proyecto.vista_previa && <a className="om-r-usar is-mejor" href={api.previaUrl(proyecto.vista_previa)} target="_blank" rel="noreferrer">Ver mi tienda</a>}
+          {proyecto.entrega && <a className="om-btn-suave" href={api.entregaUrl(proyecto.id)}>Descargar (.zip)</a>}
+        </div>
       </div>
-      {proyecto.vista_previa && (
-        <iframe className="om-previa" src={api.previaUrl(proyecto.vista_previa)} title="Vista previa" />
-      )}
+      {proyecto.vista_previa
+        ? <iframe className="om-r-previa om-r-pop" src={api.previaUrl(proyecto.vista_previa)} title="Vista previa de tu tienda" />
+        : <p className="om-nota">{proyecto.informe?.resumen}</p>}
+    </section>
+  );
+}
 
-      <div className="om-bloque">
-        <h3>Qué revisamos</h3>
+function Detalles({ proyecto }: { proyecto: P }) {
+  const cambios = [...(proyecto.adaptacion?.cambios ?? []), ...(proyecto.adaptacion?.vista_previa ?? [])];
+  const problemas = proyecto.informe?.problemas ?? [];
+  return (
+    <div className="om-r-detalles">
+      <details className="om-details" open>
+        <summary>Qué revisamos</summary>
         <p className="om-nota">Partimos de {proyecto.base}.</p>
         <ul className="om-checks">
           {(proyecto.validacion ?? []).map((r: Resultado) => (
@@ -378,21 +515,17 @@ function Entrega({ proyecto }: { proyecto: P }) {
             </li>
           ))}
         </ul>
-      </div>
-
-      {!!proyecto.informe?.problemas.length && (
-        <div className="om-bloque">
-          <h3>Qué habría que retocar</h3>
+      </details>
+      {!!problemas.length && (
+        <details className="om-details">
+          <summary>Qué habría que retocar ({problemas.length})</summary>
           <ul className="om-lista">
-            {proyecto.informe.problemas.map((p, i) => (
-              <li key={i} className={p.gravedad}><strong>{p.problema}</strong><p>{p.correccion}</p></li>
-            ))}
+            {problemas.map((p, i) => <li key={i} className={p.gravedad}><strong>{p.problema}</strong><p>{p.correccion}</p></li>)}
           </ul>
-        </div>
+        </details>
       )}
-
-      <div className="om-bloque">
-        <h3>Qué le cambiamos {proyecto.adaptacion?.corregido && <small>(hubo que rehacer una parte)</small>}</h3>
+      <details className="om-details">
+        <summary>Qué le cambiamos ({cambios.length}){proyecto.adaptacion?.corregido ? " · hubo que rehacer una parte" : ""}</summary>
         <ul className="om-lista">
           {cambios.map((c, i) => (
             <li key={i} className={c.aplicado ? "ok" : "mal"}>
@@ -400,13 +533,13 @@ function Entrega({ proyecto }: { proyecto: P }) {
             </li>
           ))}
         </ul>
-      </div>
+      </details>
       <p className="om-nota">
         {proyecto.uso.llamadas
           ? `Usamos ${proyecto.uso.llamadas} pasadas, ${(proyecto.uso.entrada + proyecto.uso.salida).toLocaleString()} de ${proyecto.uso.tope.toLocaleString()} del cupo.`
           : "Modo de prueba, sin usar tu cuenta."}
       </p>
-    </section>
+    </div>
   );
 }
 

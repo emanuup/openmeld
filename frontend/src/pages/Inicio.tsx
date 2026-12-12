@@ -171,7 +171,7 @@ export default function Inicio() {
               </div>
             </form>
 
-            <p className="mt-4 text-center text-xs text-muted-foreground">Primera versión: tiendas en línea para pequeños negocios.</p>
+            <p className="mt-4 text-center text-xs text-muted-foreground">Tiendas en línea y páginas para cafeterías, restaurantes, servicios, portafolios o eventos.</p>
             <Separator className="my-12" />
 
             <section className="om-enter om-enter-delay-2 grid gap-4 sm:grid-cols-3">

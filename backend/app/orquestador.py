@@ -82,6 +82,20 @@ async def investigar(pid: str, respuestas: dict[str, str]) -> None:
     agente = "Entrevistador"
     try:
         with ia.conexion(p.get("conexion")), ia.presupuesto(uso):
+            # Las respuestas de la primera ronda se suman a las de seguimiento.
+            respuestas = {**(p.get("respuestas_previas") or {}), **respuestas}
+            if (p.get("ronda") or 1) < 2:
+                await _evento(pid, agente, "trabajando", "Revisando si falta algún dato…")
+                seg, con_modelo = await entrevistador.seguimiento(p["descripcion"], respuestas,
+                                                                  p.get("preguntas") or [], cat)
+                nuevas = [q for q in seg.preguntas if q.id not in respuestas][:4]
+                if not seg.suficiente and nuevas:
+                    preguntas = [q.model_dump() for q in nuevas]
+                    await _evento(pid, agente, "pregunta", seg.resumen + _prueba(con_modelo), {"preguntas": preguntas})
+                    await store.update(pid, status="entrevista", ronda=2, uso=uso, preguntas=preguntas,
+                                       respuestas_previas=respuestas,
+                                       preguntas_previas=(p.get("preguntas") or []))
+                    return
             await _evento(pid, agente, "trabajando", "Convirtiendo tus respuestas en requisitos…")
             req, con_modelo = await entrevistador.requisitos(p["descripcion"], respuestas, cat)
             req = req.model_dump()

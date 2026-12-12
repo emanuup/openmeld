@@ -60,7 +60,7 @@ async def probar(url: str, nombre_negocio: str, captura: Path) -> dict:
             pagina.on("pageerror", lambda e: errores.append(str(e)[:160]))
             respuesta = await pagina.goto(url, wait_until="networkidle", timeout=30_000)
             texto = await pagina.inner_text("body")
-            pasos.append(("abre la tienda", bool(respuesta and respuesta.ok)))
+            pasos.append(("abre la página", bool(respuesta and respuesta.ok)))
             pasos.append((f"se ve «{nombre_negocio}»", nombre_negocio.lower() in texto.lower()))
             await _cerrar_emergentes(pagina)
             captura.parent.mkdir(parents=True, exist_ok=True)
@@ -91,7 +91,9 @@ async def probar(url: str, nombre_negocio: str, captura: Path) -> dict:
                 else:
                     pasos.append(("encuentra el botón de carrito", False))
             else:
-                pasos.append(("encuentra enlaces a productos", False))
+                # Página de negocio sin catálogo (cafetería, servicios…): se revisa que su menú lleve a secciones.
+                internos = await pagina.locator("a[href^='#'], a[href^='/']").count()
+                pasos.append(("página sin catálogo: el menú tiene enlaces a sus secciones", internos > 0))
             await navegador.close()
     except PWError as exc:
         pasos.append((f"navegador: {str(exc).splitlines()[0][:120]}", False))
