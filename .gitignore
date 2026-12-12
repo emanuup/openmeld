@@ -17,3 +17,10 @@ dist/
 Thumbs.db
 .vscode/
 *.tsbuildinfo
+desktop/node_modules/
+desktop/dist-installers/
+*.AppImage
+*.deb
+*.exe
+*.dmg
+*.blockmap

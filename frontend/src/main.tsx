@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import "./styles.css";
+import "./styles/glass.css";
 import Inicio from "./pages/Inicio";
 import Landing from "./pages/Landing";
 import { Nosotros, Precio, Blog, Articulo, Faq } from "./pages/PublicPages";

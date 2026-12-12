@@ -21,7 +21,9 @@ IA, GitHub real, construcción real). «Escrito» = el código existe pero falta
 | ¿Deska acepta MCP externo? | **Pendiente de confirmar** | `deska-panel/README.md` |
 | Vercel | Escrito (construcción para la raíz + subida + despliegue); **falta un token para probarlo** | `despliegue/` |
 | Render, Netlify | Pendientes | `despliegue/` |
-| Supabase | Esquema escrito; la app guarda en JSON (crear el proyecto de Supabase es decisión del equipo) | `supabase/schema.sql`, `store.py` |
+| Supabase | Conectado de forma opcional: con `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` cada proyecto y cada evento se copian a `projects` / `project_events` y se recuperan al reiniciar. Probado contra un PostgREST falso (copia, recuperación sin `db.json` y flujo intacto con la base caída); **falta un proyecto real** | `store.py`, `supabase/schema.sql` |
+| Documentación de la API | Swagger con secciones y ejemplos en `/docs`; guía en `docs/API.md` | `main.py`, `docs/API.md` |
+| Despliegue en línea | Listo para que el equipo lo levante en sus cuentas: `render.yaml`, Dockerfile con `$PORT`, `frontend/vercel.json`, guía paso a paso | `docs/DESPLIEGUE.md` |
 | Colas y workers | Tareas en segundo plano de FastAPI (suficiente para la demo) | `main.py` |
 
 ## Límites conocidos de la demo
@@ -34,6 +36,7 @@ IA, GitHub real, construcción real). «Escrito» = el código existe pero falta
 
 ## Para cerrar
 
-1. Clave de Claude → probar el flujo con IA real.
-2. Token de Vercel → probar el despliegue.
-3. Confirmar MCP en Deska.
+1. Levantar API + Supabase + web siguiendo `docs/DESPLIEGUE.md`.
+2. Clave de Claude → probar el flujo con IA real.
+3. Token de Vercel → probar el despliegue.
+4. Confirmar MCP en Deska.

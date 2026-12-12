@@ -1,0 +1,147 @@
+/*
+  Glass + chrome recipes (loop refs → paste):
+  - Deska light island: blur(16–22) saturate(1.4), inset hairline, soft depth shadow
+  - Deska dark island kept for future dark panels (not used on light canvas)
+  - Grok/ChatGPT composer depth: multi-layer ambient shadow, radius ~28
+  - Icons: stroke 1.5, 18px glyph in 32px hit (Deska/rail weight)
+*/
+:root {
+  --om-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --om-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --om-glass: rgba(255, 255, 255, 0.72);
+  --om-glass-strong: rgba(255, 255, 255, 0.88);
+  --om-glass-blur: blur(22px) saturate(1.4);
+  --om-glass-blur-soft: blur(16px) saturate(1.25);
+  --om-hairline: rgba(0, 0, 0, 0.08);
+  --om-hairline-strong: rgba(0, 0, 0, 0.12);
+  --om-shadow-glass:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 10px 30px rgba(15, 23, 42, 0.08),
+    0 1px 3px rgba(15, 23, 42, 0.06);
+  --om-shadow-composer:
+    0 0 0 1px rgba(0, 0, 0, 0.04),
+    0 2px 8px rgba(0, 0, 0, 0.04),
+    0 4px 80px 8px rgba(0, 0, 0, 0.03);
+  --om-icon-stroke: 1.5;
+}
+
+.om-glass {
+  background: var(--om-glass);
+  backdrop-filter: var(--om-glass-blur);
+  -webkit-backdrop-filter: var(--om-glass-blur);
+  box-shadow: inset 0 0 0 1px var(--om-hairline), var(--om-shadow-glass);
+}
+
+.om-glass-strong {
+  background: var(--om-glass-strong);
+  backdrop-filter: var(--om-glass-blur-soft);
+  -webkit-backdrop-filter: var(--om-glass-blur-soft);
+  box-shadow: inset 0 0 0 1px var(--om-hairline-strong);
+}
+
+.om-glass-pill {
+  background: var(--om-glass);
+  backdrop-filter: var(--om-glass-blur-soft);
+  -webkit-backdrop-filter: var(--om-glass-blur-soft);
+  box-shadow: inset 0 0 0 1px var(--om-hairline);
+}
+
+/* Lucide / stroke icons — Deska-like thin outline */
+.om-icon {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: var(--om-icon-stroke);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.om-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: rgba(0, 0, 0, 0.62);
+  transition: background 0.15s var(--om-ease), color 0.15s var(--om-ease), transform 0.15s var(--om-ease);
+}
+.om-icon-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: #0b0c0e;
+}
+.om-icon-btn:active {
+  transform: scale(0.96);
+}
+
+/* Grok-style send orb */
+.om-send {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  cursor: pointer;
+  background: #f1f0ee;
+  color: rgba(0, 0, 0, 0.4);
+  transition: background 0.16s var(--om-ease), color 0.16s var(--om-ease), transform 0.16s var(--om-ease), box-shadow 0.16s var(--om-ease);
+}
+.om-send:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.om-send[data-ready="1"]:not(:disabled) {
+  background: #0b0c0e;
+  color: #fafafa;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.16) inset,
+    0 8px 2px 0 rgba(0, 0, 0, 0),
+    0 5px 2px 0 rgba(0, 0, 0, 0.01),
+    0 3px 2px 0 rgba(0, 0, 0, 0.04),
+    0 1px 1px 0 rgba(0, 0, 0, 0.07);
+}
+.om-send[data-ready="1"]:not(:disabled):hover {
+  background: #2a2c31;
+  transform: translateY(-1px);
+}
+.om-send[data-ready="1"]:not(:disabled):active {
+  transform: scale(0.96);
+}
+.om-send[data-busy="1"] {
+  background: #0b0c0e;
+  color: #fafafa;
+}
+
+@keyframes om-cardin {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.om-cardin {
+  animation: om-cardin 0.16s var(--om-ease-out) both;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .om-glass,
+  .om-glass-strong,
+  .om-glass-pill {
+    background: var(--card, #fff);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .om-cardin {
+    animation: none;
+  }
+  .om-send,
+  .om-icon-btn {
+    transition: none;
+  }
+}

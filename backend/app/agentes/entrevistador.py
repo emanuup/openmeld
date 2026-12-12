@@ -38,16 +38,18 @@ class Requisitos(BaseModel):
 
 
 SISTEMA = (
-    "Eres el Entrevistador de OpenForge, un constructor de aplicaciones que adapta proyectos open source "
-    "completos. Hablas español claro con dueños de pequeños negocios, sin tecnicismos."
+    "Hablas en OpenMeld con dueños de pequeños negocios. Usas español claro, corto y cercano. "
+    "Preguntas solo lo que cualquiera puede responder sin saber de tecnología: cómo se llama el negocio, "
+    "qué vende, cómo quiere que se vea o se sienta, y quién le compra. "
+    "No pidas herramientas, integraciones, pagos ni decisiones de software."
 )
 
 PREGUNTAS_BASE = [
-    Pregunta(id="nombre", pregunta="¿Cómo se llama tu tienda?", ejemplo="SportZone"),
-    Pregunta(id="productos", pregunta="¿Qué vendes? Menciona tus categorías principales.",
-             ejemplo="Tenis, balones, ropa deportiva"),
-    Pregunta(id="estilo", pregunta="¿Qué colores o estilo quieres?", ejemplo="Azul eléctrico y negro, moderno"),
-    Pregunta(id="publico", pregunta="¿A quién le vendes?", ejemplo="Jóvenes que entrenan en Guadalajara"),
+    Pregunta(id="nombre", pregunta="¿Cómo se llama tu negocio?", ejemplo="Panadería Luna"),
+    Pregunta(id="productos", pregunta="¿Qué vendes, en pocas palabras?", ejemplo="Pan, café y pasteles"),
+    Pregunta(id="estilo", pregunta="¿Cómo quieres que se sienta tu página?",
+             ejemplo="Cálida y simple, como una cafetería de barrio"),
+    Pregunta(id="publico", pregunta="¿Quién suele comprarte?", ejemplo="Vecinos que pasan por la mañana"),
 ]
 
 COLORES = {"azul": "#1463ff", "rojo": "#e53935", "verde": "#18a558", "negro": "#111111", "blanco": "#ffffff",
@@ -58,8 +60,10 @@ COLORES = {"azul": "#1463ff", "rojo": "#e53935", "verde": "#18a558", "negro": "#
 async def entrevistar(descripcion: str, categoria: dict) -> tuple[Entrevista, bool]:
     prompt = (
         f"El usuario quiere {categoria['que_arma']}. Describió:\n<descripcion>{descripcion}</descripcion>\n\n"
-        "Escribe un resumen de una frase y de 3 a 5 preguntas para conocer lo que falta: nombre del "
-        "negocio, productos, estilo y colores, público, y funciones necesarias. No preguntes lo que ya dijo."
+        "Escribe un resumen de una frase, en lenguaje llano, y de 3 a 5 preguntas solo por lo que aún "
+        "no dijo: cómo se llama, qué vende, cómo quiere que se vea o se sienta, y quién le compra. "
+        "Cada pregunta debe poder responderse con una frase cotidiana, e incluye un ejemplo amable. "
+        "No preguntes por tecnología, pagos ni funciones de software. No preguntes lo que ya dijo."
     )
     try:
         return await ia.estructurado("entrevista", SISTEMA, prompt, Entrevista, max_tokens=1500), True

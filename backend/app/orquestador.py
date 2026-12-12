@@ -61,7 +61,7 @@ async def entrevistar(pid: str) -> None:
     p = store.get_project(pid)
     uso = p["uso"]
     try:
-        with ia.presupuesto(uso):
+        with ia.conexion(p.get("conexion")), ia.presupuesto(uso):
             await _evento(pid, "Entrevistador", "trabajando", "Leyendo lo que necesitas…")
             cat = categorias.elegir(p["descripcion"])
             if cat is None:
@@ -81,7 +81,7 @@ async def investigar(pid: str, respuestas: dict[str, str]) -> None:
     cat, uso = categorias.CATEGORIAS[p["categoria"]], p["uso"]
     agente = "Entrevistador"
     try:
-        with ia.presupuesto(uso):
+        with ia.conexion(p.get("conexion")), ia.presupuesto(uso):
             await _evento(pid, agente, "trabajando", "Convirtiendo tus respuestas en requisitos…")
             req, con_modelo = await entrevistador.requisitos(p["descripcion"], respuestas, cat)
             req = req.model_dump()
@@ -158,7 +158,7 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
     carpeta = TRABAJO / pid / "repo"
     agente = "Adaptador"
     try:
-        with ia.presupuesto(uso):
+        with ia.conexion(p.get("conexion")), ia.presupuesto(uso):
             await _evento(pid, agente, "trabajando", f"Descargando {repo} y adaptándolo a {req['nombre_negocio']}…")
             zip_original = await github.descargar(repo, base["rama"])
             adapt = await adaptador.adaptar(zip_original, req, cat, carpeta, base["constructor"])

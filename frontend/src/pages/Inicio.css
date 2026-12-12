@@ -1,24 +1,196 @@
-/* Landing only. Legacy project-page selectors remain intact. */
-.openmeld-home { font-family: 'Geist Variable', system-ui, sans-serif; }
-.openmeld-home .om-hero { background: linear-gradient(180deg, var(--muted), var(--background) 75%); }
-.openmeld-home .om-link { text-decoration: none; }
-.openmeld-home .om-link:not(.text-muted-foreground) { color: inherit; }
-.openmeld-home .om-label, .openmeld-home .om-mode { margin-bottom: 0; }
-.openmeld-home .om-mode { display: flex; align-items: center; justify-content: center; font-weight: 500; }
-.openmeld-home .om-textarea {
-  font-family: inherit;
-  background: var(--background);
-  color: var(--foreground);
-  border-color: var(--input);
+/*
+  System /inicio — loop refs (code recipes, not screenshots):
+  - Grok: composer pill depth, send grey→ink when ready, sent thread (user chip + status)
+  - ChatGPT: multi-layer ambient shadow on composer
+  - Deska: glass steps blur(16–22) saturate, icon stroke 1.5
+  Reject: blue send (use OpenMeld ink), heavy blur on every panel
+*/
+.om-saas {
+  --codex-bg: #ffffff;
+  --codex-bg2: #f5f5f7;
+  --codex-line: #e5e5e7;
+  --codex-ink: #1a1a1a;
+  --codex-dim: var(--om-silver-ink);
+  --codex-accent: #0a84ff;
+  color-scheme: light;
+  color: var(--codex-ink);
+  background:
+    radial-gradient(900px 420px at 50% -12%, rgba(10, 132, 255, 0.05), transparent 55%),
+    radial-gradient(600px 280px at 100% 0%, rgba(0, 0, 0, 0.025), transparent 60%),
+    var(--codex-bg);
 }
-.openmeld-home .om-textarea:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-  border-color: var(--ring);
+
+.om-saas .om-composer {
+  border-radius: 28px !important;
+  border: 1px solid rgba(0, 0, 0, 0.1) !important;
+  background: #fefefc !important;
+  box-shadow: var(--om-shadow-composer) !important;
+  /* Beat shadcn has-disabled:opacity-50 — only dim disabled kids, not send */
+  opacity: 1 !important;
+  transition:
+    border-color 0.2s cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 0.2s cubic-bezier(0.2, 0, 0, 1);
 }
-.openmeld-home .om-mode:focus-within, .openmeld-home .om-link:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+.om-saas .om-composer [disabled]:not(.om-send) {
+  opacity: 0.55;
 }
-.openmeld-home .om-mode input { padding: 0; width: 1px; border: 0; }
-.openmeld-home .om-mode:has(input:disabled) { cursor: default; opacity: .65; }
+.om-saas .om-composer textarea,
+.om-saas .om-composer textarea:focus,
+.om-saas .om-composer textarea:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+.om-saas .om-composer:focus-within,
+.om-saas .om-composer[data-live="1"]:focus-within {
+  border-color: rgba(0, 0, 0, 0.2) !important;
+  box-shadow:
+    0 0 0 3px rgba(0, 0, 0, 0.05),
+    0 2px 8px rgba(0, 0, 0, 0.06),
+    0 12px 40px -16px rgba(0, 0, 0, 0.14) !important;
+}
+.om-saas .om-composer[data-live="1"] {
+  border-color: rgba(0, 0, 0, 0.14) !important;
+}
+
+.om-saas .om-step-glass {
+  border: 0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(20px) saturate(1.25);
+  -webkit-backdrop-filter: blur(20px) saturate(1.25);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.07),
+    0 10px 28px rgba(15, 23, 42, 0.06);
+  transition: transform 0.15s var(--om-ease, ease), box-shadow 0.15s ease;
+}
+.om-saas .om-step-glass:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.1),
+    0 16px 36px -18px rgba(13, 13, 13, 0.28);
+}
+
+.om-saas .om-chip-glass {
+  height: 36px !important;
+  padding-inline: 14px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(0, 0, 0, 0.12) !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+.om-saas .om-chip-glass:hover {
+  background: #f6f5f3 !important;
+  border-color: rgba(0, 0, 0, 0.2) !important;
+  transform: translateY(-1px);
+}
+.om-saas .om-chip-glass:active {
+  transform: scale(0.97);
+}
+
+/* Grok sent hero: heading collapses → user chip + status */
+.om-sent-hero {
+  display: grid;
+  gap: 16px;
+  justify-items: stretch;
+  animation: om-cardin 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.om-sent-user {
+  justify-self: end;
+  max-width: min(84%, 420px);
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: rgba(44, 28, 0, 0.06);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--codex-ink);
+}
+.om-sent-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--om-silver-ink);
+  font-size: 15px;
+}
+.om-sent-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #0b0c0e;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.om-sent-dot i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: #fafafa;
+  animation: om-pulse 1s ease-in-out infinite;
+}
+
+@keyframes om-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.om-enter {
+  animation: om-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.om-enter-delay {
+  animation-delay: 70ms;
+}
+.om-enter-delay-2 {
+  animation-delay: 140ms;
+}
+.om-enter-out {
+  animation: om-exit 180ms ease both;
+}
+
+@keyframes om-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes om-exit {
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .om-enter,
+  .om-enter-delay,
+  .om-enter-delay-2,
+  .om-enter-out,
+  .om-sent-hero {
+    animation: none;
+  }
+  .om-saas .om-step-glass,
+  .om-saas .om-chip-glass,
+  .om-sent-dot i {
+    transition: none;
+    animation: none;
+  }
+}
+
+.om-saas .om-send{width:auto;min-width:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding-inline:12px;white-space:nowrap}.om-send-label{font-size:12px;font-weight:600}.om-saas .om-chip-glass{height:auto!important;min-height:36px;white-space:normal;text-align:left;padding-block:8px;max-width:100%}
+@media(max-width:600px){.om-saas .om-composer [data-align="block-end"]{flex-wrap:wrap}.om-saas .om-send{min-height:36px}}

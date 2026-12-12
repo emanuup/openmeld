@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>OpenMeld licencias</title>
+  <link rel="stylesheet" href="app.css">
+  <script src="/__deska/sdk.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <label class="field">
+      <span>Licencia SPDX</span>
+      <input id="spdx" placeholder="MIT" value="MIT" autocomplete="off">
+    </label>
+    <label class="field">
+      <span>Modo</span>
+      <select id="modo">
+        <option value="comercial">Comercial</option>
+        <option value="personal">Personal</option>
+      </select>
+    </label>
+    <button type="button" id="revisar">Revisar</button>
+    <section id="out" class="card" hidden>
+      <strong id="veredicto">—</strong>
+      <p class="muted" id="razon"></p>
+    </section>
+    <p class="muted">Otros agentes en Deska pueden llamar la acción revisar_licencia.</p>
+  </main>
+</body>
+</html>

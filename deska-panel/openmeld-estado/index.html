@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>OpenMeld estado</title>
+  <link rel="stylesheet" href="app.css">
+  <script src="/__deska/sdk.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <label class="field">
+      <span>ID del proyecto OpenMeld</span>
+      <input id="pid" placeholder="pega el id del proyecto" autocomplete="off">
+    </label>
+    <div class="row">
+      <button type="button" id="cargar">Ver estado</button>
+      <button type="button" id="abrir" hidden>Abrir vista previa</button>
+    </div>
+    <p id="error" class="error" hidden></p>
+    <section id="out" class="card" hidden>
+      <div><strong id="status">—</strong></div>
+      <div class="muted" id="veredicto"></div>
+      <div class="muted" id="resumen"></div>
+      <div class="muted" id="base"></div>
+    </section>
+  </main>
+</body>
+</html>

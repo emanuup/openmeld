@@ -1,0 +1,47 @@
+appId: com.openmeld.app
+productName: OpenMeld
+copyright: OpenMeld
+directories:
+  output: dist-installers
+  buildResources: build
+files:
+  - main.js
+  - preload.js
+  - setup.js
+  - splash.html
+  - package.json
+extraResources:
+  - from: ../backend
+    to: backend
+    filter:
+      - "**/*"
+      - "!**/__pycache__/**"
+      - "!**/.venv/**"
+      - "!**/data/**"
+  - from: ../frontend/dist
+    to: frontend-dist
+  - from: ../scripts
+    to: scripts
+    filter:
+      - "abrir-en-tu-pc.*"
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: OpenMeld-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: OpenMeld
+mac:
+  target:
+    - dmg
+  artifactName: OpenMeld-${version}-mac.${ext}
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Development
+  maintainer: OpenMeld <emersonrodriguez1455@gmail.com>
+  artifactName: OpenMeld-${version}-linux.${ext}

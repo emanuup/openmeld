@@ -1,6 +1,8 @@
 -- Esquema de OpenForge AI para Supabase (PostgreSQL).
--- Estado: diseñado, todavía NO conectado. El backend guarda hoy en backend/data/db.json a través de
--- backend/app/store.py; ese módulo es el único que habría que cambiar para usar estas tablas.
+-- Estado: `projects` y `project_events` YA se usan si el backend tiene SUPABASE_URL y
+-- SUPABASE_SERVICE_ROLE_KEY (ver backend/app/store.py). Las demás tablas son el diseño para normalizar
+-- después; hoy esos datos viajan dentro de projects.documento.
+-- Cómo aplicarlo: Supabase → SQL Editor → pegar este archivo → Run.
 -- Las credenciales nunca se guardan en texto plano: van cifradas con Supabase Vault (vault.secrets)
 -- y la tabla solo guarda el id del secreto.
 
@@ -22,6 +24,7 @@ create table projects (
   status text not null,                        -- trabajando | entrevista | esperando_aprobacion | listo | error
   error text,
   uso_tokens jsonb not null default '{}',
+  documento jsonb,                             -- el proyecto completo tal como lo devuelve GET /api/projects/{id}
   creado timestamptz not null default now()
 );
 

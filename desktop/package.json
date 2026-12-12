@@ -1,0 +1,26 @@
+{
+  "name": "openmeld-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OpenMeld como app de escritorio (Electron + backend local)",
+  "homepage": "https://github.com/felipevillamil200/openmeld",
+  "author": {
+    "name": "OpenMeld",
+    "email": "emersonrodriguez1455@gmail.com"
+  },
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:dev": "node start-dev.js",
+    "update:ui": "node update-ui.js",
+    "build:front": "npm --prefix ../frontend run build",
+    "dist": "npm run build:front && electron-builder --config electron-builder.yml",
+    "dist:win": "npm run build:front && electron-builder --config electron-builder.yml --win nsis",
+    "dist:linux": "npm run build:front && electron-builder --config electron-builder.yml --linux AppImage deb",
+    "dist:mac": "npm run build:front && electron-builder --config electron-builder.yml --mac dmg"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  }
+}

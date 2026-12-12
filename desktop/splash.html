@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>OpenMeld</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --fg: #0a0a0a;
+      --muted: #71717a;
+      --hairline: rgba(10, 10, 10, 0.12);
+      --glass: color-mix(in srgb, rgba(255, 255, 255, 0.78) 88%, transparent);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      font: 15px/1.45 "Geist", system-ui, sans-serif;
+      color: var(--fg);
+      background:
+        radial-gradient(900px 420px at 50% -8%, rgba(24, 24, 27, 0.08), transparent 55%),
+        radial-gradient(700px 380px at 100% 10%, rgba(59, 130, 246, 0.08), transparent 50%),
+        #fafafa;
+    }
+    .stage {
+      width: min(440px, 92vw);
+      padding: 28px 26px 24px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.72);
+      backdrop-filter: blur(22px) saturate(1.4);
+      -webkit-backdrop-filter: blur(22px) saturate(1.4);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.8),
+        inset 0 0 0 1px var(--hairline),
+        0 10px 30px rgba(15,23,42,.08),
+        0 22px 55px -30px rgba(0,0,0,.28);
+    }
+    .mark {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: #0a0a0a; color: #fff;
+      display: grid; place-items: center; margin-bottom: 16px;
+    }
+    .mark svg { display: block; }
+    h1 { margin: 0 0 6px; font-size: 1.35rem; letter-spacing: -0.04em; font-weight: 650; }
+    .lead { margin: 0 0 18px; color: var(--muted); font-size: .92rem; }
+    .bar {
+      height: 6px; border-radius: 99px; background: rgba(10,10,10,.08); overflow: hidden;
+    }
+    .bar > i {
+      display: block; height: 100%; width: 38%;
+      background: #0a0a0a; border-radius: 99px;
+      animation: slide 1.25s ease-in-out infinite;
+    }
+    #log {
+      margin: 14px 0 0; font-family: ui-monospace, monospace;
+      font-size: 12px; color: var(--muted); min-height: 3.2em; white-space: pre-wrap;
+    }
+    @keyframes slide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(320%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bar > i { animation: none; width: 55%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" role="status" aria-live="polite">
+    <div class="mark" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <path d="M7 7h4v4H7V7zm6 0h4v4h-4V7zM7 13h4v4H7v-4zm6 6l5-5H13v5z" fill="currentColor"/>
+      </svg>
+    </div>
+    <h1>OpenMeld</h1>
+    <p class="lead">Preparando tu copia local. La primera vez puede tardar (deps + build).</p>
+    <div class="bar" aria-hidden="true"><i></i></div>
+    <p id="log">Iniciando…</p>
+  </div>
+  <script>
+    const log = document.getElementById("log");
+    window.openmeldSplash = {
+      set(msg) { log.textContent = msg || ""; }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+
+dist-installers/
+*.AppImage
+*.deb
+*.exe
+*.dmg

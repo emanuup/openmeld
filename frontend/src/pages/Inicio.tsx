@@ -1,182 +1,209 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Blocks, CheckCircle2, Compass, GitBranch, Code2, PackageCheck, Search, ShieldCheck, ShoppingBag, Coffee, BookOpen } from "lucide-react";
+import { ArrowUp, MessageSquareText, Search, ShieldCheck, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupTextarea,
+} from "@/components/ui/input-group";
+import { Separator } from "@/components/ui/separator";
 import { api, type Modo } from "../api";
-import "./Inicio.css";
+import ConectarIA, { type EleccionIA } from "@/components/ConectarIA";
 import { SiteHeader, SiteFooter } from "@/components/SiteChrome";
+import "./Inicio.css";
 
 const EJEMPLOS = [
-  { titulo: "Tienda deportiva", icono: ShoppingBag, texto: "Quiero una tienda en línea para mi negocio de artículos deportivos llamado SportZone." },
-  { titulo: "Marca de café", icono: Coffee, texto: "Vendo café de altura y quiero una tienda en línea para mi marca." },
-  { titulo: "Papelería", icono: BookOpen, texto: "Tengo una papelería y quiero un catálogo de productos con carrito." },
-];
-
-const PASOS = [
-  { titulo: "Descubre", texto: "Los agentes entienden tu idea y buscan proyectos de código abierto en GitHub.", icono: Search },
-  { titulo: "Evalúa y elige", texto: "Compara licencias, alternativas y limitaciones. Tú decides qué base utilizar.", icono: Compass },
-  { titulo: "Adapta", texto: "Personaliza el proyecto elegido con tu marca, textos y necesidades.", icono: Blocks },
-  { titulo: "Valida", texto: "Comprueba el resultado con pruebas reales y conoce lo que queda pendiente.", icono: ShieldCheck },
+  "Quiero una tienda simple para SportZone, ropa y calzado deportivo.",
+  "Una página para mi marca de café de altura.",
+  "Catálogo con carrito para mi papelería.",
 ];
 
 export default function Inicio() {
   const [descripcion, setDescripcion] = useState("");
   const [modo, setModo] = useState<Modo>("comercial");
+  const [iaElegida, setIaElegida] = useState<EleccionIA>("prueba");
   const [enviando, setEnviando] = useState(false);
+  const [enviado, setEnviado] = useState(false);
   const [error, setError] = useState("");
   const ir = useNavigate();
+  const formRef = useRef<HTMLFormElement>(null);
+  const listo = descripcion.trim().length >= 10;
 
   useEffect(() => {
     const anterior = document.title;
-    document.title = "OpenMeld — Antes de programar, descubre";
-    return () => { document.title = anterior; };
+    document.title = "OpenMeld";
+    return () => {
+      document.title = anterior;
+    };
   }, []);
 
-  async function empezar(e: FormEvent) {
-    e.preventDefault();
-    if (enviando || descripcion.trim().length < 10) return;
+  async function empezar(e?: FormEvent) {
+    e?.preventDefault();
+    if (enviando || !listo) return;
+    setEnviado(true);
     setEnviando(true);
     setError("");
+    const t0 = performance.now();
     try {
-      const { id } = await api.crear(descripcion.trim(), modo);
+      const conexion = iaElegida === "prueba" ? null : iaElegida;
+      const { id } = await api.crear(descripcion.trim(), modo, conexion);
+      // Hold Grok-like sent hero long enough to read (~600ms)
+      await new Promise((r) => setTimeout(r, Math.max(0, 620 - (performance.now() - t0))));
       ir(`/proyecto/${id}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No pudimos crear el proyecto. Intenta nuevamente.");
+      setError(err instanceof Error ? err.message : "No pudimos empezar. Intenta de nuevo.");
       setEnviando(false);
+      setEnviado(false);
     }
   }
 
-  function elegirEjemplo(texto: string) {
-    setDescripcion(texto);
-    setError("");
-    document.getElementById("desc")?.focus();
+  function onKeyDown(ev: KeyboardEvent<HTMLTextAreaElement>) {
+    if (ev.key === "Enter" && !ev.shiftKey) {
+      ev.preventDefault();
+      formRef.current?.requestSubmit();
+    }
   }
 
   return (
-    <div className="openmeld-home min-h-screen bg-background text-foreground font-sans">
-      <SiteHeader/>
+    <div className="om-saas min-h-svh bg-background text-foreground">
+      <SiteHeader />
+      <main className="om-saas-main mx-auto flex w-full max-w-3xl flex-col px-4 pb-16 pt-10 sm:px-6 sm:pt-16">
+        {!enviado ? (
+          <>
+            <div className="om-enter space-y-3 text-center">
+              <p className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
+                OpenMeld
+              </p>
+              <h1 className="text-balance text-[2rem] font-semibold tracking-tight sm:text-4xl md:text-[2.85rem] md:leading-[1.08]">
+                ¿Qué quieres crear?
+              </h1>
+              <p className="mx-auto max-w-lg text-pretty text-sm text-muted-foreground sm:text-base">
+                Describe tu idea con tus propias palabras. Primero encontramos opciones que ya existen; tú eliges una y te ayudamos a adaptarla y probarla.
+              </p>
+            </div>
 
-      <main>
-        <section className="om-hero px-5 pb-10 pt-12 sm:px-8 sm:pb-14 sm:pt-14" aria-labelledby="hero-titulo">
-          <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-            <Badge variant="outline" className="gap-1.5 rounded-full bg-background px-3 py-1"><GitBranch className="size-3.5" aria-hidden="true" /> Del código abierto a tu propio producto</Badge>
-            <h1 id="hero-titulo" className="mt-5 text-[clamp(2.5rem,5.2vw,4rem)] font-semibold leading-[1.06] tracking-[-0.055em]">Antes de programar,<br />descubre.</h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Descubre cuánto de tu idea ya existe. Ahorra tiempo, dinero y tokens construyendo sobre software de código abierto.
-            </p>
-          </div>
+            <form
+              ref={formRef}
+              onSubmit={empezar}
+              className="om-enter om-enter-delay mt-8 space-y-3"
+              aria-busy={enviando}
+            >
+              <InputGroup
+                className="om-composer rounded-[28px] border transition-[box-shadow] duration-300"
+                data-live={listo ? "1" : undefined}
+              >
+                <InputGroupTextarea
+                  value={descripcion}
+                  onChange={(e) => setDescripcion(e.target.value)}
+                  onKeyDown={onKeyDown}
+                  placeholder="Ej. Quiero una tienda para vender mi café, con catálogo y carrito de compras…"
+                  disabled={enviando}
+                  className="min-h-28 p-4 text-[15px] leading-relaxed"
+                  aria-label="Describe tu idea"
+                />
+                <InputGroupAddon align="block-end" className="flex-wrap gap-2 px-3 pb-3">
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                    <ConectarIA valor={iaElegida} onElegir={setIaElegida} disabled={enviando} />
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <div role="group" aria-label="Uso del proyecto" className="flex items-center rounded-full border bg-muted/40 p-0.5">
+                      {(["comercial", "personal"] as Modo[]).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          disabled={enviando}
+                          onClick={() => setModo(m)}
+                          aria-pressed={modo === m}
+                          className={[
+                            "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
+                            modo === m
+                              ? "bg-background text-foreground shadow-sm"
+                              : "text-muted-foreground",
+                          ].join(" ")}
+                        >
+                          {m === "comercial" ? "Comercial" : "Personal"}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="submit"
+                      className="om-send"
+                      data-ready={listo ? "1" : "0"}
+                      data-busy={enviando ? "1" : "0"}
+                      disabled={!listo || enviando}
+                      aria-label="Buscar soluciones"
+                    >
+                      {enviando ? (
+                        <Square className="size-2.5 fill-current" aria-hidden="true" />
+                      ) : (
+                        <><span className="om-send-label">Buscar soluciones</span><ArrowUp className="size-4" strokeWidth={1.5} aria-hidden="true" /></>
+                      )}
+                    </button>
+                  </div>
+                </InputGroupAddon>
+              </InputGroup>
 
-          <Card id="empezar" className="mx-auto mt-7 max-w-3xl scroll-mt-5 gap-0 p-4 shadow-sm sm:p-5">
-            <form onSubmit={empezar} aria-busy={enviando} className="space-y-4">
-              <div>
-                <label className="om-label text-base font-medium" htmlFor="desc">¿Qué quieres construir?</label>
-                <textarea id="desc" className="om-textarea mt-2 min-h-24 w-full resize-y rounded-xl border border-input bg-background p-3.5 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground" rows={3} value={descripcion} onChange={(e) => setDescripcion(e.target.value)} placeholder="Quiero una tienda en línea para mi negocio de…" disabled={enviando} aria-describedby="om-alcance" />
-              </div>
-              <fieldset className="min-w-0">
-                <legend className="mb-2 text-xs font-medium text-muted-foreground">¿Cómo la vas a usar?</legend>
-                <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
-                  {(["comercial", "personal"] as Modo[]).map((m) => (
-                    <label key={m} className={`om-mode relative flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg px-2 py-2 text-center text-sm font-medium transition-colors ${modo === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
-                      <input className="sr-only" type="radio" name="modo" value={m} checked={modo === m} onChange={() => setModo(m)} disabled={enviando} />
-                      {modo === m && <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />}
-                      <span>{m === "comercial" ? "Uso comercial" : "Uso personal"}</span>
-                    </label>
-                  ))}
-                </div>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{modo === "comercial" ? "Evaluamos las licencias según los criterios comerciales del proyecto." : "Consideramos más alternativas, mostrando sus condiciones y advertencias."}</p>
-              </fieldset>
-              {error && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
-              <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
-                <p id="om-alcance" className="text-xs leading-relaxed text-muted-foreground">Disponible en el MVP:<br className="hidden sm:block" /> tiendas en línea para pequeños negocios.</p>
-                <Button type="submit" size="lg" className="h-11 w-full gap-2 text-sm sm:w-auto sm:px-5" disabled={descripcion.trim().length < 10 || enviando}>
-                  {enviando ? "Iniciando proyecto…" : "Descubrir soluciones"}<ArrowRight aria-hidden="true" />
-                </Button>
+              <p className="text-xs text-muted-foreground">Puedes probar sin conectar una cuenta de IA. Elige uso comercial si quieres vender el resultado, o personal para uso propio; se revisarán los permisos correspondientes.</p>
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+                >
+                  {error}
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                {EJEMPLOS.map((t) => (
+                  <Button
+                    key={t}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="om-chip-glass h-9 rounded-full text-xs font-medium"
+                    disabled={enviando}
+                    onClick={() => setDescripcion(t)}
+                  >
+                    {t}
+                  </Button>
+                ))}
               </div>
             </form>
-          </Card>
 
-          <section aria-label="Ideas para comenzar" className="mx-auto mt-4 flex max-w-3xl flex-wrap items-center justify-center gap-2">
-            <span className="mr-1 text-xs text-muted-foreground">Prueba con:</span>
-            {EJEMPLOS.map(({ titulo, texto, icono: Icono }) => (
-              <Button type="button" variant="outline" size="sm" className="h-8 rounded-full bg-background" key={titulo} disabled={enviando} onClick={() => elegirEjemplo(texto)}>
-                <Icono aria-hidden="true" />{titulo}
-              </Button>
-            ))}
-          </section>
-        </section>
+            <p className="mt-4 text-center text-xs text-muted-foreground">Primera versión: tiendas en línea para pequeños negocios.</p>
+            <Separator className="my-12" />
 
-        <section className="border-y border-border bg-muted/35" aria-label="Principios del producto">
-          <div className="mx-auto grid max-w-6xl gap-5 px-5 py-5 sm:grid-cols-3 sm:gap-3 sm:px-8">
-            {[{ icono: Code2, texto: "Proyectos reales de GitHub" }, { icono: ShieldCheck, texto: "Licencias y pruebas visibles" }, { icono: PackageCheck, texto: "Tu proyecto, tu siguiente paso" }].map(({ icono: Icono, texto }) => (
-              <div key={texto} className="flex items-center justify-center gap-2 text-sm font-medium"><Icono className="size-4 text-muted-foreground" aria-hidden="true" />{texto}</div>
-            ))}
-          </div>
-        </section>
-
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <section id="por-que" className="grid scroll-mt-8 gap-7 py-14 sm:py-20 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-14">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Una forma más inteligente de empezar</p>
-              <h2 className="mt-3 max-w-lg text-3xl font-semibold tracking-tight sm:text-4xl">No todo lo que imaginas necesita construirse desde cero.</h2>
-              <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground">La IA puede ayudarte a programar, pero generar y corregir código sin una ruta clara consume recursos. OpenMeld te ayuda a descubrir primero lo que otros ya construyeron.</p>
-              <p className="mt-4 text-sm font-medium">Programa lo que realmente necesitas, no lo que ya existe.</p>
-            </div>
-            <Card className="gap-0 p-0">
-              <div className="border-b border-border p-5 sm:p-6">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Empezar desde cero</p>
-                <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                  <span className="rounded-md border border-border px-2.5 py-1.5">Idea</span><ArrowRight className="size-3.5" aria-hidden="true" />
-                  <span className="rounded-md border border-border px-2.5 py-1.5">Generar</span><ArrowRight className="size-3.5" aria-hidden="true" />
-                  <span className="rounded-md border border-border px-2.5 py-1.5">Corregir e iterar</span>
+            <section className="om-enter om-enter-delay-2 grid gap-4 sm:grid-cols-3">
+              {[
+                { t: "1. Describe", d: "Cuéntanos tu idea y responde unas preguntas.", Icon: MessageSquareText },
+                { t: "2. Encuentra y elige", d: "Compara soluciones existentes y sus permisos. Tú eliges.", Icon: Search },
+                { t: "3. Adapta y revisa", d: "Comprueba el resultado, sus pendientes y descarga cuando esté disponible.", Icon: ShieldCheck },
+              ].map(({ t, d, Icon }) => (
+                <div
+                  key={t}
+                  className="om-step-glass rounded-2xl p-4 transition-transform duration-300 hover:-translate-y-0.5"
+                >
+                  <Icon className="om-icon mb-3 text-foreground/80" strokeWidth={1.5} aria-hidden="true" />
+                  <p className="text-sm font-semibold tracking-tight">{t}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{d}</p>
                 </div>
-              </div>
-              <div className="bg-muted/45 p-5 sm:p-6">
-                <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide"><Blocks className="size-4" aria-hidden="true" /> Con OpenMeld</p>
-                <div className="mt-4 flex flex-wrap items-center gap-2 text-sm font-medium">
-                  {["Descubre", "Adapta", "Valida", "Decide"].map((paso, i) => (
-                    <span key={paso} className="flex items-center gap-2">
-                      {i > 0 && <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden="true" />}
-                      <span className={`rounded-md border px-2.5 py-1.5 ${i === 3 ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}>{paso}</span>
-                    </span>
-                  ))}
-                </div>
-                <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Si necesitas seguir programando con IA, tendrás una base evaluada y una dirección más clara.</p>
-              </div>
-            </Card>
-          </section>
-
-          <section id="como-funciona" className="scroll-mt-8 border-t border-border py-12 sm:py-16">
-            <div className="mb-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Cómo funciona</p>
-              <h2 className="mt-2 text-3xl font-semibold tracking-tight">Tu idea. El trabajo de los agentes.</h2>
-              <p className="mt-2 text-sm text-muted-foreground">Tú tomas las decisiones importantes. Los agentes se encargan del trabajo técnico.</p>
-            </div>
-            <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {PASOS.map(({ titulo, texto, icono: Icono }, i) => (
-                <li key={titulo}>
-                  <Card className="h-full gap-3 p-5">
-                    <div className="flex items-center justify-between"><span className="grid size-10 place-items-center rounded-lg bg-muted"><Icono className="size-5" aria-hidden="true" /></span><span className="text-xs tabular-nums text-muted-foreground">{String(i + 1).padStart(2, "0")}</span></div>
-                    <h3 className="mt-2 text-base font-semibold">{titulo}</h3>
-                    <p className="text-sm leading-relaxed text-muted-foreground">{texto}</p>
-                  </Card>
-                </li>
               ))}
-            </ol>
-          </section>
-
-          <section className="mb-14 rounded-2xl bg-primary px-6 py-9 text-primary-foreground sm:mb-20 sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-10">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">El siguiente paso es tuyo.</h2>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed opacity-80">Explora una base, revisa sus pruebas y decide si te sirve o si quieres seguir desarrollándola. Antes de comercializarla, revisa las licencias y los pendientes de seguridad.</p>
+            </section>
+          </>
+        ) : (
+          <div className="om-sent-hero mx-auto w-full max-w-xl pt-8" aria-live="polite">
+            <div className="om-sent-user">{descripcion.trim()}</div>
+            <div className="om-sent-status">
+              <span className="om-sent-dot" aria-hidden="true">
+                <i />
+              </span>
+              Preparando las preguntas sobre tu idea…
             </div>
-            <Button variant="secondary" size="lg" className="mt-5 h-11 gap-2 px-5 sm:mt-0" onClick={() => document.getElementById("desc")?.focus()}>Comenzar a descubrir <ArrowRight aria-hidden="true" /></Button>
-          </section>
-        </div>
+          </div>
+        )}
       </main>
-
-      <SiteFooter/>
+      {!enviado && <SiteFooter />}
     </div>
   );
 }

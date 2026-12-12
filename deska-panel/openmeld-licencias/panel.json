@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "openmeld-licencias",
+  "name": "OpenMeld licencias",
+  "version": "0.1.0",
+  "description": "Revisa si una licencia SPDX sirve para uso personal o comercial, con las reglas de OpenMeld.",
+  "author": "OpenMeld",
+  "icon": "icon.svg",
+  "category": "productivity",
+  "permissions": ["agent"],
+  "network": [],
+  "sdk": 8,
+  "contributes": {
+    "panel": {
+      "entry": "index.html",
+      "scope": "workspace",
+      "size": { "width": 340, "height": 280 }
+    }
+  },
+  "agent": {
+    "summary": "Checks whether an SPDX license fits personal or commercial use with OpenMeld rules.",
+    "actions": [
+      {
+        "name": "revisar_licencia",
+        "description": "Returns whether an SPDX license is approved, with notice, or excluded for personal or commercial mode.",
+        "kind": "read",
+        "input": {
+          "type": "object",
+          "properties": {
+            "spdx": { "type": "string", "maxLength": 64 },
+            "modo": { "type": "string", "enum": ["personal", "comercial"], "maxLength": 16 }
+          },
+          "required": ["spdx"]
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "licencia": { "type": "string", "maxLength": 64 },
+            "modo": { "type": "string", "maxLength": 16 },
+            "veredicto": { "type": "string", "enum": ["aprobada", "con_aviso", "excluida"], "maxLength": 16 },
+            "razon": { "type": "string", "maxLength": 500 }
+          },
+          "required": ["licencia", "modo", "veredicto", "razon"]
+        }
+      }
+    ]
+  }
+}

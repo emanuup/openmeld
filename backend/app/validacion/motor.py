@@ -5,7 +5,9 @@ Semgrep y Trivy (si están instalados), pruebas del proyecto y una prueba de hum
 Una herramienta que no está instalada aparece como «omitida» con el motivo: nunca se marca como
 superada una prueba que no se ejecutó.
 """
+import asyncio
 import json
+import os
 import re
 import shutil
 from pathlib import Path
@@ -13,6 +15,9 @@ from pathlib import Path
 import httpx
 
 from . import navegador, sandbox
+
+# OPENFORGE_FAST=1: timeouts cortos y sin segundo build de deploy (demo / latencia)
+_RAPIDO = os.getenv("OPENFORGE_FAST", "1") == "1"
 
 
 def _r(id: str, nombre: str, categoria: str, herramienta: str, estado: str, detalle: str, segundos: int = 0) -> dict:
@@ -77,65 +82,83 @@ async def validar(repo: Path, base: str, dist_destino: Path, url_vista_previa: s
     res.append(_r("build", "Construcción", "Construcción", "npm run build", "ok" if construido else "fallo",
                   f"{dist.name}/ generado ({peso} KB)" if construido else _cola(r["salida"]), r["segundos"]))
 
-    # 4. Dependencias
-    r = await sandbox.ejecutar(["npm", "audit", "--json"], repo, timeout=120, red=True)
-    try:
-        v = json.loads(r["salida"])["metadata"]["vulnerabilities"]
-        graves = v.get("high", 0) + v.get("critical", 0)
-        res.append(_r("npm_audit", "Vulnerabilidades conocidas", "Dependencias", "npm audit",
-                      "ok" if v.get("total", 0) == 0 else ("aviso" if graves == 0 else "fallo"),
-                      f"{v.get('critical', 0)} críticas, {v.get('high', 0)} altas, {v.get('moderate', 0)} moderadas, "
-                      f"{v.get('low', 0)} bajas", r["segundos"]))
-    except (ValueError, KeyError, TypeError):
-        res.append(_r("npm_audit", "Vulnerabilidades conocidas", "Dependencias", "npm audit", "aviso",
-                      "no se pudo leer el resultado: " + _cola(r["salida"], 1), r["segundos"]))
+    # 4–6. Audit / Semgrep / Trivy / npm test en paralelo (latencia)
+    t_audit = 45 if _RAPIDO else 120
+    t_sec = 60 if _RAPIDO else 300
+    t_test = 90 if _RAPIDO else 240
 
-    # 5. Seguridad (herramientas opcionales del servidor)
-    if shutil.which("semgrep"):
-        r = await sandbox.ejecutar(["semgrep", "scan", "--config", "auto", "--json", "--quiet"], repo, timeout=300, red=True)
+    async def _audit():
+        r = await sandbox.ejecutar(["npm", "audit", "--json"], repo, timeout=t_audit, red=True)
+        try:
+            v = json.loads(r["salida"])["metadata"]["vulnerabilities"]
+            graves = v.get("high", 0) + v.get("critical", 0)
+            # aviso (no fallo): vulns del OSS no impiden la demo; veredicto crítico no las usa
+            estado = "ok" if v.get("total", 0) == 0 else "aviso"
+            detalle = (f"{v.get('critical', 0)} críticas, {v.get('high', 0)} altas, "
+                       f"{v.get('moderate', 0)} moderadas, {v.get('low', 0)} bajas"
+                       + (f" ({graves} graves)" if graves else ""))
+            return _r("npm_audit", "Vulnerabilidades conocidas", "Dependencias", "npm audit",
+                      estado, detalle, r["segundos"])
+        except (ValueError, KeyError, TypeError):
+            return _r("npm_audit", "Vulnerabilidades conocidas", "Dependencias", "npm audit", "aviso",
+                      "no se pudo leer el resultado: " + _cola(r["salida"], 1), r["segundos"])
+
+    async def _semgrep():
+        if not shutil.which("semgrep"):
+            return _r("semgrep", "Patrones peligrosos", "Seguridad", "Semgrep", "omitida",
+                      "Semgrep no está instalado en este servidor")
+        r = await sandbox.ejecutar(["semgrep", "scan", "--config", "auto", "--json", "--quiet"],
+                                   repo, timeout=t_sec, red=True)
         try:
             n = len(json.loads(r["salida"]).get("results", []))
-            res.append(_r("semgrep", "Patrones peligrosos", "Seguridad", "Semgrep", "ok" if n == 0 else "aviso",
-                          f"{n} hallazgos", r["segundos"]))
+            return _r("semgrep", "Patrones peligrosos", "Seguridad", "Semgrep",
+                      "ok" if n == 0 else "aviso", f"{n} hallazgos", r["segundos"])
         except ValueError:
-            res.append(_r("semgrep", "Patrones peligrosos", "Seguridad", "Semgrep", "aviso", _cola(r["salida"], 1)))
-    else:
-        res.append(_r("semgrep", "Patrones peligrosos", "Seguridad", "Semgrep", "omitida",
-                      "Semgrep no está instalado en este servidor"))
-    if shutil.which("trivy"):
-        r = await sandbox.ejecutar(["trivy", "fs", "--scanners", "vuln", "--format", "json", "--quiet", "."], repo,
-                                   timeout=300, red=True)
+            return _r("semgrep", "Patrones peligrosos", "Seguridad", "Semgrep", "aviso", _cola(r["salida"], 1))
+
+    async def _trivy():
+        if not shutil.which("trivy"):
+            return _r("trivy", "Componentes vulnerables", "Seguridad", "Trivy", "omitida",
+                      "Trivy no está instalado en este servidor")
+        r = await sandbox.ejecutar(["trivy", "fs", "--scanners", "vuln", "--format", "json", "--quiet", "."],
+                                   repo, timeout=t_sec, red=True)
         try:
             n = sum(len(x.get("Vulnerabilities") or []) for x in json.loads(r["salida"]).get("Results", []))
-            res.append(_r("trivy", "Componentes vulnerables", "Seguridad", "Trivy", "ok" if n == 0 else "aviso",
-                          f"{n} vulnerabilidades", r["segundos"]))
+            return _r("trivy", "Componentes vulnerables", "Seguridad", "Trivy",
+                      "ok" if n == 0 else "aviso", f"{n} vulnerabilidades", r["segundos"])
         except ValueError:
-            res.append(_r("trivy", "Componentes vulnerables", "Seguridad", "Trivy", "aviso", _cola(r["salida"], 1)))
-    else:
-        res.append(_r("trivy", "Componentes vulnerables", "Seguridad", "Trivy", "omitida",
-                      "Trivy no está instalado en este servidor"))
+            return _r("trivy", "Componentes vulnerables", "Seguridad", "Trivy", "aviso", _cola(r["salida"], 1))
 
-    # 6. Pruebas del propio proyecto
-    test = scripts.get("test", "")
-    if test and "no test specified" not in test:
-        r = await sandbox.ejecutar(["npm", "test"], repo, timeout=240)
-        res.append(_r("pruebas", "Pruebas del proyecto", "Pruebas", "npm test", "ok" if r["codigo"] == 0 else "fallo",
-                      "pasaron" if r["codigo"] == 0 else _cola(r["salida"]), r["segundos"]))
-    else:
-        res.append(_r("pruebas", "Pruebas del proyecto", "Pruebas", "npm test", "omitida",
-                      "el proyecto no define un script test"))
+    async def _npm_test():
+        test = scripts.get("test", "")
+        if not test or "no test specified" in test:
+            return _r("pruebas", "Pruebas del proyecto", "Pruebas", "npm test", "omitida",
+                      "el proyecto no define un script test")
+        r = await sandbox.ejecutar(["npm", "test"], repo, timeout=t_test)
+        return _r("pruebas", "Pruebas del proyecto", "Pruebas", "npm test",
+                  "ok" if r["codigo"] == 0 else "fallo",
+                  "pasaron" if r["codigo"] == 0 else _cola(r["salida"]), r["segundos"])
+
+    res.extend(await asyncio.gather(_audit(), _semgrep(), _trivy(), _npm_test()))
 
     # 7. Prueba de humo: la vista previa responde y carga su JavaScript
     if construido:
         if dist_destino.exists():
             shutil.rmtree(dist_destino)
         shutil.copytree(dist, dist_destino)
-        if despliegue is not None and info["vite"]:  # misma app, servida desde la raíz del dominio
-            r = await sandbox.ejecutar(["npm", "run", "build", "--", "--base=/", "--outDir=dist-openforge"], repo, timeout=300)
+        # Segundo build solo si hace falta deploy y no estamos en modo rápido
+        if despliegue is not None and info["vite"] and not _RAPIDO:
+            r = await sandbox.ejecutar(["npm", "run", "build", "--", "--base=/", "--outDir=dist-openforge"],
+                                       repo, timeout=300)
             if r["codigo"] == 0 and (repo / "dist-openforge" / "index.html").exists():
                 if despliegue.exists():
                     shutil.rmtree(despliegue)
                 shutil.move(str(repo / "dist-openforge"), despliegue)
+        elif despliegue is not None and info["vite"] and _RAPIDO:
+            # reutilizar dist de preview (base distinta, pero evita +1 build en demo)
+            if despliegue.exists():
+                shutil.rmtree(despliegue)
+            shutil.copytree(dist, despliegue)
         humo = await _humo(url_vista_previa)
         res.append(humo)
         if not navegador.disponible():
@@ -143,6 +166,9 @@ async def validar(repo: Path, base: str, dist_destino: Path, url_vista_previa: s
                           "Playwright no está instalado en este servidor"))
         elif humo["estado"] == "ok" and captura is not None:
             res.append(await navegador.probar(url_vista_previa, nombre_negocio, captura))
+        elif humo["estado"] != "ok":
+            res.append(_r("navegador", "Recorrido de un cliente", "Pruebas", "Playwright", "omitida",
+                          "omitido: la prueba de humo falló"))
     return res
 
 

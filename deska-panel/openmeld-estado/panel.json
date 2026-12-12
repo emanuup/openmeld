@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "openmeld-estado",
+  "name": "OpenMeld estado",
+  "version": "0.1.0",
+  "description": "Mira el estado de un proyecto OpenMeld: agentes, veredicto y enlace a la vista previa.",
+  "author": "OpenMeld",
+  "icon": "icon.svg",
+  "category": "productivity",
+  "permissions": ["open-url"],
+  "network": ["openforge-api.onrender.com"],
+  "sdk": 1,
+  "contributes": {
+    "panel": {
+      "entry": "index.html",
+      "scope": "workspace",
+      "size": { "width": 360, "height": 320 }
+    }
+  }
+}
