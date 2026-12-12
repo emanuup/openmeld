@@ -1,4 +1,7 @@
-# OpenMeld
+<div align="center">
+  <img src="frontend/public/openmeld.svg" alt="Logo de OpenMeld" width="80" height="80" />
+  <h1>OpenMeld</h1>
+</div>
 
 > Describe la herramienta o el negocio digital que quieres crear. Nuestros agentes de IA buscan proyectos de código abierto, los combinan y los convierten en una aplicación funcional y personalizada, que puedes usar o comercializar según sus licencias, sin necesidad de saber programar.
 
