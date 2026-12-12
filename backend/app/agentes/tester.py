@@ -52,7 +52,8 @@ async def interpretar(resultados: list[dict], adaptacion: dict) -> tuple[Informe
     lineas = "\n".join(f"- [{r['estado']}] {r['nombre']} ({r['herramienta']}): {r['detalle']}" for r in resultados)
     try:
         informe = await ia.estructurado(
-            "pruebas", "Eres el Tester de OpenForge. Explicas resultados de herramientas sin exagerar ni inventar: "
+            "pruebas", "Eres el Tester de OpenForge. Explicas resultados de herramientas sin exagerar ni inventar. "
+            "Llama al resultado «el sitio» (di «la tienda» solo si es una tienda en línea con carrito): "
                        "una herramienta «omitida» no se ejecutó y no cuenta como superada.",
             f"Resultados:\n{lineas}\n\nCambios del Adaptador: {len([c for c in adaptacion['cambios'] if c['aplicado']])} "
             f"aplicados.\nVeredicto por reglas: {v}.\nExplica y propone correcciones concretas.",
