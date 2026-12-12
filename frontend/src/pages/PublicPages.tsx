@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, CheckCircle2, Code2, Compass, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Code2, Compass, ShieldCheck, Wallet } from "lucide-react";
 import { OpenMeldMark } from "@/components/OpenMeldMark";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -61,18 +61,6 @@ export function Nosotros() {
     <section className="oml-shell om-public-section om-public-story"><div><p className="oml-kicker">Nuestro punto de partida</p><h2>Del Deskathon al futuro.</h2></div><div><p>OpenMeld nace en el Deskathon 2026 como un proyecto de equipo. El primer MVP se enfoca en tiendas en línea para pequeños negocios; la visión es ampliar el acceso al software reutilizable en otros casos de uso.</p><p>Estamos construyendo y validando el producto. Puedes conocer el repositorio y seguir su evolución de forma pública.</p><a className="om-public-link" href={GITHUB} target="_blank" rel="noreferrer">Conoce el proyecto en GitHub <ArrowUpRight size={16}/></a></div></section>
     <Team/>
     <Closing title="Tu próxima idea puede empezar aquí." text="Explora lo que ya existe antes de construir desde cero."/>
-  </Page>;
-}
-
-export function Precio() {
-  return <Page title="Precios">
-    <Hero label="Precios · Versión alpha" title="Invierte en construir lo que realmente necesitas.">Transparente, medible y con tope. Hoy el prototipo es gratis en demo; los planes de créditos vienen después.</Hero>
-    <section className="oml-shell om-public-pricing">
-      <Card className="om-price-feature"><Badge variant="outline" className="self-start">Ahora · Deskathon</Badge><h2>Prototipo gratis en demo.</h2><p>Flujo completo: descubrir, elegir, adaptar y validar una tienda. Límites según el entorno.</p><ul>{["Descubrimiento open source","Licencias y alternativas","Adaptación de la base","Informe y entrega cuando esté"].map(t=><li key={t}><CheckCircle2 size={18}/>{t}</li>)}</ul><StartLink texto="Probar la aplicación"/></Card>
-      <Card className="om-public-card om-price-plan"><Wallet size={28}/><Badge variant="secondary" className="self-start">Próximamente</Badge><h2>Créditos por trabajo de agentes</h2><p>Consumo ligado al trabajo real, con presupuestos para no quemar tokens en bucles.</p><div className="om-price-status"><strong>Tarifas por definir</strong><p>Sin paquetes publicados ni pagos aún. Avisaremos en el repo y en esta página.</p></div><Link to="/faq" className="om-public-link">Preguntas frecuentes <ArrowRight size={16}/></Link></Card>
-    </section>
-    <section className="oml-shell om-public-section"><p className="oml-kicker">Qué queremos controlar</p><h2>Menos incertidumbre en cada proyecto.</h2><div className="om-public-grid three">{[{title:"Consumo visible",text:"Conocer el trabajo de los agentes y el consumo de tokens cuando esté disponible."},{title:"Límites definidos",text:"Acotar la ejecución y evitar ciclos de corrección interminables."},{title:"Tu punto de partida",text:"Poder conservar y continuar el trabajo entregado según sus licencias."}].map(item=><Card className="om-public-card" key={item.title}><h3>{item.title}</h3><p>{item.text}</p></Card>)}</div><p className="om-public-small">Los costes de alojamiento, servicios externos e integraciones pueden ser independientes del trabajo de OpenMeld. El modelo de créditos es una propuesta pendiente de implementación comercial.</p></section>
-    <Closing title="Antes de gastar, descubre." text="Empieza por conocer la base que puedes reutilizar."/>
   </Page>;
 }
 
