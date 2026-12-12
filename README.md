@@ -19,7 +19,9 @@
 
 **De una idea a una aplicación que funciona.** Un equipo de agentes busca en GitHub proyectos open source, revisa su licencia, los adapta a ti, los instala y construye en un entorno aislado, los revisa con herramientas reales y te entrega una vista previa, un informe de validación y el código (`.zip`).
 
-- **MVP del Deskathon 2026:** tiendas en línea para pequeños negocios (ej. *SportZone*, tienda deportiva).
+- **MVP del Deskathon 2026:** sitios para pequeños negocios de Latinoamérica: tiendas en línea, cafeterías, restaurantes y servicios (ej. *Café El Portal*). La entrevista cambia según el negocio y los precios van en tu moneda.
+- **Integrado a Deska:** dos community panels, *OpenMeld Estado* (en qué paso va tu proyecto) y *OpenMeld Licencias* (si una licencia se puede usar y vender; su acción la pueden llamar otros agentes). Instalación: [deska-panel/README.md](deska-panel/README.md).
+- **Video (menos de 2 min):** [youtu.be/61psDDFVpGA](https://youtu.be/61psDDFVpGA)
 - **Mapa del proyecto para agentes y equipo:** [AGENTS.md](AGENTS.md)
 - **Estado actual:** [docs/ESTADO.md](docs/ESTADO.md)
 - **Decisiones de arquitectura (ADRs):** [docs/adr/](docs/adr/)
