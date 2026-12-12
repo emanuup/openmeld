@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowUp, MessageCircle, PenLine, Scale, Search, ShieldCheck, type LucideIcon } from "lucide-react";
+import { OpenMeldMark } from "@/components/OpenMeldMark";
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
@@ -146,7 +147,7 @@ export default function Proyecto() {
     <main className="om-work">
       <div className="om-col">
         <header className="om-top">
-          <Link to="/" className="om-wordmark">OpenMeld</Link>
+          <Link to="/" className="om-wordmark"><OpenMeldMark size={20}/>OpenMeld</Link>
           <p className="om-top-meta">
             {nombre ?? "Tu proyecto"}
             {ia ? ` · ${ia}` : ""}

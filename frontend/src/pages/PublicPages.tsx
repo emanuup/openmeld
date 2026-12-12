@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Blocks, CheckCircle2, Code2, Compass, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CheckCircle2, Code2, Compass, ShieldCheck, Wallet } from "lucide-react";
+import { OpenMeldMark } from "@/components/OpenMeldMark";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SiteHeader, SiteFooter, StartLink, GITHUB, WIKI, RELEASE } from "@/components/SiteChrome";
@@ -52,7 +53,7 @@ export function Nosotros() {
     <Hero label="Nuestra historia" title="Crear tecnología no debería significar reinventarla.">OpenMeld nace de una idea sencilla: el mundo ya construyó muchas de las piezas que necesitamos. Queremos que más personas puedan aprovecharlas.</Hero>
     <section className="oml-shell om-public-two">
       <div className="om-public-essay"><p className="oml-kicker">La oportunidad</p><h2>El código existe. El acceso sigue siendo el problema.</h2><p>Las comunidades de código abierto llevan años resolviendo problemas reales. Pero encontrar, instalar y adaptar sus proyectos puede ser difícil cuando no sabes programar.</p><p>Con la IA es más fácil empezar, pero generar todo de nuevo puede consumir tiempo, dinero y tokens. Queremos cambiar ese punto de partida: descubrir primero, reutilizar cuando sea posible y programar cuando sea necesario.</p><a href={WIKI} target="_blank" rel="noreferrer" className="om-public-link">Lee nuestra filosofía <ArrowUpRight size={16}/></a></div>
-      <div className="om-public-statement"><Blocks size={36} aria-hidden="true"/><h2>El mundo ya escribió el código.<br/>Ahora es tu turno de crear.</h2><p>De una idea a un producto propio. Sin empezar desde cero.</p></div>
+      <div className="om-public-statement"><OpenMeldMark size={36}/><h2>El mundo ya escribió el código.<br/>Ahora es tu turno de crear.</h2><p>De una idea a un producto propio. Sin empezar desde cero.</p></div>
     </section>
     <section className="oml-shell om-public-section"><p className="oml-kicker">Lo que nos mueve</p><h2>Tres principios, una misma visión.</h2><div className="om-public-grid three">
       {[{icon:Code2,title:"Reutilización",text:"Aprovechar el trabajo de las comunidades antes de generar más código."},{icon:Compass,title:"Control del usuario",text:"Entender las alternativas y decidir qué base utilizar y cómo seguir."},{icon:ShieldCheck,title:"Transparencia",text:"Mostrar el origen del software, sus licencias, las pruebas y los pendientes."}].map(({icon:Icon,title,text})=><Card className="om-public-card" key={title}><Icon size={24}/><h3>{title}</h3><p>{text}</p></Card>)}
@@ -81,7 +82,7 @@ const ARTICLES = [
     ["Descubre, ensambla, valida y decide","Los agentes buscan proyectos de código abierto, evalúan alternativas y licencias, y adaptan la base elegida. El usuario puede revisar qué funciona, qué falta y qué necesita validación adicional."],
     ["Antes del vibe coding","No buscamos reemplazar la programación asistida por IA. Queremos darle un mejor punto de partida: componentes evaluados, una base comprobable y una dirección de desarrollo definida."]
   ]},
-  { slug:"lanzamiento-openmeld", category:"Lanzamiento", title:"El futuro no necesita reinventarse, necesita ensamblarse.", description:"La visión de OpenMeld y el lanzamiento de nuestra primera versión alpha.", date:"2026-12-11", source:RELEASE, sourceLabel:"Ver lanzamiento en GitHub", number:"02", icon:Blocks, paragraphs:[
+  { slug:"lanzamiento-openmeld", category:"Lanzamiento", title:"El futuro no necesita reinventarse, necesita ensamblarse.", description:"La visión de OpenMeld y el lanzamiento de nuestra primera versión alpha.", date:"2026-12-11", source:RELEASE, sourceLabel:"Ver lanzamiento en GitHub", number:"02", icon:OpenMeldMark, paragraphs:[
     ["El código existe. El acceso sigue siendo el problema.","Durante años, comunidades de desarrolladores han creado herramientas y aplicaciones para resolver problemas reales. OpenMeld busca acercar ese conocimiento a quienes tienen ideas pero no necesariamente saben programar."],
     ["Tu idea, tu herramienta, tu negocio","Nuestra visión es que las personas puedan usar software reutilizable para fines personales o comerciales, respetando las licencias de sus componentes. El MVP inicial se concentra en tiendas en línea."],
     ["Funcional, no solamente generado","Queremos que el usuario conozca el origen del software y sus pruebas. Un prototipo funcional no equivale a un producto certificado para producción: las revisiones de seguridad y los requisitos comerciales siguen siendo necesarios."]
@@ -90,7 +91,7 @@ const ARTICLES = [
 
 export function Blog() {
   return <Page title="Blog"><Hero label="Ideas, novedades y producto" title="Construir mejor empieza por compartir.">Nuestra visión del código abierto, el desarrollo asistido por IA y la evolución de OpenMeld.</Hero>
-    <section className="oml-shell om-public-section om-blog-list"><h2>Últimas publicaciones</h2><div className="om-public-grid two">{ARTICLES.map(({slug,category,title,description,date,number,icon:Icon})=><Card className="om-blog-card" key={slug}><div className="om-blog-visual"><span>OPENMELD / {number}</span><Icon size={64} strokeWidth={1.2} aria-hidden="true"/><span>Don't reinvent. Assemble.</span></div><div className="om-blog-body"><div className="om-blog-meta"><Badge variant="outline">{category}</Badge><time dateTime={date}>11 dic 2026</time></div><h3><Link to={"/blog/"+slug}>{title}</Link></h3><p>{description}</p><Link className="om-public-link" to={"/blog/"+slug}>Leer artículo <ArrowRight size={16}/></Link></div></Card>)}</div></section>
+    <section className="oml-shell om-public-section om-blog-list"><h2>Últimas publicaciones</h2><div className="om-public-grid two">{ARTICLES.map(({slug,category,title,description,date,number,icon:Icon})=><Card className="om-blog-card" key={slug}><div className="om-blog-visual"><span>OPENMELD / {number}</span><Icon size={64}/><span>Don't reinvent. Assemble.</span></div><div className="om-blog-body"><div className="om-blog-meta"><Badge variant="outline">{category}</Badge><time dateTime={date}>11 dic 2026</time></div><h3><Link to={"/blog/"+slug}>{title}</Link></h3><p>{description}</p><Link className="om-public-link" to={"/blog/"+slug}>Leer artículo <ArrowRight size={16}/></Link></div></Card>)}</div></section>
     <Closing title="La idea ya puede tener una base." text="Descubre el producto y explora lo que estamos construyendo."/>
   </Page>;
 }

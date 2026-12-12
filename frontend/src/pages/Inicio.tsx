@@ -76,11 +76,10 @@ export default function Inicio() {
                 OpenMeld
               </p>
               <h1 className="text-balance text-[2rem] font-semibold tracking-tight sm:text-4xl md:text-[2.85rem] md:leading-[1.08]">
-                ¿Qué quieres construir hoy?
+                ¿Qué quieres crear?
               </h1>
               <p className="mx-auto max-w-lg text-pretty text-sm text-muted-foreground sm:text-base">
-                Cuéntalo en una frase. Buscamos algo que ya exista, lo adaptamos a tu negocio y te lo
-                dejamos listo.
+                Describe tu idea con tus propias palabras. Primero encontramos opciones que ya existen; tú eliges una y te ayudamos a adaptarla y probarla.
               </p>
             </div>
 
@@ -98,23 +97,24 @@ export default function Inicio() {
                   value={descripcion}
                   onChange={(e) => setDescripcion(e.target.value)}
                   onKeyDown={onKeyDown}
-                  placeholder="Ej. Una tienda en línea para mi negocio…"
+                  placeholder="Ej. Quiero una tienda para vender mi café, con catálogo y carrito de compras…"
                   disabled={enviando}
                   className="min-h-28 p-4 text-[15px] leading-relaxed"
-                  aria-label="Descripción del negocio"
+                  aria-label="Describe tu idea"
                 />
-                <InputGroupAddon align="block-end" className="gap-2 px-3 pb-3">
+                <InputGroupAddon align="block-end" className="flex-wrap gap-2 px-3 pb-3">
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                     <ConectarIA valor={iaElegida} onElegir={setIaElegida} disabled={enviando} />
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <div className="hidden items-center rounded-full border bg-muted/40 p-0.5 sm:flex">
+                    <div role="group" aria-label="Uso del proyecto" className="flex items-center rounded-full border bg-muted/40 p-0.5">
                       {(["comercial", "personal"] as Modo[]).map((m) => (
                         <button
                           key={m}
                           type="button"
                           disabled={enviando}
                           onClick={() => setModo(m)}
+                          aria-pressed={modo === m}
                           className={[
                             "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
                             modo === m
@@ -122,7 +122,7 @@ export default function Inicio() {
                               : "text-muted-foreground",
                           ].join(" ")}
                         >
-                          {m === "comercial" ? "Vender" : "Personal"}
+                          {m === "comercial" ? "Comercial" : "Personal"}
                         </button>
                       ))}
                     </div>
@@ -132,18 +132,19 @@ export default function Inicio() {
                       data-ready={listo ? "1" : "0"}
                       data-busy={enviando ? "1" : "0"}
                       disabled={!listo || enviando}
-                      aria-label="Empezar"
+                      aria-label="Buscar soluciones"
                     >
                       {enviando ? (
                         <Square className="size-2.5 fill-current" aria-hidden="true" />
                       ) : (
-                        <ArrowUp className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                        <><span className="om-send-label">Buscar soluciones</span><ArrowUp className="size-4" strokeWidth={1.5} aria-hidden="true" /></>
                       )}
                     </button>
                   </div>
                 </InputGroupAddon>
               </InputGroup>
 
+              <p className="text-xs text-muted-foreground">Puedes probar sin conectar una cuenta de IA. Elige uso comercial si quieres vender el resultado, o personal para uso propio; se revisarán los permisos correspondientes.</p>
               {error && (
                 <p
                   role="alert"
@@ -164,19 +165,20 @@ export default function Inicio() {
                     disabled={enviando}
                     onClick={() => setDescripcion(t)}
                   >
-                    {t.length > 42 ? `${t.slice(0, 40)}…` : t}
+                    {t}
                   </Button>
                 ))}
               </div>
             </form>
 
+            <p className="mt-4 text-center text-xs text-muted-foreground">Primera versión: tiendas en línea para pequeños negocios.</p>
             <Separator className="my-12" />
 
             <section className="om-enter om-enter-delay-2 grid gap-4 sm:grid-cols-3">
               {[
-                { t: "1. Cuentas", d: "Qué vendes y a quién.", Icon: MessageSquareText },
-                { t: "2. Encontramos", d: "Bases open source reales.", Icon: Search },
-                { t: "3. Pruebas", d: "Que abra y se pueda usar.", Icon: ShieldCheck },
+                { t: "1. Describe", d: "Cuéntanos tu idea y responde unas preguntas.", Icon: MessageSquareText },
+                { t: "2. Encuentra y elige", d: "Compara soluciones existentes y sus permisos. Tú eliges.", Icon: Search },
+                { t: "3. Adapta y revisa", d: "Comprueba el resultado, sus pendientes y descarga cuando esté disponible.", Icon: ShieldCheck },
               ].map(({ t, d, Icon }) => (
                 <div
                   key={t}
@@ -196,7 +198,7 @@ export default function Inicio() {
               <span className="om-sent-dot" aria-hidden="true">
                 <i />
               </span>
-              Armando tu proyecto…
+              Preparando las preguntas sobre tu idea…
             </div>
           </div>
         )}

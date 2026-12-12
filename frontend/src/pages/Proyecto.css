@@ -2,9 +2,9 @@
 
 .om-work {
   --om-ink: #0a0a0a;
-  --om-soft: #71717a;
+  --om-soft: var(--om-silver-ink);
   --om-canvas: #fafafa;
-  --om-line: #e4e4e7;
+  --om-line: var(--om-silver-line);
   --om-signal: #18181b;
   --om-signal-ink: #fafafa;
   --om-wash-a: #e0e7ff;
@@ -47,6 +47,9 @@
   padding: 22px 0 8px;
 }
 .om-work a.om-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 700;
   font-size: 1.15rem;
   letter-spacing: -0.04em;
@@ -104,7 +107,7 @@
   border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: 50%;
   background: #fff;
-  color: #71717a;
+  color: var(--om-silver-ink);
 }
 .om-fase-level {
   position: absolute;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Download } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Menu } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { OpenMeldMark } from "@/components/OpenMeldMark";
 import "../pages/Landing.css";
@@ -11,7 +11,7 @@ export const RELEASES = GITHUB + "/releases/latest";
 export const WIKI = GITHUB + "/wiki";
 export const RELEASE = GITHUB + "/releases/tag/v0.1.0-alpha";
 
-export function StartLink({ texto = "Abrir sistema", secundario = false }: { texto?: string; secundario?: boolean }) {
+export function StartLink({ texto = "Comenzar", secundario = false }: { texto?: string; secundario?: boolean }) {
   return (
     <Link
       to="/inicio"
@@ -68,20 +68,18 @@ export function SiteHeader() {
           <span className="oml-brand-dot">.</span>
         </Link>
         <nav aria-label="Navegación principal" className="om-site-nav">
-          <NavLink to="/inicio" className={({ isActive }) => (isActive ? "om-site-active" : "")}>
-            Sistema
-          </NavLink>
-          {onLanding ? (
-            <a href="#descargar">Descargar</a>
-          ) : (
-            <a href={RELEASES} target="_blank" rel="noreferrer">
-              <Download size={13} aria-hidden="true" /> .exe
-            </a>
-          )}
-          <a className="om-site-github" href={GITHUB} target="_blank" rel="noreferrer">
-            GitHub <ArrowUpRight size={13} aria-hidden="true" />
-          </a>
+          <Link to="/#sistema">Cómo funciona</Link>
+          <NavLink to="/nosotros" className={({ isActive }) => (isActive ? "om-site-active" : "")}>Nosotros</NavLink>
+          <NavLink to="/precio" className={({ isActive }) => (isActive ? "om-site-active" : "")}>Precios</NavLink>
+          <NavLink to="/blog" className={({ isActive }) => (isActive ? "om-site-active" : "")}>Blog</NavLink>
+          <NavLink to="/faq" className={({ isActive }) => (isActive ? "om-site-active" : "")}>Ayuda</NavLink>
         </nav>
+        <details key={pathname} className="om-site-mobile-menu">
+          <summary aria-label="Abrir menú"><Menu size={20} aria-hidden="true"/></summary>
+          <nav aria-label="Navegación móvil" onClick={e => e.currentTarget.closest("details")?.removeAttribute("open")}>
+            <Link to="/#sistema">Cómo funciona</Link><Link to="/nosotros">Nosotros</Link><Link to="/precio">Precios</Link><Link to="/blog">Blog</Link><Link to="/faq">Ayuda</Link><Link to="/#descargar">Escritorio</Link>
+          </nav>
+        </details>
         <StartLink />
       </div>
     </header>
@@ -91,7 +89,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="oml-footer om-site-footer">
-      <div className="oml-shell om-footer-grid om-footer-slim">
+      <div className="oml-shell om-footer-grid">
         <div className="om-footer-brand">
           <Link to="/" className="oml-brand">
             <OpenMeldMark size={18} />
@@ -101,18 +99,16 @@ export function SiteFooter() {
         </div>
         <div className="om-footer-column">
           <strong>Sistema</strong>
-          <Link to="/inicio">Abrir</Link>
-          <a href={RELEASES} target="_blank" rel="noreferrer">
-            Descargar .exe ↗
-          </a>
+          <Link to="/inicio">Crear mi proyecto</Link><Link to="/#sistema">Cómo funciona</Link>
+          <Link to="/#descargar">Escritorio</Link><Link to="/precio">Precios</Link>
         </div>
         <div className="om-footer-column">
-          <strong>Código</strong>
+          <strong>Conócenos</strong><Link to="/nosotros">Nosotros</Link><Link to="/blog">Blog</Link><Link to="/faq">Preguntas frecuentes</Link></div><div className="om-footer-column"><strong>Proyecto abierto</strong>
           <a href={GITHUB} target="_blank" rel="noreferrer">
             GitHub ↗
           </a>
-          <a href={RELEASE} target="_blank" rel="noreferrer">
-            Release ↗
+          <a href={WIKI} target="_blank" rel="noreferrer">Wiki ↗</a><a href={RELEASE} target="_blank" rel="noreferrer">
+            Versión alpha ↗
           </a>
         </div>
       </div>

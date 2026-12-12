@@ -61,10 +61,10 @@
     width 0.22s ease;
 }
 .om-site-header--float .oml-brand-dot {
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--om-silver);
 }
 .om-site-header--float .om-site-nav {
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--om-silver);
 }
 .om-site-header--float .om-site-nav a:hover {
   background: rgba(255, 255, 255, 0.1);
@@ -81,7 +81,7 @@
     0 0 0 0.5px rgba(0, 0, 0, 0.1);
 }
 .om-site-header--float.is-scrolled .oml-brand-dot {
-  color: #5c5c62;
+  color: var(--om-silver-ink);
 }
 .om-site-header--float.is-scrolled .om-site-nav {
   color: #242424;
@@ -109,7 +109,7 @@
 }
 .om-site-header .oml-brand-dot {
   margin-left: -8px;
-  color: #5c5c62;
+  color: var(--om-silver-ink);
 }
 .om-site-header a,
 .om-site-footer a {
@@ -212,7 +212,7 @@ header.om-site-header.om-site-header--float:not(.is-scrolled) .oml-brand-icon {
 .om-site-footer .om-footer-brand p {
   margin: 0;
   line-height: 1.6;
-  color: #5c5c62;
+  color: var(--om-silver-ink);
   font-size: 13px;
 }
 .om-site-footer .om-footer-column strong {
@@ -222,7 +222,7 @@ header.om-site-header.om-site-header--float:not(.is-scrolled) .oml-brand-icon {
 }
 .om-site-footer .om-footer-column a {
   font-size: 13px;
-  color: #5c5c62;
+  color: var(--om-silver-ink);
 }
 .om-site-footer .om-footer-column a:hover {
   text-decoration: underline;
@@ -236,7 +236,7 @@ header.om-site-header.om-site-header--float:not(.is-scrolled) .oml-brand-icon {
   border-top: 0.5px solid #e5e5e7;
   padding-block: 16px;
   font-size: 11px;
-  color: #5c5c62;
+  color: var(--om-silver-ink);
 }
 
 @media (max-width: 760px) {
@@ -267,3 +267,15 @@ header.om-site-header.om-site-header--float:not(.is-scrolled) .oml-brand-icon {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Public navigation, keeping the existing floating glass chrome. */
+.om-site-header--float .om-site-pill{width:min(980px,calc(100% - 32px))}
+.om-site-mobile-menu{display:none;position:relative}
+.om-site-mobile-menu summary{cursor:pointer;display:grid;place-items:center;width:36px;height:36px;border-radius:999px;list-style:none}
+.om-site-mobile-menu summary::-webkit-details-marker{display:none}
+.om-site-mobile-menu summary:focus-visible{outline:2px solid currentColor}
+.om-site-mobile-menu nav{position:absolute;top:calc(100% + 12px);right:0;min-width:190px;border:1px solid #e5e5e7;border-radius:16px;background:#fff;color:#1a1a1a;box-shadow:0 18px 42px rgba(0,0,0,.18);padding:8px;display:grid}
+.om-site-mobile-menu nav a{padding:10px 12px;border-radius:9px;font-size:14px}
+.om-site-mobile-menu nav a:hover{background:#f5f5f7}
+@media(max-width:900px){.om-site-header .om-site-nav{display:none}.om-site-mobile-menu{display:block;margin-left:auto}.om-site-header .oml-nav{gap:8px}.om-site-header .oml-cta{flex-shrink:0}.om-site-header .oml-brand{white-space:nowrap}}
+@media(max-width:760px){.om-site-header--float .om-site-pill{width:calc(100% - 16px)}.om-site-header .oml-shell{width:calc(100% - 24px)}}

@@ -6,8 +6,13 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  /* OpenMeld silver: exact on dark, accessible ink on light. */
+  --om-silver: #bfc1c5;
+  --om-silver-ink: #666970;
+  --om-silver-surface: #f2f3f4;
+  --om-silver-line: #d9dade;
   --tinta: #0a0a0a;
-  --suave: #71717a;
+  --suave: var(--om-silver-ink);
   --linea: #e4e4e7;
   --papel: #fafafa;
   --marca: #18181b;
@@ -26,10 +31,10 @@
   --popover-foreground: oklch(0.145 0 0);
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
+  --secondary: var(--om-silver-surface);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted: var(--om-silver-surface);
+  --muted-foreground: var(--om-silver-ink);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -230,7 +235,7 @@ textarea:focus, input:focus { outline: 2px solid var(--marca); border-color: tra
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
+  --muted-foreground: var(--om-silver);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
