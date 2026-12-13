@@ -39,22 +39,22 @@ def buscar_proyectos(consulta: str) -> dict:
 
 
 @servidor.tool()
-def analizar_repositorio(repo: str, modo: str = "comercial") -> dict:
+def analizar_repositorio(repo: str) -> dict:
     """Evalúa un repositorio 'owner/nombre': licencia, si se puede construir, mantenimiento, tamaño y riesgos."""
-    return _llamar("GET", f"/api/github/repo/{repo}", params={"modo": modo})
+    return _llamar("GET", f"/api/github/repo/{repo}")
 
 
 @servidor.tool()
-def consultar_licencia(repo: str, modo: str = "comercial") -> dict:
-    """Licencia de un repositorio y si se puede usar para uso 'comercial' o 'personal'."""
-    return _llamar("GET", f"/api/github/license/{repo}", params={"modo": modo})
+def consultar_licencia(repo: str) -> dict:
+    """Licencia de un repositorio y sus obligaciones."""
+    return _llamar("GET", f"/api/github/license/{repo}")
 
 
 @servidor.tool()
-def iniciar_construccion(descripcion: str, modo: str = "comercial") -> dict:
-    """Crea un proyecto a partir de la descripción del negocio. Devuelve el id; luego consulta el estado
+def iniciar_construccion(descripcion: str, conexion: str, modelo: str, sesion: str) -> dict:
+    """Crea un proyecto a partir de la idea con un motor y modelo ya autorizados para la sesión. Devuelve el id; luego consulta el estado
     para ver las preguntas del Entrevistador."""
-    return _llamar("POST", "/api/projects", json={"descripcion": descripcion, "modo": modo})
+    return _llamar("POST", "/api/projects", json={"descripcion": descripcion, "conexion": conexion, "modelo": modelo}, headers={"X-Sesion": sesion})
 
 
 @servidor.tool()

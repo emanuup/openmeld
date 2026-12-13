@@ -7,6 +7,9 @@
   Es menos aislado, y el informe lo dice tal cual.
 """
 import asyncio
+import contextvars
+from contextlib import contextmanager
+import re
 import os
 import shutil
 import subprocess
@@ -14,6 +17,15 @@ import time
 from pathlib import Path
 
 IMAGEN = os.getenv("OPENFORGE_IMAGEN_NODE", "node:22-slim")
+_imagen_fijada=contextvars.ContextVar("openmeld_imagen_build",default=None)
+
+@contextmanager
+def imagen_fijada(image):
+    if image is not None and not re.fullmatch(r"sha256:[a-f0-9]{64}",image):
+        raise ValueError("Imagen de construcción no fijada.")
+    token=_imagen_fijada.set(image)
+    try:yield
+    finally:_imagen_fijada.reset(token)
 _PERMITIDAS = ("PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "TEMP", "TMP", "HOME",
                "USERPROFILE", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES", "NUMBER_OF_PROCESSORS")
 
@@ -27,7 +39,7 @@ def modo() -> str:
 
 def descripcion() -> str:
     if modo() == "docker":
-        return f"contenedor Docker desechable ({IMAGEN}, 2 CPU, 2 GB, sin variables del servidor)"
+        return f"contenedor Docker desechable ({_imagen_fijada.get() or IMAGEN}, 2 CPU, 2 GB, sin variables del servidor)"
     return "proceso local con tiempo límite y entorno limpio (sin Docker en este servidor)"
 
 
@@ -47,9 +59,10 @@ def _matar(proc) -> None:
 async def ejecutar(args: list[str], cwd: Path, timeout: int = 300, red: bool = False) -> dict:
     inicio = time.monotonic()
     if modo() == "docker":
-        cmd = ["docker", "run", "--rm", "--cpus", "2", "--memory", "2g", "--pids-limit", "512",
+        image=_imagen_fijada.get() or IMAGEN
+        cmd = ["docker", "run", "--rm", *(["--pull","never"] if _imagen_fijada.get() else []), "--cpus", "2", "--memory", "2g", "--pids-limit", "512", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
                *([] if red else ["--network", "none"]), "-e", "CI=true", "-v", f"{cwd.resolve()}:/app", "-w", "/app",
-               IMAGEN, *args]
+               image, *args]
     else:
         exe = shutil.which(args[0])
         if not exe:

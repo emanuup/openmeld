@@ -18,3 +18,8 @@ Este repositorio soporta múltiples asistentes de IA con una sola fuente de verd
 - `ui-pro-max/` — Diseño de interfaces modernas con `React + Tailwind CSS v4 + shadcn/ui`.
 - `impeccable-no-slop/` — Auditoría visual (Impeccable, Better UI, No AI Slop y pastillas limpias).
 - `orquestacion-loops/` — Coordinación por roles y ciclos de validación acotados.
+
+## Referencias externas en `.agents/references/`
+- [Índice, commits y licencias](references/README.md).
+- `orchestration-workflow/`, `subagent-orchestrator-skill/` y `opencode-ralph/`: fuentes completas para consulta local según la skill `orquestacion-loops`.
+- No son skills activadas ni dependencias instaladas; no ejecutar sus scripts ni aplicar configuraciones globales sin autorización. Las reglas locales tienen prioridad.

@@ -80,7 +80,7 @@ def _resumen_repo(d: dict) -> dict:
     }
 
 
-async def buscar_repos(consultas: list[str], por_consulta: int = 6) -> tuple[list[dict], list[str]]:
+async def buscar_repos(consultas: list[str], por_consulta: int = 6, relevancia: bool = False) -> tuple[list[dict], list[str]]:
     """Busca en GitHub con cada consulta. Devuelve (repos sin duplicar, consultas que fallaron)."""
     vistos: dict[str, dict] = {}
     fallidas: list[str] = []
@@ -88,7 +88,7 @@ async def buscar_repos(consultas: list[str], por_consulta: int = 6) -> tuple[lis
         for q in consultas:
             try:
                 r = await client.get(f"{API}/search/repositories",
-                                     params={"q": q, "sort": "stars", "order": "desc", "per_page": por_consulta})
+                                     params={"q": q, "per_page": por_consulta, **({} if relevancia else {"sort":"stars","order":"desc"})})
                 r.raise_for_status()
                 for d in r.json().get("items", []):
                     vistos.setdefault(d["full_name"], _resumen_repo(d))
@@ -107,19 +107,32 @@ async def repo(nombre: str) -> dict | None:
             return None
 
 
-async def archivo_json(nombre: str, ruta: str) -> dict | None:
+async def archivo_json(nombre: str, ruta: str,ref=None) -> dict | None:
     """Lee un archivo JSON del repo (p. ej. package.json) sin descargarlo entero."""
     import json
 
     async with _cliente() as client:
         try:
-            r = await client.get(f"{API}/repos/{nombre}/contents/{ruta}")
+            r = await client.get(f"{API}/repos/{nombre}/contents/{ruta}",params={"ref":ref} if ref else None)
             if r.status_code == 404:
                 return None
             r.raise_for_status()
             return json.loads(base64.b64decode(r.json()["content"]))
         except (httpx.HTTPError, ValueError, KeyError):
             return None
+
+
+async def commit(nombre: str, rama: str) -> str:
+    """Resolve once; scan and build the same immutable GitHub revision."""
+    import re
+    from urllib.parse import quote
+    async with _cliente() as client:
+        r = await client.get(f"{API}/repos/{nombre}/commits/{quote(rama, safe='')}")
+        r.raise_for_status()
+        sha = r.json().get("sha", "")
+        if not re.fullmatch(r"[a-f0-9]{40}", sha):
+            raise ValueError("GitHub no devolvió un commit verificable.")
+        return sha
 
 
 async def descargar(nombre: str, rama: str, limite_mb: int = 80) -> bytes:

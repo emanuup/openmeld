@@ -40,3 +40,59 @@ IA, GitHub real, construcción real). «Escrito» = el código existe pero falta
 2. Clave de Claude → probar el flujo con IA real.
 3. Token de Vercel → probar el despliegue.
 4. Confirmar MCP en Deska.
+
+## Orquestacion multi-repositorio: implementacion inicial
+
+Ver [ADR-0010](adr/0010-orquestacion-multirepo-inicial.md) y [plan](PLAN_ORQUESTACION_MULTIREPO.md). Seleccion persistente, plan versionado, modelos por rol, montaje inicial de componentes web y checkpoints. Build Vite y navegador verificados con dos fuentes inocuas; API/SSO, paralelismo y piloto real GitHub/IA/Docker pendientes. No se certifica integracion universal.
+
+## Orquestación V2 — 13 dic 2026
+
+Implementación inicial de historias, revisión por rol, checkpoints, correcciones acotadas y pruebas de interfaz. Ver [ADR-0011](adr/0011-orquestacion-v2-historias-revision.md) y [plan V2](PLAN_ORQUESTACION_V2.md) para la evidencia actual, diferenciando fixtures de verificaciones reales. El paralelismo nativo, API/SSO y piloto completo siguen pendientes.
+
+## Construcción e integración local — 13 dic 2026
+
+[ADR-0012](adr/0012-integracion-nativa-y-entrega-local.md): composición npm exacta, montaje nativo explícito, API de registros simples sin autenticación, runtime Docker local, entrega versionada y QA. Fixture integral con Docker/npm audit/Chromium reales y modelos/escáneres simulados. APIs externas, SSO, integración universal, continuidad interna y piloto externo pendientes.
+
+## Auditoría de entrega
+
+[Auditoría y correcciones](AUDITORIA_ENTREGA_2026-12-13.md): apertura del panel, ZIP propietario y criterio de persistencia acotado. Regresión estricta en backend/tests/test_auditoria_entrega_ui.py. Piloto externo completo sigue pendiente.
+
+## Detección de paquetes maliciosos
+
+[ADR-0013](adr/0013-deteccion-paquetes-maliciosos.md): GuardDog 3.2.0 instalado por digest, OpenSSF vía OSV, preflight obligatorio y escaneo de dependencias instaladas antes de ejecutar scripts. Pruebas reales de análisis local y consulta OSV superadas; sin garantía absoluta de malware ni análisis dinámico.
+
+Regresión integral con GuardDog de dependencias activo: bloqueada por hallazgos heurísticos. Diagnóstico sobre Vite/escape-html: 36 indicios, suspicious, sin errores; no prueba infección. No se ha reducido protección; pendiente revisión de precisión.
+
+## Te protege
+
+[ADR-0014](adr/0014-etapa-te-protege.md): ocho etapas, progreso real por escáner, resumen, reintento y recuperación. QA de interfaz y gates superado. GuardDog real vuelve a bloquear construcción del fixture (36 indicios, 13 asociaciones paquete/regla); P04 y cierre integral pendientes. No se han debilitado controles.
+
+## Grill Me libre
+
+[ADR-0015](adr/0015-grill-me-libertad-presupuesto-informe.md): sin límite fijo de preguntas ni presupuesto acumulado obligatorio. Presupuesto opcional, contador, preparación del contexto con originales conservados, recuperación e informe descargable. Pruebas cortas controladas; no se ejecutaron entrevistas largas ni IA real por decisión del usuario.
+
+## Informe final de ejecución
+
+[ADR-0016](adr/0016-informe-final-ejecucion.md): informe en pantalla y Markdown, evidencias reales por etapa, veredicto determinista, comentarios del Tester registrados y consumo por motor; informe parcial ante interrupción. QA con fixture y Chromium real superado. Piloto integral y precisión GuardDog pendientes.
+
+## Investigador autónomo
+
+[ADR-0017](adr/0017-investigador-autonomo.md): acciones de búsqueda, paginación, catálogo, lectura, clasificación y finalización elegidas por IA. Sin máximos previos de 3/6/8; evidencia estática por commit, recuperación y control del usuario. Herramientas GitHub reales y ciclo controlado comprobados; falta piloto IA real, etapa de calificación mantiene sus criterios y GuardDog sigue pendiente.
+
+Actualizacion etapa 2 (13 dic 2026): lectura selectiva con ocultacion de posibles credenciales, conserva candidatos y codigo util; cuatro regresiones superadas. Sin cambios en seguridad posterior ni piloto IA real.
+
+Actualizacion etapa 3 (13 dic 2026): evaluador autonomo, sin pesos fijos ni tope de tres candidatos; seis criterios, evidencias, complementos, reanudacion y seguridad obligatoria. ADR-0018; piloto real pendiente.
+
+Actualizacion etapa 4 (13 dic 2026): diagnostico tipo antivirus, con identificadores de deteccion cuando estan disponibles, reglas Semgrep y GuardDog, recuentos y CVE/GHSA de Trivy y avisos MAL de OSV. Sin valores de secretos ni salida cruda. Todos conserva los candidatos; la eleccion no omite controles previos a instalar. No cambia la politica de bloqueo ni se crean excepciones. Cuatro regresiones backend (incluida test_diagnostico_proteccion.py), Chromium escritorio/movil y build frontend superados con fixtures. Precision GuardDog y construccion integral siguen pendientes.
+
+Actualizacion etapa 5 (13 dic 2026): eliminada cuota fija de 30 repositorios en SeleccionRepos, conserva validacion de identificadores, duplicados, licencia, seguridad, propietario y estado. Prueba API controlada con 35 candidatos, orden exacto, pendiente para revision, transicion a Orquestacion sin descargar ni construir. Regresiones de seleccion, proteccion, diagnostico y sugerencias superadas; Chromium 1440x900 y 390x844 superados antes del cambio de esquema. No implica compatibilidad de integracion de 35 repositorios ni resolucion de GuardDog.
+
+Actualizacion etapa 6 (13 dic 2026): ADR-0019, planificador autonomo con catalogo/fragmentos y subtareas verificadas, dependencias propuestas por IA, ciclos opcionales y checkpoint. Cinco pruebas backend, Chromium escritorio/movil y build frontend superados con fixtures. Se conservan permisos y seguridad; piloto IA real y precision GuardDog pendientes.
+
+Actualizacion etapa 7 (13 dic 2026): ADR-0020, metodologias de confianza en prompts de orquestacion/ejecucion/revision, lectura actual por fragmentos, nuevos archivos autorizados, correccion tecnica por historia, fuentes ordinarias complementarias de lectura con atribucion y referencias asociadas a cambios revisados. Ocho scripts backend controlados, build frontend y Chromium escritorio/movil superados. Sin IA real, sin cambios de politica de seguridad; piloto integral y compatibilidad amplia pendientes.
+
+Actualizacion etapa 8 (13 dic 2026): ADR-0021, Tester autonomo con Playwright, observacion accesible paginada y acciones estructuradas, recorridos de aceptacion aprobados con transiciones verificadas, exploracion y evidencia por requisito, navegador con restricciones comunes. Pruebas controladas y Chromium real, compilacion frontend y smoke escritorio/movil correctos. Piloto IA real y GuardDog pendientes; sin cambios en politica de bloqueo.
+
+Cierre autonomo etapa 8 (13 dic 2026): ADR-0022, tester-v2, defectos exploratorios reproducidos y revisados, regresiones guardadas y repetidas despues de cada correccion, entrega estricta para planes nuevos. Chromium real en fixture benigno, orquestacion simulada, bloqueo de entrega pendiente, regresiones y frontend correctos. Sin IA real ni cambios de seguridad. Piloto integral pendiente.
+
+Etapa 8 E2E (13 dic 2026): ADR-0023, tester-v3, metodologia Playwright Test Agents adaptada al motor restringido, suite protegida, evidencia completa por criterio y vista previa privada. Chromium real rechazo funciones ausentes, botones sin efecto y eliminacion incorrecta; prueba correcta paso. Orquestacion e IA simuladas, frontend y API correctos. Piloto real pendiente; GuardDog sin cambios.

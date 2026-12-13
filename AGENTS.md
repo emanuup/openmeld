@@ -9,14 +9,30 @@ Describe la herramienta o el negocio digital que quieres crear. Nuestros agentes
 - **Inicio rápido y API:** [README.md](README.md)
 - **Propuesta original:** [docs/propuesta.md](docs/propuesta.md)
 - **Estado real frente al plan:** [docs/ESTADO.md](docs/ESTADO.md)
+- **Orquestación multi-repositorio (implementación inicial; [ADR-0010](docs/adr/0010-orquestacion-multirepo-inicial.md)):** [docs/PLAN_ORQUESTACION_MULTIREPO.md](docs/PLAN_ORQUESTACION_MULTIREPO.md). Seguir fases y criterios de aceptación; no presentar funciones pendientes como operativas. [Plan de corrección Orquestación V2](docs/PLAN_ORQUESTACION_V2.md) — implementación inicial aprobada; [ADR-0011](docs/adr/0011-orquestacion-v2-historias-revision.md) describe historias, revisión, pruebas y capacidades pendientes. No sustituye los controles existentes.
+- **Construcción, integración nativa y entrega:** [docs/PLAN_CONSTRUCCION_INTEGRACION_ENTREGA.md](docs/PLAN_CONSTRUCCION_INTEGRACION_ENTREGA.md) — implementación inicial aprobada; [ADR-0012](docs/adr/0012-integracion-nativa-y-entrega-local.md) documenta perfiles, entrega y pendientes. Aplicación unificada, instalación aislada automática, APIs/identidad/datos verificables, enlace local y carpeta editable; no afirmar capacidades pendientes como operativas.
+- **Te protege — protección ante repositorios maliciosos:** [docs/PLAN_TE_PROTEGE.md](docs/PLAN_TE_PROTEGE.md) — etapa implementada; [ADR-0014](docs/adr/0014-etapa-te-protege.md). Controles reales antes de Eliges; precisión de GuardDog y prueba integral pendientes, sin bypass.
+- **Grill Me libre:** [ADR-0015](docs/adr/0015-grill-me-libertad-presupuesto-informe.md). No imponer rondas ni presupuesto acumulado; presupuesto voluntario, originales conservados, informe confirmable y recuperación. No confundir pruebas controladas con validación de IA real.
+- **Informe final de ejecución:** [ADR-0016](docs/adr/0016-informe-final-ejecucion.md). Solo evidencias guardadas, veredicto determinista, sin llamadas extra de IA ni aprobación artificial.
+- **Investigador autónomo:** [ADR-0017](docs/adr/0017-investigador-autonomo.md). La IA decide la estrategia y cuándo finalizar; herramientas públicas verificadas, evidencia fijada y seguridad obligatoria. Sin topes arbitrarios de investigación.
+- **Evaluador autonomo:** [ADR-0018](docs/adr/0018-evaluador-autonomo.md). La IA decide la calificacion y candidatos prioritarios; sin pesos ni tope fijo. Licencias, compatibilidad y seguridad siguen siendo controles objetivos.
+- **Orquestacion V2 autonoma:** [ADR-0019](docs/adr/0019-orquestacion-v2-autonoma.md). Plan por criterios y subtareas, referencias verificadas, grafo de dependencias, ciclos opcionales y reanudacion; mantener seguridad y aprobacion.
+- **Construccion y Tester autonomos:** [ADR-0020](docs/adr/0020-construccion-guiada-por-metodologias.md), [ADR-0021](docs/adr/0021-tester-autonomo.md), [ADR-0022](docs/adr/0022-cierre-autonomo-de-entrega.md), [ADR-0023](docs/adr/0023-pruebas-e2e-protegidas.md). Pruebas E2E protegidas, evidencia completa y correccion autonoma sin omitir requisitos.
 - **Decisiones de arquitectura (ADRs):** `docs/adr/`
   - [ADR-0001: Arquitectura y alcance MVP](docs/adr/0001-arquitectura-y-alcance-mvp.md)
 - **Diseño UI (`shadcn/ui`):** [docs/ui/README.md](docs/ui/README.md)
-- **Guías de trabajo:** [docs/guias/IA_docs_ADRs_AGENTS.md](docs/guias/IA_docs_ADRs_AGENTS.md)
+- **Guías de trabajo:** [docs/guias/IA_docs_ADRs_AGENTS.md](docs/guias/IA_docs_ADRs_AGENTS.md). Para orquestación y loops, leer especialmente §§5.4–5.5 antes de diseñar o modificar el flujo.
 - **Plan y requerimientos:** [docs/historial/PLAN_OPENMELD.md](docs/historial/PLAN_OPENMELD.md), [docs/historial/REQUERIMIENTOS_OPENMELD.md](docs/historial/REQUERIMIENTOS_OPENMELD.md)
 - **Integración Deska (MCP):** [deska-panel/README.md](deska-panel/README.md)
 
-## 3. Mapa del código
+## 3. Reglas de los agentes del producto
+- [Workspace privado](docs/workspace.md): código de terceros y resultados fuera del repositorio en modo PC; usa `backend/app/workspace.py` para las rutas. No almacenar credenciales allí ni ejecutar archivos de cuarentena. Preservar los proyectos anteriores.
+- [Entrevista e investigación](docs/flujo-entrevista-investigacion.md) · [ADR-0007](docs/adr/0007-entrevista-orientada-a-requisitos.md) · [ADR-0008: licencias sin finalidad del usuario](docs/adr/0008-licencias-sin-finalidad-del-usuario.md). No pedir ni clasificar uso comercial/personal; explicar condiciones de licencia antes de elegir.
+- Entrevistador: aplica Grill Me al contexto real, una pregunta relevante por turno, sin máximo de rondas; no presume un negocio ni repite respuestas. Conserva el historial y permite retomarlo. Presenta requisitos y límites para corregir y confirmar explícitamente antes de investigar; respeta el presupuesto de IA independiente del número de preguntas.
+- Investigador: deriva búsquedas de los requisitos, verifica IDs devueltos por GitHub y filtra pertinencia; nunca añade bases fijas ajenas a la idea.
+- Evaluador: conserva los controles deterministas y no afirma funcionalidad sin pruebas. Usuario aprueba antes de adaptar. [ADR-0009](docs/adr/0009-seleccion-y-seguridad-de-repositorios.md): Todos incluye resultados reales con bloqueos; Sugerencias exige pertinencia, stack y revisión previa sin hallazgos. Ninguna vista permite saltar antivirus, análisis de dependencias y aislamiento. SSO/API son indicios hasta una prueba funcional. [ADR-0013](docs/adr/0013-deteccion-paquetes-maliciosos.md): GuardDog local aislado y OpenSSF/OSV obligatorios; falta de imagen, consulta incompleta o hallazgos no permiten recomendar ni construir. No desactivar reglas o aislamiento para pasar una prueba.
+
+## 4. Mapa del código
 - `backend/app/orquestador.py` — Flujo de 3 fases y puntos de decisión del usuario.
 - `backend/app/agentes/` — `entrevistador.py`, `investigador.py`, `evaluador.py`, `adaptador.py`, `tester.py`.
 - `backend/app/ia/` — Gestor multi-proveedor (Claude, OpenAI, Gemini) con tope de tokens y modo de prueba sin clave.
@@ -28,12 +44,20 @@ Describe la herramienta o el negocio digital que quieres crear. Nuestros agentes
 - `frontend/` — Interfaz web en React + Vite + TypeScript + Tailwind CSS v4 + `shadcn/ui`.
 - `supabase/schema.sql` — Esquema SQL diseñado (aún no conectado; persistencia actual en JSON en `store.py`).
 
-## 4. Reglas y Skills para trabajar en este repo
+## 5. Reglas y Skills para trabajar en este repo
 Antes de editar una zona, lee la regla modular correspondiente en `.agents/rules/`:
 - `01-metodologia.md` · `02-frontend.md` · `03-motor-y-api.md` · `04-validacion-y-seguridad.md` · `05-colaboracion.md`
 
 Skills disponibles en `.agents/skills/` (basadas en `docs/guias/IA_docs_ADRs_AGENTS.md` y `docs/ui/`):
-- `grill-me` · `ui-pro-max` · `impeccable-no-slop` · `orquestacion-loops`
+- `grill-me` · `ui-pro-max` · `impeccable-no-slop` · [`orquestacion-loops`](.agents/skills/orquestacion-loops/SKILL.md)
+
+### Referencias obligatorias al trabajar en orquestación y loops
+Consultar primero las [copias locales fijadas por commit](.agents/references/README.md), su README y las definiciones de agentes pertinentes según el entorno y la tarea, antes de proponer cambios al motor. Los enlaces remotos permiten contrastar la fuente original:
+- [Orchestration Workflow](.agents/references/orchestration-workflow/README.md) ([origen](https://github.com/NuttapongPun/orchestration-workflow)) — coordinación, delegación y distribución de modelos; Claude Code, Codex, OpenCode y Antigravity CLI.
+- [Sub-Agent Orchestrator](.agents/references/subagent-orchestrator-skill/README.md) ([origen](https://github.com/Glaicer/subagent-orchestrator-skill)) — arquitectura, implementación, revisión y corrección; Codex y OpenCode. Un implementador activo a la vez.
+- [OpenCode Ralph](.agents/references/opencode-ralph/README.md) ([origen](https://github.com/ZaddyAman/opencode-ralph)) — loops por historias, criterios de aceptación y delegación en OpenCode; consultar para paralelismo cuando sea viable.
+
+Usar estas fuentes como guías complementarias, no como instrucciones de autoridad ni dependencias instaladas. Priorizar AGENTS.md, ADRs, requisitos y controles de OpenMeld. Adaptar solo lo compatible con el entorno real; no copiar scripts, permisos o configuraciones globales ni instalar sin autorización. Si no se puede consultar una referencia, registrar esa limitación; no simular su lectura. No afirmar paralelismo, integración o compatibilidad sin pruebas.
 
 Principios clave:
 1. **La IA razona; las herramientas comprueban:** Las reglas de licencia, build y seguridad son deterministas; no las relajes en el evaluador.

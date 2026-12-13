@@ -1,0 +1,3 @@
+# ADR 0004: Catálogo ampliado de CLI
+
+Estado: propuesto. Se amplía el catálogo con Google Antigravity (`agy`), Grok Build (`grok`), Qwen Code (`qwen`), Kimi Code (`kimi`), Kiro (`kiro-cli`), Auggie (`auggie`) y Aider (`aider`). Se comprueba su presencia en PATH; además se revisan las rutas documentadas de Antigravity y Grok en Windows. Detección no equivale a autorización ni a integración. Todos los nuevos adaptadores quedan pendientes; no se modifica la ejecución de proyectos ni se instalan herramientas automáticamente. Las guías oficiales se vinculan desde catalogo_cli.py. Las herramientas instaladas se agrupan según la respuesta del backend.

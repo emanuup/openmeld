@@ -194,3 +194,60 @@
 
 .om-saas .om-send{width:auto;min-width:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding-inline:12px;white-space:nowrap}.om-send-label{font-size:12px;font-weight:600}.om-saas .om-chip-glass{height:auto!important;min-height:36px;white-space:normal;text-align:left;padding-block:8px;max-width:100%}
 @media(max-width:600px){.om-saas .om-composer [data-align="block-end"]{flex-wrap:wrap}.om-saas .om-send{min-height:36px}}
+
+/* Private history: one quiet toolbar, no extra navigation framework. */
+.om-history-toggle, .om-history-resume, .om-history-refresh, .om-history-item {
+  display:flex; align-items:center; gap:8px;
+  border-radius:10px; text-decoration:none; color:inherit;
+}
+.om-history-toggle {
+  border:1px solid var(--codex-line);
+  padding:8px 12px; font-size:13px; font-weight:500; min-height:44px;
+  background:var(--codex-bg);
+}
+.om-history-resume {
+  justify-content:space-between; max-width:100%; padding:8px 12px;
+  min-height:44px; border:1px solid var(--codex-line);
+}
+.om-history-refresh { min-height:36px; padding:6px 8px; font-size:12px; }
+.om-history-item { padding:12px 8px; min-height:48px; }
+.om-history-toggle:hover,.om-history-resume:hover,.om-history-item:hover,.om-history-refresh:hover { background:var(--codex-bg2); }
+.om-history-toggle:focus-visible,.om-history-resume:focus-visible,.om-history-item:focus-visible,.om-history-refresh:focus-visible {
+  outline:2px solid currentColor; outline-offset:3px;
+}
+.om-history-refresh:disabled { opacity:.55; cursor:default; }
+@media (max-width:480px) {
+  .om-history-resume { flex-basis:100%; }
+  .om-history-toggle { max-width:100%; }
+}
+
+.om-history-row { display:flex; align-items:center; gap:4px; min-width:0; }
+.om-history-row .om-history-item { flex:1; min-width:0; }
+.om-history-delete {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  min-height:44px; padding:8px; border-radius:8px; color:var(--codex-dim);
+  font-size:12px; flex-shrink:0;
+}
+.om-history-delete:hover:not(:disabled) { color:#b42318; background:#fef2f2; }
+.om-history-delete:disabled { opacity:.45; cursor:not-allowed; }
+.om-history-dialog {
+  position:fixed; inset:0; margin:auto; width:min(420px,calc(100% - 32px));
+  max-height:calc(100% - 32px); overflow:auto; border:1px solid var(--codex-line);
+  border-radius:16px; background:var(--codex-bg); color:var(--codex-ink);
+  padding:24px; box-shadow:0 20px 60px #0002;
+}
+.om-history-dialog::backdrop { background:#0006; }
+.om-history-confirm {
+  border-radius:10px; padding:10px 14px; min-height:44px;
+  background:#b42318; color:white; font-size:13px; font-weight:600;
+}
+.om-history-confirm:hover:not(:disabled) { background:#912018; }
+.om-history-confirm:disabled { opacity:.6; }
+.om-history-delete:focus-visible,.om-history-confirm:focus-visible {
+  outline:2px solid currentColor; outline-offset:3px;
+}
+@media(max-width:480px) {
+  .om-history-row { align-items:flex-start; }
+  .om-history-row .om-history-item { align-items:flex-start; }
+  .om-history-delete { padding:8px 5px; }
+}

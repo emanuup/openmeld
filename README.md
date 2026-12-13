@@ -129,7 +129,7 @@ Herramientas: `buscar_proyectos`, `analizar_repositorio`, `consultar_licencia`, 
 | Método | Ruta | Qué hace |
 |---|---|---|
 | GET | `/api/health` | Proveedores de IA, aislamiento, hosting y categorías |
-| POST | `/api/projects` | Crea un proyecto (`{descripcion, modo}`) y arranca la entrevista |
+| POST | `/api/projects` | Crea un proyecto (`{descripcion, conexion, modelo}`) y arranca la entrevista |
 | GET | `/api/projects/{id}` | Estado completo |
 | GET | `/api/projects/{id}/events` | Progreso en vivo (SSE) |
 | POST | `/api/projects/{id}/answers` | Respuestas a la entrevista (`{respuestas: {id: texto}}`) |

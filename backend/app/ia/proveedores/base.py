@@ -12,6 +12,7 @@ from typing import ClassVar
 from pydantic import BaseModel, ValidationError
 
 from .. import sesiones
+from .subprocesos import ejecutar
 
 TIMEOUT_LLAMADA = int(os.getenv("OPENFORGE_CLI_TIMEOUT", "120"))
 _CUPO = asyncio.Semaphore(int(os.getenv("OPENFORGE_CLI_CONCURRENCIA", "1")))
@@ -72,6 +73,21 @@ class ProveedorCLI:
     # False = no ofrecer login a terceros (Anthropic lo prohíbe para Claude)
     LOGIN_PUBLICO: ClassVar[bool] = True
     BIN: ClassVar[str] = ""
+    SISTEMAS: ClassVar[tuple[str, ...]] = ("posix",)
+
+    def compatible_local(self) -> bool:
+        return os.name in self.SISTEMAS
+
+    def cuenta_compartida(self, sid: str) -> bool:
+        return False
+
+    async def bloqueo_ejecucion(self, sid: str, modelo=None) -> str | None:
+        return None
+
+    async def revision_conexion(self, sid: str) -> str | None:
+        """Opaque verified consent generation; None means identity not pinned."""
+        return None
+
     CMD_LOGIN: ClassVar[list[str]] = []
     CMD_ESTADO: ClassVar[list[str]] = []
     CMD_LOGOUT: ClassVar[list[str]] = []
@@ -79,13 +95,15 @@ class ProveedorCLI:
     RE_CODIGO = re.compile(r"\b[A-Z0-9]{4,5}-[A-Z0-9]{4,6}\b")
 
     def disponible(self) -> bool:
-        if not (self.BIN and shutil.which(self.BIN)):
+        from .catalogo_cli import localizar
+        exe=localizar(self.ID)
+        if not exe:
             return False
         if self.ID != "codex":
             return True
         # El wrapper de npm existe aunque falte el binario linux-x64
         try:
-            r = subprocess.run([self.BIN, "--version"], capture_output=True, text=True, timeout=15)
+            r = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=15)
             return r.returncode == 0
         except (OSError, subprocess.TimeoutExpired):
             return False
@@ -216,35 +234,46 @@ class ProveedorCLI:
                 p.kill()
         sesiones.borrar(sid, self.ID)
 
+    async def modelo_configurado(self, sid: str):
+        """Exact effective default when the adapter can verify it."""
+        return None
+
+    async def modelos(self, sid: str):
+        """Official model catalogue, or None when the adapter cannot expose one."""
+        return None
+
+    def bloqueo_modelo(self, modelo: str) -> str | None:
+        """Optional provider-specific restriction, independent of catalogue discovery."""
+        return None
+
     def comando(self, system: str, prompt: str, schema: type[BaseModel], max_tokens: int) -> tuple[list[str], str | None]:
         raise NotImplementedError
 
     def extraer(self, salida: str, schema: type[BaseModel]) -> tuple[BaseModel, int, int]:
         raise NotImplementedError
 
-    async def estructurado(self, sid: str, system: str, prompt: str, schema: type[BaseModel], max_tokens: int):
+    async def estructurado(self, sid: str, system: str, prompt: str, schema: type[BaseModel], max_tokens: int, modelo=None):
         if not await self.conectado(sid):
             raise RuntimeError(f"{self.NOMBRE}: no hay sesión conectada")
-        argv, stdin = self.comando(system, prompt, schema, max_tokens)
-        async with _CUPO:
+        argv, stdin = self.comando(system, prompt, schema, max_tokens, modelo=modelo) if modelo else self.comando(system, prompt, schema, max_tokens)
+        async def invocar():
             p = await asyncio.create_subprocess_exec(
-                *argv,
-                env=self.entorno(sid),
-                cwd=str(sesiones.home(sid, self.ID)),
+                *argv, env=self.entorno(sid), cwd=str(sesiones.home(sid, self.ID)),
                 stdin=asyncio.subprocess.PIPE if stdin is not None else asyncio.subprocess.DEVNULL,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE,
-            )
+                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
             try:
-                out, _err = await asyncio.wait_for(
-                    p.communicate(stdin.encode("utf-8") if stdin is not None else None),
-                    TIMEOUT_LLAMADA,
-                )
+                out, _ = await asyncio.wait_for(p.communicate(stdin.encode("utf-8") if stdin is not None else None), TIMEOUT_LLAMADA)
+                return p.returncode, out
             except asyncio.TimeoutError:
-                p.kill()
                 raise RuntimeError(f"{self.NOMBRE}: tiempo agotado") from None
-        if p.returncode != 0:
-            raise RuntimeError(f"{self.NOMBRE}: la CLI falló (código {p.returncode})")
+            finally:
+                if p.returncode is None:
+                    p.kill()
+                    await p.wait()
+        async with _CUPO:
+            codigo, out = await ejecutar(invocar)
+        if codigo != 0:
+            raise RuntimeError(f"{self.NOMBRE}: la CLI falló (código {codigo})")
         try:
             return self.extraer(out.decode("utf-8", "replace"), schema)
         except (ValidationError, ValueError, KeyError, json.JSONDecodeError) as exc:

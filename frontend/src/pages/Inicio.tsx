@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowUp, MessageSquareText, Search, ShieldCheck, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,27 +8,38 @@ import {
   InputGroupTextarea,
 } from "@/components/ui/input-group";
 import { Separator } from "@/components/ui/separator";
-import { api, type Modo } from "../api";
+import { api } from "../api";
+import HistorialProyectos from "@/components/HistorialProyectos";
 import ConectarIA, { type EleccionIA } from "@/components/ConectarIA";
 import { SiteHeader, SiteFooter } from "@/components/SiteChrome";
 import "./Inicio.css";
 
 const EJEMPLOS = [
   "Quiero una tienda simple para SportZone, ropa y calzado deportivo.",
-  "Una página para mi marca de café de altura.",
-  "Catálogo con carrito para mi papelería.",
+  "Un tablero para organizar tareas y prioridades.",
+  "Un portafolio web para mostrar mis proyectos.",
 ];
 
 export default function Inicio() {
-  const [descripcion, setDescripcion] = useState("");
-  const [modo, setModo] = useState<Modo>("comercial");
-  const [iaElegida, setIaElegida] = useState<EleccionIA>("prueba");
+  const borrador = useLocation().state as { descripcion?: string; proveedor?: string; modelo?: string | null } | null;
+  const [descripcion, setDescripcion] = useState(() => typeof borrador?.descripcion === "string" ? borrador.descripcion : "");
+  // The backend registry is authoritative; no duplicated provider list.
+  const [iaElegida, setIaElegida] = useState<EleccionIA>(typeof borrador?.proveedor === "string" && borrador.proveedor !== "prueba" && /^[a-z][a-z0-9-]{0,63}$/.test(borrador.proveedor) ? borrador.proveedor : "");
+  const [modeloElegido, setModeloElegido] = useState<string | null>(iaElegida ? borrador?.modelo || null : null);
+  const elegirIA = useCallback((v: EleccionIA) => {
+    setIaElegida(v);
+    setModeloElegido(null);
+  }, []);
+  const [presupuesto,setPresupuesto]=useState("");
+  const presupuestoValido=presupuesto===""||(/^[0-9]+$/.test(presupuesto)&&Number.isSafeInteger(Number(presupuesto))&&Number(presupuesto)>0);
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
   const [error, setError] = useState("");
   const ir = useNavigate();
   const formRef = useRef<HTMLFormElement>(null);
-  const listo = descripcion.trim().length >= 10;
+  const ideaLista = descripcion.trim().length >= 10;
+  const iaLista = !!iaElegida && !!modeloElegido;
+  const listo = ideaLista && iaLista && presupuestoValido;
 
   useEffect(() => {
     const anterior = document.title;
@@ -40,14 +51,15 @@ export default function Inicio() {
 
   async function empezar(e?: FormEvent) {
     e?.preventDefault();
-    if (enviando || !listo) return;
+    if (enviando || !ideaLista || !presupuestoValido) return;
+    if (!iaLista) { setError("Elige un motor de IA y un modelo antes de buscar soluciones."); return; }
     setEnviado(true);
     setEnviando(true);
     setError("");
     const t0 = performance.now();
     try {
-      const conexion = iaElegida === "prueba" ? null : iaElegida;
-      const { id } = await api.crear(descripcion.trim(), modo, conexion);
+      const conexion = iaElegida;
+      const { id } = await api.crear(descripcion.trim(), conexion, modeloElegido,presupuesto===""?null:Number(presupuesto));
       // Hold Grok-like sent hero long enough to read (~600ms)
       await new Promise((r) => setTimeout(r, Math.max(0, 620 - (performance.now() - t0))));
       ir(`/proyecto/${id}`);
@@ -71,15 +83,13 @@ export default function Inicio() {
       <main className="om-saas-main mx-auto flex w-full max-w-3xl flex-col px-4 pb-16 pt-10 sm:px-6 sm:pt-16">
         {!enviado ? (
           <>
+            <HistorialProyectos />
             <div className="om-enter space-y-3 text-center">
-              <p className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
-                OpenMeld
-              </p>
               <h1 className="text-balance text-[2rem] font-semibold tracking-tight sm:text-4xl md:text-[2.85rem] md:leading-[1.08]">
                 ¿Qué quieres crear?
               </h1>
               <p className="mx-auto max-w-lg text-pretty text-sm text-muted-foreground sm:text-base">
-                Describe tu idea con tus propias palabras. Primero encontramos opciones que ya existen; tú eliges una y te ayudamos a adaptarla y probarla.
+                Describe tu idea con tus propias palabras. Primero aclaramos lo que necesitas y buscamos bases existentes; tú eliges una y te ayudamos a adaptarla y probarla.
               </p>
             </div>
 
@@ -97,35 +107,16 @@ export default function Inicio() {
                   value={descripcion}
                   onChange={(e) => setDescripcion(e.target.value)}
                   onKeyDown={onKeyDown}
-                  placeholder="Ej. Quiero una tienda para vender mi café, con catálogo y carrito de compras…"
+                  placeholder="Cuéntanos qué quieres crear…"
                   disabled={enviando}
                   className="min-h-28 p-4 text-[15px] leading-relaxed"
                   aria-label="Describe tu idea"
                 />
                 <InputGroupAddon align="block-end" className="flex-wrap gap-2 px-3 pb-3">
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                    <ConectarIA valor={iaElegida} onElegir={setIaElegida} disabled={enviando} />
+                    <ConectarIA valor={iaElegida} onElegir={elegirIA} modeloElegido={modeloElegido} onModelo={setModeloElegido} disabled={enviando} />
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <div role="group" aria-label="Uso del proyecto" className="flex items-center rounded-full border bg-muted/40 p-0.5">
-                      {(["comercial", "personal"] as Modo[]).map((m) => (
-                        <button
-                          key={m}
-                          type="button"
-                          disabled={enviando}
-                          onClick={() => setModo(m)}
-                          aria-pressed={modo === m}
-                          className={[
-                            "rounded-full px-2.5 py-1 text-xs font-medium transition-colors",
-                            modo === m
-                              ? "bg-background text-foreground shadow-sm"
-                              : "text-muted-foreground",
-                          ].join(" ")}
-                        >
-                          {m === "comercial" ? "Comercial" : "Personal"}
-                        </button>
-                      ))}
-                    </div>
                     <button
                       type="submit"
                       className="om-send"
@@ -144,7 +135,15 @@ export default function Inicio() {
                 </InputGroupAddon>
               </InputGroup>
 
-              <p className="text-xs text-muted-foreground">Puedes probar sin conectar una cuenta de IA. Elige uso comercial si quieres vender el resultado, o personal para uso propio; se revisarán los permisos correspondientes.</p>
+              <p className="text-xs text-muted-foreground">{!iaLista ? "Elige un motor y un modelo de IA para comenzar. " : ""}Revisaremos las licencias de las bases que encontremos.</p>
+              <details className="text-sm text-muted-foreground">
+                <summary className="cursor-pointer">Presupuesto de IA (opcional)</summary>
+                <label className="mt-2 block">Límite de tokens del proyecto
+                  <input className="mt-1 block w-full rounded-md border bg-background px-3 py-2" inputMode="numeric" value={presupuesto} onChange={e=>setPresupuesto(e.target.value)} placeholder="Sin límite interno" disabled={enviando}/>
+                </label>
+                <p className="mt-1 text-xs">Vacío significa que OpenMeld no limita el consumo acumulado. Se aplican las cuotas y el contexto de tu motor.</p>
+                {!presupuestoValido&&<p role="alert">Escribe un entero positivo o déjalo vacío.</p>}
+              </details>
               {error && (
                 <p
                   role="alert"
@@ -171,7 +170,7 @@ export default function Inicio() {
               </div>
             </form>
 
-            <p className="mt-4 text-center text-xs text-muted-foreground">Tiendas en línea y páginas para cafeterías, restaurantes, servicios, portafolios o eventos.</p>
+            <p className="mt-4 text-center text-xs text-muted-foreground">Encuentra bases web de código abierto que se ajusten a tu idea.</p>
             <Separator className="my-12" />
 
             <section className="om-enter om-enter-delay-2 grid gap-4 sm:grid-cols-3">

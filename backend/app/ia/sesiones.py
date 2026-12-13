@@ -30,9 +30,10 @@ def home(sid: str, proveedor: str) -> Path:
 
 def entorno(sid: str, proveedor: str) -> dict:
     """Entorno mínimo para el hijo: no hereda claves del servidor."""
+    from .proveedores.catalogo_cli import path_vigente
     h = home(sid, proveedor)
     return {
-        "PATH": os.environ.get("PATH", ""),
+        "PATH": path_vigente(),
         "HOME": str(h),
         "LANG": "C.UTF-8",
         "TERM": "dumb",

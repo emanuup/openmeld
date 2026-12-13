@@ -165,6 +165,8 @@ html{scroll-padding-top:88px}
   transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s ease}
 .oml-flow-item figure:hover{transform:translateY(-6px) scale(1.015);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 32px 64px -24px rgba(0,0,0,.35)}
 .oml-flow-item img{display:block;width:100%;max-height:380px;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.oml-flow-item .oml-demo-shot img{aspect-ratio:auto;max-height:none;object-fit:contain}
+.oml-demo-shot figcaption{padding:10px 14px;font-size:12px;color:var(--codex-dim);background:var(--codex-bg);border-top:1px solid var(--codex-line)}
 .oml-flow-copy{max-width:320px}
 .oml-flow-copy span{font-size:12px;letter-spacing:.12em;color:var(--codex-dim);font-weight:650}
 .oml-flow-copy p{margin-top:10px;color:var(--codex-dim);font-size:15px;line-height:1.55}
@@ -201,7 +203,9 @@ html{scroll-padding-top:88px}
   backdrop-filter:blur(24px) saturate(1.2);
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.07),0 20px 50px -28px rgba(0,0,0,.28);
 }
-.oml-dl p:not(.oml-kicker){margin-top:10px;color:var(--codex-dim);max-width:420px;font-size:15px;line-height:1.6}
+.oml-dl>div:first-child{flex:1 1 380px;min-width:0}
+.oml-dl .oml-actions{margin:0;flex:0 0 auto}
+.oml-dl p:not(.oml-kicker){margin-top:10px;color:var(--codex-dim);max-width:540px;font-size:15px;line-height:1.6}
 
 @keyframes oml-ken{from{transform:scale(1.14)}to{transform:scale(1)}}
 
@@ -228,5 +232,13 @@ html{scroll-padding-top:88px}
 .oml-purpose-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:28px 0 18px}
 .oml-purpose-grid article{background:var(--codex-bg);border:1px solid var(--codex-line);border-radius:16px;padding:28px;box-shadow:0 12px 30px -25px rgba(0,0,0,.25)}
 .oml-purpose-grid article span{font-size:12px;color:var(--codex-dim);font-weight:600}.oml-purpose-grid article h3{margin:8px 0;font-size:22px}.oml-purpose-grid article p{font-size:15px;color:var(--codex-dim);line-height:1.65}
-.oml-next-steps{margin-top:44px}.oml-purpose .oml-section-lead{max-width:760px}
+.oml-next-steps{margin-top:24px;list-style:none;padding:0}.oml-purpose .oml-section-lead{max-width:760px}
+.oml-workflow{margin-top:64px}
+.oml-workflow>h3{font-size:clamp(24px,3vw,32px)}
+.oml-workflow li{min-width:0}
+.oml-workflow article{height:100%}
+.oml-delivery{margin-top:56px;border-top:1px solid var(--codex-line);padding-top:40px}
+.oml-delivery .oml-section-lead{max-width:720px}
+.oml-delivery .oml-cta{margin:10px 0 8px}
+@media(max-width:760px){.oml-workflow{margin-top:40px}.oml-delivery{margin-top:36px;padding-top:28px}}
 @media(max-width:640px){.oml-purpose-grid{grid-template-columns:1fr}.oml-purpose-grid article{padding:20px}.oml-hero h1{font-size:clamp(34px,9vw,48px)}.oml-hero-inner{padding-bottom:36px}}

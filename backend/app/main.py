@@ -17,14 +17,14 @@ from pathlib import Path  # noqa: E402
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
-from fastapi.responses import FileResponse, StreamingResponse  # noqa: E402
+from fastapi.responses import FileResponse, StreamingResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
-from . import categorias, conexiones, despliegue, ia, orquestador, store  # noqa: E402
+from . import categorias, conexiones, despliegue, ia, orquestador, store, orquestacion, entrega_local, runtime_local  # noqa: E402
 from .herramientas import github, licencias  # noqa: E402
 from .ia import sesiones as sesiones_ia  # noqa: E402
 from .ia.proveedores import CLIS  # noqa: E402
-from .models import Despliegue, Eleccion, NuevoProyecto, Respuestas  # noqa: E402
+from .models import Despliegue, Eleccion, NuevoProyecto, Respuestas, SeleccionRepos, SolicitudPlan, ConfirmacionPlan, PresupuestoProyecto  # noqa: E402
 from .validacion import sandbox  # noqa: E402
 
 
@@ -39,7 +39,7 @@ proyecto open source **completo** de GitHub.
 
 1. `POST /api/projects` → `{id}`. Estado `trabajando` → `entrevista`.
 2. `GET /api/projects/{id}` → lee `preguntas`. `POST /api/projects/{id}/answers` → `esperando_aprobacion`.
-3. Lee `candidatos` y `recomendado`. `POST /api/projects/{id}/approve` con el repo → `listo` (o `error`).
+3. Guarda la selección con `PUT /api/projects/{id}/selection`, genera un plan con `POST /api/projects/{id}/plan` y aprueba su versión con `POST /api/projects/{id}/confirm-plan`.
 4. Resultado: `vista_previa`, `validacion`, `informe`, `/entrega.zip`, `/captura.png`, `/deploy`.
 
 Para seguir el progreso en vivo usa `GET /api/projects/{id}/events` (Server-Sent Events) o consulta
@@ -65,10 +65,29 @@ store.load()
 
 @app.on_event("startup")
 async def _al_arrancar():
+    from . import workspace
+    workspace.inicializar()
+    # A previous process cannot still own a local task after a normal restart.
+    for p in store.proyectos_interrumpidos():
+        if p.get("etapa_orquestacion")=="construccion":
+            try:await asyncio.to_thread(runtime_local.detener,p["id"])
+            except (OSError,ValueError,RuntimeError):pass
+            await store.update(p["id"],status="pausado",pausa_solicitada=False)
+        elif p.get("etapa_orquestacion")=="entrevista":
+            await store.update(p["id"],status="error",reintento_entrevista=True,error="La entrevista se interrumpió. Tus respuestas guardadas siguen disponibles.")
+            await orquestador._evento(p["id"],"Entrevistador","error","La entrevista se interrumpió. Puedes retomarla.")
+        elif p.get("etapa_orquestacion")=="investigacion":
+            await store.update(p["id"],status="error",investigacion_reintento=True,investigacion_detener=False,error="La investigación se interrumpió; puedes continuar desde los resultados guardados.")
+            await orquestador._evento(p["id"],"Investigador","error","La investigación se interrumpió. Conservamos la evidencia.")
+        elif p.get("etapa_orquestacion")=="proteccion":
+            await store.update(p["id"],status="error",proteccion_reintento=True,error="La protección se interrumpió; puedes volver a analizar.")
+            estado=p.get("estado_calificacion")
+            agente="Evaluador" if estado and not estado.get("finalizada") else "Protección"
+            await orquestador._evento(p["id"],agente,"error","La revisión se interrumpió. Ningún resultado incompleto se considera aprobado.")
+        elif p.get("etapa_orquestacion")=="plan":
+            await store.update(p["id"],status="orquestacion",error_plan="La planificación se interrumpió; puedes reintentar.")
     sesiones_ia.limpiar_viejas()
     asyncio.create_task(conexiones.limpiar_periodico())
-
-
 def _ahora() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -77,8 +96,23 @@ def _proyecto(pid: str) -> dict:
     p = store.get_project(pid)
     if not p:
         raise HTTPException(404, "Proyecto no encontrado")
+    if p.get("status") == "eliminando":
+        raise HTTPException(409, "El proyecto se está eliminando.")
     return p
 
+
+def _proteger_clave(p: dict, request: Request):
+    c = p.get("conexion") or {}
+    if c.get("proveedor") in CLIS or c.get("proveedor") in ia.llm_locales.MOTORES:
+        conexiones._local(request)
+        if request.headers.get("x-sesion") != c.get("sesion"):
+            raise HTTPException(403, "El proyecto pertenece a otra sesión.")
+    if c.get("proveedor", "").startswith("api-"):
+        conexiones._local(request)
+        if request.headers.get("x-sesion") != c.get("sesion"):
+            raise HTTPException(403, "El proyecto pertenece a otra sesión.")
+        if not ia.claves.obtener(c["sesion"], c["proveedor"][4:]):
+            raise HTTPException(409, "Reconecta la clave API antes de continuar.")
 
 _creados: dict[str, deque] = defaultdict(deque)
 
@@ -104,6 +138,10 @@ def health():
 
 @app.post("/api/projects", tags=["Proyectos"], summary="Crear un proyecto", description="""Arranca el Entrevistador. Responde `{"id"}` al instante. Límite por visitante: `OPENFORGE_PROYECTOS_POR_HORA` (429 si se pasa).""")
 async def crear(body: NuevoProyecto, request: Request, tasks: BackgroundTasks):
+    if body.conexion in (None, "prueba"):
+        raise HTTPException(400, "Selecciona un motor de IA: API Key, CLI o LLM local.")
+    if not body.modelo:
+        raise HTTPException(409, "Elige un modelo antes de crear el proyecto.")
     _limitar(request)
     pid = secrets.token_urlsafe(12)
     conexion = None
@@ -113,57 +151,355 @@ async def crear(body: NuevoProyecto, request: Request, tasks: BackgroundTasks):
             sid = sesiones_ia.validar_id(sid or "")
         except ValueError as exc:
             raise HTTPException(400, "Para usar una conexión de IA envía el header X-Sesion") from exc
-        prov = CLIS.get(body.conexion)
-        if prov is None or not await prov.conectado(sid):
-            raise HTTPException(409, f"La conexión «{body.conexion}» no está lista. Conéctala antes o usa modo de prueba.")
-        conexion = {"proveedor": body.conexion, "sesion": sid}
-    doc = {"id": pid, "descripcion": body.descripcion, "modo": body.modo, "status": "trabajando",
-           "creado": _ahora(), "uso": ia.uso_nuevo(), "events": []}
+        if body.conexion in ia.llm_locales.MOTORES:
+            conexiones._local(request)
+            conexion = {"proveedor": body.conexion, "sesion": sid, "modelo": body.modelo}
+        elif body.conexion.startswith("api-"):
+            conexiones._local(request)
+            proveedor = body.conexion[4:]
+            cred = ia.claves.obtener(sid, proveedor)
+            if not cred:
+                raise HTTPException(409, "Conecta primero tu clave API.")
+            conexion = {"proveedor": body.conexion, "sesion": sid, "modelo": body.modelo, "revision": cred.revision}
+        else:
+            prov = conexiones._prov(body.conexion, request)
+            if prov is None or not await prov.conectado(sid):
+                raise HTTPException(409, "La conexión CLI no está lista.")
+            modelo_cli = body.modelo
+            bloqueo = await prov.bloqueo_ejecucion(sid, modelo_cli)
+            if bloqueo:
+                raise HTTPException(409, bloqueo)
+            try:
+                revision_cli = await asyncio.wait_for(prov.revision_conexion(sid),25)
+            except Exception:
+                revision_cli = None
+            if not revision_cli:
+                raise HTTPException(409, "No se pudo vincular la cuenta CLI. Vuelve a autorizar la conexión en OpenMeld.")
+            conexion = {"proveedor": body.conexion, "sesion": sid, "modelo": modelo_cli, "revision": revision_cli}
+
+    modelo_elegido = conexion.get("modelo") if conexion else None
+    modelo_elegido = body.modelo or modelo_elegido
+    if modelo_elegido:
+        from .ia import modelos_disponibles
+        try:
+            await asyncio.wait_for(modelos_disponibles.validar(sid, body.conexion, modelo_elegido, revision_esperada=conexion.get("revision")), 55)
+        except (ValueError, PermissionError) as exc:
+            raise HTTPException(409, str(exc)) from None
+        except Exception:
+            raise HTTPException(409, "No se pudo confirmar el modelo seleccionado.") from None
+        conexion["modelo"] = modelo_elegido
+
+    doc = {"id": pid, "descripcion": body.descripcion, "status": "trabajando",
+           "creado": _ahora(), "uso": ia.uso_nuevo(body.presupuesto_tokens), "events": [], "etapa_orquestacion":"entrevista", "reintento_entrevista":True}
     if conexion:
         doc["conexion"] = conexion
         doc["proveedor_ia"] = body.conexion
+        doc["modelo_ia"] = conexion.get("modelo")
     await store.put_project(doc)
     tasks.add_task(orquestador.entrevistar, pid)
     return {"id": pid}
 
 
+@app.get("/api/projects", tags=["Proyectos"], summary="Historial privado de la sesión")
+def historial(request: Request):
+    conexiones._local(request)
+    sid = conexiones._sid(request.headers.get("x-sesion"))
+    resumenes = []
+    for p in store.proyectos_sesion(sid):
+        eventos = p.get("events") or []
+        actualizado = (eventos[-1].get("t") if eventos else None) or p.get("creado")
+        resumenes.append({
+            "id": p["id"], "descripcion": p.get("descripcion", ""),
+            "nombre": (p.get("requisitos") or {}).get("nombre_negocio"),
+            "status": p.get("status", "error"), "actualizado": actualizado,
+            "revision_requisitos": bool(p.get("revision_requisitos")),
+            "puede_retomar_entrevista": orquestador.puede_retomar_entrevista(p),
+        })
+    # Explicit allowlist: never return sessions, credentials, prompts or full documents.
+    from fastapi.responses import JSONResponse
+    return JSONResponse(sorted(resumenes, key=lambda p:p["actualizado"] or "", reverse=True),
+                        headers={"Cache-Control":"no-store"})
+
+
+_despliegues_activos: set[str] = set()
+
+
+@app.delete("/api/projects/{pid}", tags=["Proyectos"], summary="Eliminar proyecto y archivos locales")
+async def eliminar(pid: str, request: Request):
+    conexiones._local(request)
+    sid = conexiones._sid(request.headers.get("x-sesion"))
+    p = _proyecto(pid)
+    if (p.get("conexion") or {}).get("sesion") != sid:
+        raise HTTPException(404, "Proyecto no encontrado")
+    if pid in _despliegues_activos:
+        raise HTTPException(409, "Hay una operación de despliegue en curso. Intenta cuando termine.")
+    try:
+        await store.eliminar_proyecto(pid, sid, _despliegues_activos)
+    except KeyError:
+        raise HTTPException(404, "Proyecto no encontrado") from None
+    except store.EliminacionOcupada as exc:
+        raise HTTPException(409, str(exc)) from None
+    except (OSError, ValueError, RuntimeError, httpx.HTTPError):
+        raise HTTPException(503, "No se completó el borrado. Es posible que se hayan eliminado algunos archivos; el registro se conserva para reintentar.") from None
+    return {"ok": True}
+
+
 @app.get("/api/projects/{pid}", tags=["Proyectos"], summary="Ver un proyecto", description="""Documento completo: `status`, `events`, `preguntas`, `requisitos`, `candidatos`, `validacion`, `informe`, `uso` de tokens…""")
 def ver(pid: str):
     p = _proyecto(pid)
-    publico = {k: v for k, v in p.items() if k not in ("events", "conexion")}
+    publico = {k: v for k, v in p.items() if k not in ("events", "conexion", "planes_previos", "proteccion_fuentes","contexto_entrevista","ajuste_pendiente","ejecucion_informe","busqueda_informe","estado_investigacion","estado_calificacion","estado_planificacion")}
     if p.get("conexion"):
         publico["proveedor_ia"] = p["conexion"].get("proveedor")
-    return {**publico, "events": p["events"], "entrega": orquestador.ruta_entrega(pid).exists()}
+        publico["roles_ia"] = {r:{"proveedor":c["proveedor"],"modelo":c["modelo"]} for r,c in p["conexion"].get("roles",{}).items()}
+    return {**publico, "carpeta_disponible":bool(p.get("version_entrega") and p["status"]=="listo" and p.get("resultado_funcional")!="revision"), "events": p["events"], "entrega": p["status"]=="listo" and p.get("resultado_funcional")!="revision" and orquestador.ruta_entrega(pid).exists(),
+            "puede_retomar_entrevista": orquestador.puede_retomar_entrevista(p)}
 
 
 @app.post("/api/projects/{pid}/answers", tags=["Proyectos"], summary="Responder la entrevista", description="""Solo con `status = entrevista` (si no, 409). Claves = `id` de cada pregunta. Lanza Investigador y Evaluador.""")
-async def responder(pid: str, body: Respuestas, tasks: BackgroundTasks):
+async def responder(pid: str, body: Respuestas, request: Request, tasks: BackgroundTasks):
     p = _proyecto(pid)
-    if p["status"] != "entrevista":
+    _proteger_clave(p, request)
+    reanudar = orquestador.puede_retomar_entrevista(p)
+    if p["status"] != "entrevista" and not reanudar:
         raise HTTPException(409, "Este proyecto no está esperando respuestas.")
-    await store.update(pid, status="trabajando")
-    tasks.add_task(orquestador.investigar, pid, {k[:40]: v[:500] for k, v in body.respuestas.items()})
+    ajuste = body.ajuste.strip()
+    if ajuste and (reanudar or not p.get("revision_requisitos")):
+        raise HTTPException(422, "Solo puedes ajustar un borrador de requisitos.")
+    if not reanudar and p.get("revision_requisitos") and not ajuste and not p.get("requisitos", {}).get("compatible_mvp", True):
+        raise HTTPException(422, "Ajusta el alcance antes de confirmar la búsqueda.")
+    esperadas = set() if reanudar else {q["id"] for q in p.get("preguntas") or []}
+    if set(body.respuestas) != esperadas or any(not v.strip() for v in body.respuestas.values()):
+        raise HTTPException(422, "Responde las preguntas actuales antes de continuar.")
+    if any(len(v) > 500 for v in body.respuestas.values()):
+        raise HTTPException(422, "Cada respuesta puede tener hasta 500 caracteres.")
+    def iniciar(p):
+        if p["status"]!="entrevista" and not orquestador.puede_retomar_entrevista(p):
+            raise HTTPException(409,"La entrevista ya está en curso.")
+        if reanudar != orquestador.puede_retomar_entrevista(p) or (not reanudar and set(body.respuestas)!={q["id"] for q in p.get("preguntas") or []}):
+            raise HTTPException(409,"La pregunta cambió. Recarga para continuar.")
+        if ajuste and not p.get("revision_requisitos"):
+            raise HTTPException(409,"El borrador de requisitos cambió.")
+        if p["uso"].get("agotado"):
+            raise HTTPException(409,"Amplía o elimina tu presupuesto opcional para continuar.")
+        # Save incoming answers before scheduling inference, including a restart.
+        if not reanudar:
+            anteriores=p.get("respuestas_previas") or {}
+            nuevas={k:v.strip() for k,v in body.respuestas.items()}
+            if nuevas:
+                p["respuestas_previas"]={**anteriores,**nuevas}
+                p["preguntas_previas"]=list({q["id"]:q for q in [*(p.get("preguntas_previas") or []),*(p.get("preguntas") or [])] if q["id"] in p["respuestas_previas"]}.values())
+        if ajuste:p["ajuste_pendiente"]=ajuste
+        p.update(status="trabajando",error=None,etapa_orquestacion="entrevista",reintento_entrevista=True)
+    await _mutar_orquestacion(pid,iniciar)
+    tasks.add_task(orquestador.investigar, pid, {k: v.strip() for k, v in body.respuestas.items()}, ajuste, reanudar)
     return {"ok": True}
 
 
-@app.post("/api/projects/{pid}/approve", tags=["Proyectos"], summary="Aprobar la base", description="""Solo con `status = esperando_aprobacion`. El repo debe estar entre `candidatos` y no estar excluido (422). Lanza Adaptador, validación y Tester.""")
-async def aprobar(pid: str, body: Eleccion, request: Request, tasks: BackgroundTasks):
-    p = _proyecto(pid)
-    if p["status"] != "esperando_aprobacion":
-        raise HTTPException(409, "Este proyecto no está esperando tu elección.")
-    cand = next((c for c in p["candidatos"] if c["repo"] == body.repo), None)
-    if cand is None:
-        raise HTTPException(422, "Ese repositorio no está entre los candidatos evaluados.")
-    if cand["excluido"]:
-        raise HTTPException(422, f"{body.repo} no se puede usar: {cand['razon_exclusion']}")
-    await store.update(pid, status="trabajando", elegido=body.repo)
-    await store.add_event(pid, {"t": _ahora(), "agente": "Tú", "estado": "listo",
-                                "mensaje": f"Elegiste {body.repo}", "datos": None})
-    # Preferir la URL real del request (proxy/puerto) sobre API_URL estático
-    base = str(request.base_url).rstrip("/")
-    api_url = os.getenv("API_URL") or base or API_URL
-    tasks.add_task(orquestador.construir, pid, body.repo, api_url)
-    return {"ok": True}
+def _dueno_orquestacion(p, request):
+    conexiones._local(request)
+    sid=conexiones._sid(request.headers.get("x-sesion"))
+    if (p.get("conexion") or {}).get("sesion") != sid:
+        raise HTTPException(404,"Proyecto no encontrado")
+
+
+async def _mutar_orquestacion(pid,fn):
+    try:
+        return await store.mutate(pid,fn)
+    except KeyError:
+        raise HTTPException(404,"Proyecto no encontrado") from None
+
+
+def _guardar_seleccion(p, repos):
+    revisable=(p.get("plan_integracion") or {}).get("esquema")==2 and (p["status"]=="error" or p["status"]=="listo" and p.get("resultado_funcional")=="revision")
+    if p["status"] not in ("esperando_aprobacion","orquestacion") and not revisable:
+        raise HTTPException(409,"No se puede cambiar la selección en esta etapa.")
+    try:
+        orquestacion.seleccionar(p,repos)
+    except ValueError as exc:
+        raise HTTPException(422,str(exc)) from None
+    if p["id"] in _despliegues_activos:
+        raise HTTPException(409,"Hay una operación de la aplicación en curso.")
+    if revisable:
+        try:runtime_local.detener(p["id"])
+        except (OSError,ValueError,RuntimeError):
+            raise HTTPException(409,"No se pudo detener la aplicación anterior; no se cambiará el plan.") from None
+    from .validacion import acceso_previa
+    if acceso_previa.estricto(p):p["politica_entrega"]="e2e"
+    _archivar_plan(p)
+    p.update(seleccion=repos,status="esperando_aprobacion",plan_integracion=None,error_plan=None)
+    if revisable:
+        p.update(vista_previa=None,runtime_version=None,runtime_huella=None,aceptacion=[],resultado_funcional="revision",error=None)
+
+
+@app.put("/api/projects/{pid}/budget",tags=["Proyectos"])
+async def presupuesto_proyecto(pid:str,body:PresupuestoProyecto,request:Request):
+    _dueno_orquestacion(_proyecto(pid),request)
+    def cambiar(p):
+        if p["status"]=="trabajando":raise HTTPException(409,"Espera a que termine la operación actual.")
+        ia.fijar_presupuesto(p["uso"],body.tokens)
+        return dict(p["uso"])
+    return await _mutar_orquestacion(pid,cambiar)
+
+@app.get("/api/projects/{pid}/execution-report",tags=["Resultados"])
+def informe_ejecucion_proyecto(pid:str,request:Request,formato:str="json"):
+    p=_proyecto(pid)
+    _dueno_orquestacion(p,request)
+    from . import informe_ejecucion
+    if not informe_ejecucion.disponible(p):
+        raise HTTPException(409,"El informe final estará disponible cuando termine o se interrumpa la ejecución.")
+    informe=informe_ejecucion.crear(p)
+    if formato=="md":
+        return Response(informe_ejecucion.markdown(informe),media_type="text/markdown; charset=utf-8",
+                        headers={"Content-Disposition":f'attachment; filename="informe-openmeld-{pid[:8]}.md"',"Cache-Control":"no-store"})
+    if formato!="json":raise HTTPException(422,"Formato no admitido.")
+    return Response(json.dumps(informe,ensure_ascii=False),media_type="application/json",headers={"Cache-Control":"no-store"})
+
+@app.get("/api/projects/{pid}/requirements-report",tags=["Resultados"])
+def informe_requisitos(pid:str,request:Request):
+    p=_proyecto(pid)
+    _dueno_orquestacion(p,request)
+    from .agentes import entrevistador
+    if not p.get("requisitos") or (not p.get("revision_requisitos") and not p.get("requisitos_confirmados")):
+        raise HTTPException(409,"Todavía no hay un informe de requisitos preparado.")
+    return Response(entrevistador.informe(p),media_type="text/markdown; charset=utf-8",
+                    headers={"Content-Disposition":f'attachment; filename="requisitos-{pid[:8]}.md"',"Cache-Control":"no-store"})
+
+@app.post("/api/projects/{pid}/investigation/retry",tags=["Proyectos"])
+async def reintentar_investigacion(pid:str,request:Request,tasks:BackgroundTasks):
+    _dueno_orquestacion(_proyecto(pid),request)
+    def iniciar(p):
+        if p["status"]!="error" or p.get("etapa_orquestacion")!="investigacion" or not p.get("investigacion_reintento"):
+            raise HTTPException(409,"No hay una investigación interrumpida para retomar.")
+        if p["uso"].get("agotado"):raise HTTPException(409,"Amplía o elimina tu presupuesto opcional para continuar.")
+        p.update(status="trabajando",investigacion_reintento=False,investigacion_detener=False,error=None)
+    await _mutar_orquestacion(pid,iniciar)
+    tasks.add_task(orquestador.reintentar_investigacion,pid)
+    return {"ok":True}
+
+@app.post("/api/projects/{pid}/investigation/stop",tags=["Proyectos"])
+async def detener_investigacion(pid:str,request:Request):
+    _dueno_orquestacion(_proyecto(pid),request)
+    def detener(p):
+        if p["status"]!="trabajando" or p.get("etapa_orquestacion")!="investigacion":
+            raise HTTPException(409,"No hay una investigación activa.")
+        p["investigacion_detener"]=True
+    await _mutar_orquestacion(pid,detener)
+    return {"ok":True}
+
+@app.post("/api/projects/{pid}/protection/retry",tags=["Proyectos"])
+async def reintentar_proteccion(pid:str,request:Request,tasks:BackgroundTasks):
+    _dueno_orquestacion(_proyecto(pid),request)
+    def iniciar(p):
+        if (p["status"] not in ("error","esperando_aprobacion") or (p["status"]=="error" and p.get("etapa_orquestacion")!="proteccion") or (p.get("plan_integracion") or {}).get("aprobado") or not p.get("proteccion_reintento") or not p.get("proteccion_fuentes")):
+            raise HTTPException(409,"No hay una revisión pendiente para reintentar.")
+        if (p.get("estado_calificacion") or {}).get("finalizada") is False and (p.get("uso") or {}).get("agotado"):
+            raise HTTPException(409,"Amplía o elimina tu presupuesto opcional para continuar la calificación.")
+        p.update(status="trabajando",etapa_orquestacion="proteccion",proteccion_reintento=False,error=None)
+    await _mutar_orquestacion(pid,iniciar)
+    tasks.add_task(orquestador.reintentar_proteccion,pid)
+    return {"ok":True}
+
+@app.put("/api/projects/{pid}/selection", tags=["Proyectos"])
+async def guardar_seleccion(pid:str,body:SeleccionRepos,request:Request):
+    _dueno_orquestacion(_proyecto(pid),request)
+    await _mutar_orquestacion(pid,lambda p:_guardar_seleccion(p,body.repos))
+    return {"ok":True}
+
+
+def _archivar_plan(p):
+    import copy
+    if p.get("plan_integracion"):
+        anteriores=p.setdefault("planes_previos",[])
+        anteriores.append(copy.deepcopy(p["plan_integracion"]))
+        p["planes_previos"]=anteriores[-3:]
+
+
+def _iniciar_plan(p):
+    if p["status"] not in ("esperando_aprobacion","orquestacion"):
+        raise HTTPException(409,"Hay una operación en curso.")
+    if not p.get("seleccion"):
+        raise HTTPException(422,"Selecciona al menos un repositorio.")
+    _archivar_plan(p)
+    p.update(status="trabajando",plan_integracion=None,error_plan=None,etapa_orquestacion="plan",proteccion_reintento=False)
+
+
+@app.post("/api/projects/{pid}/orchestration",tags=["Proyectos"])
+async def abrir_orquestacion(pid:str,request:Request):
+    _dueno_orquestacion(_proyecto(pid),request)
+    def abrir(p):
+        if p["status"]!="esperando_aprobacion" or not p.get("seleccion"):
+            raise HTTPException(409,"Selecciona al menos un repositorio.")
+        p.update(status="orquestacion",plan_integracion=None,error_plan=None)
+    await _mutar_orquestacion(pid,abrir)
+    return {"ok":True}
+
+
+@app.post("/api/projects/{pid}/plan",tags=["Proyectos"])
+async def generar_plan(pid:str,body:SolicitudPlan,request:Request,tasks:BackgroundTasks):
+    _dueno_orquestacion(_proyecto(pid),request)
+    await _mutar_orquestacion(pid,_iniciar_plan)
+    tasks.add_task(orquestacion.preparar,pid,body.ajuste,
+                   {r:c.model_dump() for r,c in body.roles.items()},body.ciclos)
+    return {"ok":True}
+
+
+@app.post("/api/projects/{pid}/approve",tags=["Proyectos"],summary="Elegir una base y preparar el plan (compatibilidad)")
+async def aprobar(pid:str,body:Eleccion,request:Request,tasks:BackgroundTasks):
+    # Legacy callers must also pass the new explicit plan approval.
+    _dueno_orquestacion(_proyecto(pid),request)
+    def elegir(p):
+        _guardar_seleccion(p,[body.repo])
+        _iniciar_plan(p)
+    await _mutar_orquestacion(pid,elegir)
+    tasks.add_task(orquestacion.preparar,pid)
+    return {"ok":True}
+
+
+@app.post("/api/projects/{pid}/confirm-plan",tags=["Proyectos"])
+async def confirmar_plan(pid:str,body:ConfirmacionPlan,request:Request,tasks:BackgroundTasks):
+    _dueno_orquestacion(_proyecto(pid),request)
+    def confirmar(p):
+        plan=p.get("plan_integracion")
+        if p["status"]!="orquestacion" or not plan or plan["version"]!=body.version:
+            raise HTTPException(409,"El plan cambió. Revisa la versión actual.")
+        if plan["bloqueos"] or not plan["componentes"]:
+            raise HTTPException(422,"Resuelve las incompatibilidades antes de construir.")
+        plan["aprobado"]=True
+        p.update(status="trabajando",etapa_orquestacion="construccion",elegido=plan["componentes"][0]["repo"],error=None,pausa_solicitada=False,checkpoint=None,correcciones=0)
+        return p["elegido"]
+    repo=await _mutar_orquestacion(pid,confirmar)
+    base=str(request.base_url).rstrip("/")
+    tasks.add_task(orquestador.construir,pid,repo,os.getenv("API_URL") or base or API_URL)
+    return {"ok":True}
+
+
+@app.post("/api/projects/{pid}/pause",tags=["Proyectos"])
+async def pausar_plan(pid:str,request:Request):
+    _dueno_orquestacion(_proyecto(pid),request)
+    def pausar(p):
+        if p["status"]!="trabajando" or p.get("etapa_orquestacion")!="construccion":
+            raise HTTPException(409,"No hay construcción en curso.")
+        p["pausa_solicitada"]=True
+    await _mutar_orquestacion(pid,pausar)
+    return {"ok":True}
+
+
+@app.post("/api/projects/{pid}/resume",tags=["Proyectos"])
+async def retomar_plan(pid:str,request:Request,tasks:BackgroundTasks):
+    _dueno_orquestacion(_proyecto(pid),request)
+    def retomar(p):
+        plan=p.get("plan_integracion")
+        if p["status"] not in ("pausado","error") or not plan or not plan.get("aprobado"):
+            raise HTTPException(409,"No hay un plan aprobado por retomar.")
+        if p["uso"].get("agotado"):
+            raise HTTPException(409,"El presupuesto de tokens está agotado.")
+        if any(h["estado"]=="bloqueada" for h in plan.get("historias",[])):
+            raise HTTPException(409,"Hay tareas bloqueadas. Revisa el plan para corregir su alcance.")
+        p.update(status="trabajando",pausa_solicitada=False,error=None)
+        return plan["componentes"][0]["repo"]
+    repo=await _mutar_orquestacion(pid,retomar)
+    tasks.add_task(orquestador.construir,pid,repo,os.getenv("API_URL") or str(request.base_url).rstrip("/") or API_URL)
+    return {"ok":True}
 
 
 @app.get("/api/projects/{pid}/events", tags=["Proyectos"], summary="Progreso en vivo (SSE)", description="""Un evento `data:` por cada paso de un agente y un evento `fin` cuando el proyecto deja de estar `trabajando`.""")
@@ -175,6 +511,8 @@ async def eventos(pid: str, request: Request):
         enviados = 0
         while not await request.is_disconnected():
             p = store.get_project(pid)
+            if not p or p.get("status") == "eliminando":
+                return
             for ev in p["events"][enviados:]:
                 yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
             enviados = len(p["events"])
@@ -195,18 +533,89 @@ def informe(pid: str):
     return {k: p.get(k) for k in ("veredicto", "informe", "validacion", "adaptacion", "aislamiento", "base", "uso")}
 
 
+def _runtime_entregado(pid,request):
+    p=_proyecto(pid)
+    _dueno_orquestacion(p,request)
+    plan=p.get("plan_integracion") or {}
+    if p["status"]!="listo" or not p.get("runtime_version") or p["runtime_version"]!=plan.get("version") or not plan.get("runtime") or not plan.get("aprobado"):
+        raise HTTPException(409,"No hay una aplicación local preparada.")
+    return p,plan
+
+@app.get("/api/projects/{pid}/runtime",tags=["Resultados"])
+async def runtime_estado(pid:str,request:Request):
+    p,plan=_runtime_entregado(pid,request)
+    try:return await runtime_local.estado(pid,plan["version"])
+    except (OSError,ValueError,RuntimeError):return {"estado":"no_disponible"}
+
+@app.post("/api/projects/{pid}/runtime/start",tags=["Resultados"])
+async def runtime_iniciar(pid:str,request:Request):
+    p,plan=_runtime_entregado(pid,request)
+    if pid in _despliegues_activos:raise HTTPException(409,"Ya hay una operación en curso.")
+    _despliegues_activos.add(pid)
+    try:
+        actual=await runtime_local.estado(pid,plan["version"])
+        if actual["estado"]=="activo":return actual
+        if not p.get("runtime_huella"):raise ValueError("Falta huella del runtime.")
+        url=await runtime_local.iniciar(pid,plan["version"],plan["runtime"]["imagen"],huella_esperada=p["runtime_huella"])
+        return {"estado":"activo","url":url}
+    except (OSError,ValueError,RuntimeError):
+        raise HTTPException(409,"No se pudo iniciar la aplicación local; verifica Docker.") from None
+    finally:_despliegues_activos.discard(pid)
+
+@app.post("/api/projects/{pid}/runtime/stop",tags=["Resultados"])
+async def runtime_detener(pid:str,request:Request):
+    _runtime_entregado(pid,request)
+    if pid in _despliegues_activos:raise HTTPException(409,"Ya hay una operación en curso.")
+    _despliegues_activos.add(pid)
+    try:
+        await asyncio.to_thread(runtime_local.detener,pid)
+        return {"estado":"detenido"}
+    except (OSError,ValueError,RuntimeError):
+        raise HTTPException(409,"No se pudo detener la aplicación local.") from None
+    finally:_despliegues_activos.discard(pid)
+
+def _carpeta_entregada(pid,request):
+    p=_proyecto(pid)
+    _dueno_orquestacion(p,request)
+    if p["status"]!="listo" or p.get("resultado_funcional")=="revision" or not p.get("version_entrega"):
+        raise HTTPException(409,"Aún no hay una carpeta definitiva entregada.")
+    try:
+        return entrega_local.ruta(pid,p["version_entrega"])
+    except (OSError,ValueError):
+        raise HTTPException(404,"La carpeta entregada no está disponible.") from None
+
+@app.get("/api/projects/{pid}/folder",tags=["Resultados"])
+def carpeta_entregada(pid:str,request:Request):
+    return {"ruta":str(_carpeta_entregada(pid,request).resolve())}
+
+@app.post("/api/projects/{pid}/folder/open",tags=["Resultados"])
+def abrir_carpeta_entregada(pid:str,request:Request):
+    _carpeta_entregada(pid,request)
+    try:
+        entrega_local.abrir(pid,_proyecto(pid)["version_entrega"])
+    except (OSError,ValueError):
+        raise HTTPException(409,"No se pudo abrir la carpeta en este equipo.") from None
+    return {"ok":True}
+
 @app.get("/api/projects/{pid}/entrega.zip", tags=["Resultados"], summary="Descargar el proyecto adaptado", description="""Código fuente con `OPENFORGE_REPORTE.md` y la licencia original.""")
-def entrega(pid: str):
-    _proyecto(pid)
+def entrega(pid: str, request: Request):
+    p = _proyecto(pid)
+    _dueno_orquestacion(p,request)
+    if p["status"]!="listo" or p.get("resultado_funcional")=="revision":
+        raise HTTPException(409,"La entrega definitiva todavía no está disponible.")
     ruta = orquestador.ruta_entrega(pid)
     if not ruta.exists():
         raise HTTPException(404, "El proyecto todavía no está listo.")
-    return FileResponse(ruta, media_type="application/zip", filename=f"openforge-{pid[:8]}.zip")
+    return FileResponse(ruta, media_type="application/zip", filename=f"openmeld-{pid[:8]}.zip",headers={"Cache-Control":"no-store"})
 
 
 @app.get("/api/projects/{pid}/captura.png", tags=["Resultados"], summary="Captura de Playwright", description="""Lo que vio el navegador al abrir la tienda.""")
 def captura(pid: str):
     _proyecto(pid)
+    from .validacion import acceso_previa
+    p=_proyecto(pid)
+    if acceso_previa.estricto(p) and not acceso_previa.lista(p):
+        raise HTTPException(404,"Sin captura disponible")
     ruta = orquestador.ruta_captura(pid)
     if not ruta.exists():
         raise HTTPException(404, "Sin captura")
@@ -222,18 +631,24 @@ async def desplegar(pid: str, body: Despliegue):
     if not prov.conectado():
         raise HTTPException(412, f"Conecta tu cuenta de {prov.nombre} (token en el servidor) para desplegar.")
     carpeta = orquestador.ruta_despliegue(pid)
-    if p["status"] != "listo" or not (carpeta / "index.html").exists():
+    if p["status"] != "listo" or p.get("runtime_version") or p.get("resultado_funcional")=="revision" or not (carpeta / "index.html").exists():
         raise HTTPException(409, "No hay una construcción lista para desplegar.")
-    verif = await prov.verificar()
-    if not verif["ok"]:
-        raise HTTPException(401, f"{prov.nombre}: {verif['detalle']}")
-    nombre = "openforge-" + "".join(ch for ch in p["requisitos"]["nombre_negocio"].lower() if ch.isalnum())[:30]
+    if pid in _despliegues_activos:
+        raise HTTPException(409, "Ya hay una operación de despliegue en curso.")
+    _despliegues_activos.add(pid)
     try:
-        resultado = await prov.desplegar(carpeta, nombre)
-    except (RuntimeError, httpx.HTTPError) as exc:
-        raise HTTPException(502, str(exc)) from exc
-    await store.update(pid, despliegue={"proveedor": body.proveedor, **resultado})
-    return resultado
+        verif = await prov.verificar()
+        if not verif["ok"]:
+            raise HTTPException(401, f"{prov.nombre}: {verif['detalle']}")
+        nombre = "openforge-" + "".join(ch for ch in p["requisitos"]["nombre_negocio"].lower() if ch.isalnum())[:30]
+        try:
+            resultado = await prov.desplegar(carpeta, nombre)
+        except (RuntimeError, httpx.HTTPError) as exc:
+            raise HTTPException(502, str(exc)) from exc
+        await store.update(pid, despliegue={"proveedor": body.proveedor, **resultado})
+        return resultado
+    finally:
+        _despliegues_activos.discard(pid)
 
 
 @app.get("/api/projects/{pid}/deploy", tags=["Resultados"], summary="Estado del despliegue", description="""Consulta al proveedor y devuelve `estado` y `url`.""")
@@ -241,21 +656,38 @@ async def estado_despliegue(pid: str):
     d = _proyecto(pid).get("despliegue")
     if not d:
         raise HTTPException(404, "Sin despliegue")
-    actual = await despliegue.PROVEEDORES[d["proveedor"]].estado(d["id"])
-    await store.update(pid, despliegue={**d, **actual})
-    return actual
+    if pid in _despliegues_activos:
+        raise HTTPException(409, "Ya hay una operación de despliegue en curso.")
+    _despliegues_activos.add(pid)
+    try:
+        actual = await despliegue.PROVEEDORES[d["proveedor"]].estado(d["id"])
+        await store.update(pid, despliegue={**d, **actual})
+        return actual
+    finally:
+        _despliegues_activos.discard(pid)
 
 
 @app.get("/preview/{pid}/{ruta:path}", include_in_schema=True, tags=["Resultados"], summary="Vista previa servida", description="""La aplicación construida, lista para un iframe.""")
-def vista_previa(pid: str, ruta: str = ""):
+def vista_previa(pid: str, request: Request, ruta: str = ""):
     """Sirve la aplicación construida. Rutas desconocidas → index.html (aplicaciones de una página)."""
+    _proyecto(pid)
+    from .validacion import acceso_previa
+    p=_proyecto(pid)
+    if acceso_previa.estricto(p) and not acceso_previa.lista(p) and not acceso_previa.autorizado(pid,request.headers.get(acceso_previa.HEADER)):
+        raise HTTPException(404,"Sin vista previa disponible")
     raiz = orquestador.ruta_previa(pid).resolve()
     if not (raiz / "index.html").exists():
         raise HTTPException(404, "Sin vista previa")
     archivo = (raiz / ruta).resolve()
     if not archivo.is_relative_to(raiz) or not archivo.is_file():
         archivo = raiz / "index.html"
-    return FileResponse(archivo)
+    return FileResponse(archivo, headers={
+        "Content-Security-Policy": "sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'",
+        "Access-Control-Allow-Origin": "*",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+        "Cache-Control": "no-store",
+    })
 
 
 # --- Herramientas sueltas (las usa también el servidor MCP) ----------------------------------------
@@ -267,22 +699,22 @@ async def buscar(q: str):
 
 
 @app.get("/api/github/repo/{owner}/{name}", tags=["GitHub"], summary="Analizar un repositorio", description="""Licencia, constructor, mantenimiento y puntaje del Evaluador.""")
-async def analizar(owner: str, name: str, modo: str = "comercial"):
+async def analizar(owner: str, name: str):
     datos = await github.repo(f"{owner}/{name}")
     if not datos:
         raise HTTPException(404, "Repositorio no encontrado")
-    cat = categorias.CATEGORIAS["tiendas"]
+    cat = categorias.CATEGORIAS["general"]
     from .agentes import evaluador
 
-    return (await evaluador.evaluar([datos], {}, cat, modo))["candidatos"][0]
+    return (await evaluador.evaluar([datos], {}, cat, usar_modelo=False))["candidatos"][0]
 
 
-@app.get("/api/github/license/{owner}/{name}", tags=["GitHub"], summary="Consultar licencia", description="""Si se puede usar en modo `comercial` o `personal`.""")
-async def licencia(owner: str, name: str, modo: str = "comercial"):
+@app.get("/api/github/license/{owner}/{name}", tags=["GitHub"], summary="Consultar licencia", description="""Licencia y obligaciones de la base, sin clasificar el propósito del usuario.""")
+async def licencia(owner: str, name: str):
     datos = await github.repo(f"{owner}/{name}")
     if not datos:
         raise HTTPException(404, "Repositorio no encontrado")
-    return {"repo": datos["repo"], **licencias.revisar({"licencia": datos["licencia"]}, modo)}
+    return {"repo": datos["repo"], **licencias.revisar({"licencia": datos["licencia"]})}
 
 
 # --- Modo PC: servir el frontend desde el mismo proceso (sin Render) -------------------------------

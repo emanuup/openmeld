@@ -20,7 +20,6 @@ create table projects (
   user_id uuid references users (id) on delete cascade,
   descripcion text not null,
   categoria text,
-  modo text not null default 'comercial' check (modo in ('personal', 'comercial')),
   status text not null,                        -- trabajando | entrevista | esperando_aprobacion | listo | error
   error text,
   uso_tokens jsonb not null default '{}',

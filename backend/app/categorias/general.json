@@ -1,0 +1,32 @@
+{
+  "id": "general",
+  "nombre": "Proyecto web adaptable",
+  "que_arma": "un proyecto web basado en código abierto",
+  "palabras": [],
+  "busquedas": [],
+  "calificadores": "archived:false size:<60000",
+  "bases_verificadas": [],
+  "archivos_prioritarios": [
+    "index.html",
+    "app",
+    "main",
+    "components",
+    "pages"
+  ],
+  "riesgos_dependencias": {
+    "prisma": "necesita una base de datos",
+    "@prisma/client": "necesita una base de datos",
+    "mongoose": "necesita MongoDB",
+    "pg": "necesita PostgreSQL",
+    "mysql2": "necesita MySQL",
+    "stripe": "procesa pagos (fuera del MVP)",
+    "@stripe/stripe-js": "procesa pagos (fuera del MVP)",
+    "firebase": "necesita una cuenta de Firebase",
+    "@supabase/supabase-js": "necesita una cuenta de Supabase",
+    "next-auth": "necesita configurar autenticación",
+    "@shopify/hydrogen-react": "necesita una cuenta de Shopify"
+  },
+  "fuera_de_alcance": [],
+  "datos_entrevista": [],
+  "traducciones_es": {}
+}

@@ -1,0 +1,55 @@
+"""Model picker and creation payload using controlled catalogue (no inference)."""
+from playwright.sync_api import sync_playwright, expect
+with sync_playwright() as p:
+    try: browser=p.chromium.launch()
+    except Exception: browser=p.chromium.launch(channel="chrome")
+    for width,height in [(1440,900),(390,844)]:
+        page=browser.new_page(viewport={"width":width,"height":height})
+        page.route("**/api/conexiones",lambda r:r.fulfill(json=[{"id":"codex","nombre":"Codex (ChatGPT)","instalado":True,"disponible":True,"conectado":True,"compatible":True,"cuenta_compartida":True,"bloqueo_ejecucion":"Default not reviewed"}]))
+        page.route("**/api/conexiones/api-key",lambda r:r.fulfill(json=[{"id":"openai","nombre":"OpenAI","modelo":"model-initial","conectado":True}]))
+        page.route("**/api/conexiones/codex/identidad",lambda r:r.fulfill(json={"correo":"test@example.com","workspace":None,"plan":"test","conectado":True,"directorio":"Isolated"}))
+        page.route("**/api/conexiones/codex/modelos",lambda r:r.fulfill(json={"modelos":[{"id":"gpt-5.1","nombre":"GPT 5.1"},{"id":"gpt-6-sol","nombre":"GPT 6 Sol","bloqueo":"Version not reviewed"}],"actual":None,"fuente":"CLI oficial","estado":"listado"}))
+        page.route("**/api/conexiones/api-openai/modelos",lambda r:r.fulfill(json={"modelos":[{"id":"model-new","nombre":"New Model"},{"id":"model-initial","nombre":"Initial Model","verificado":True}],"actual":"model-initial","fuente":"API oficial","estado":"listado"}))
+        def submit(r):
+            if r.request.method=="GET":
+                r.fulfill(json=[])
+                return
+            assert r.request.post_data_json["modelo"]=="model-new"
+            assert r.request.post_data_json["conexion"]=="api-openai"
+            assert "modo" not in r.request.post_data_json
+            r.fulfill(status=409,json={"detail":"Test stop, payload verified"})
+        page.route("**/api/projects",submit)
+        page.goto("http://localhost:5173/inicio")
+        expect(page.get_by_role("group",name="Uso del proyecto")).to_have_count(0)
+        expect(page.get_by_role("button",name="Comercial",exact=True)).to_have_count(0)
+        expect(page.get_by_role("button",name="Personal",exact=True)).to_have_count(0)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        prompt=page.get_by_role("textbox",name="Describe tu idea")
+        prompt.fill("Quiero una tienda de cafe para mi negocio")
+        send=page.get_by_role("button",name="Buscar soluciones")
+        expect(send).to_be_disabled()
+        prompt.press("Enter")
+        expect(page.get_by_role("alert")).to_contain_text("Elige un motor")
+        expect(page).to_have_url("http://localhost:5173/inicio")
+        page.get_by_role("button",name="Motor de IA: Elegir IA").click()
+        d=page.get_by_role("dialog",name="Motor de IA")
+        expect(d.get_by_role("button",name="Prueba Sin IA Elegir")).to_have_count(0)
+        d.get_by_role("button",name="Codex (ChatGPT) CLI Elegir").click()
+        expect(send).to_be_disabled()
+        models=d.get_by_role("region",name="Modelos disponibles")
+        expect(models.get_by_role("button",name="GPT 6 Sol Version not reviewed Pendiente")).to_be_disabled()
+        models.get_by_role("button",name="GPT 5.1 gpt-5.1 Elegir").click()
+        expect(models.get_by_role("button",name="GPT 5.1 gpt-5.1 Elegido")).to_have_attribute("aria-pressed","true")
+        d.get_by_role("button",name="OpenAI API Key Elegir").click()
+        expect(send).to_be_disabled()
+        expect(models.get_by_role("button",name="New Model model-new Elegir")).to_be_visible()
+        models.get_by_role("button",name="New Model model-new Elegir").click()
+        d.get_by_role("button",name="Listo",exact=True).click()
+        expect(page.get_by_role("button",name="Motor de IA: OpenAI · API")).to_contain_text("model-new")
+        page.get_by_role("textbox",name="Describe tu idea").fill("Quiero una tienda de cafe para mi negocio")
+        expect(send).to_be_enabled()
+        send.click()
+        expect(page.get_by_role("alert")).to_contain_text("Test stop, payload verified")
+        page.close()
+        print(f"{width}x{height}: model list, blocked models, provider switch, model pill and project payload OK")
+    browser.close()

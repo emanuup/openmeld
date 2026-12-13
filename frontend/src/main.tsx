@@ -8,6 +8,7 @@ import Landing from "./pages/Landing";
 import { Nosotros, Blog, Articulo, Faq } from "./pages/PublicPages";
 import { SiteScroll } from "./components/SiteChrome";
 import Proyecto from "./pages/Proyecto";
+import Documentacion from "./pages/Documentacion";
 import EjemploUI from "./pages/EjemploUI";
 
 createRoot(document.getElementById("root")!).render(
@@ -24,6 +25,7 @@ createRoot(document.getElementById("root")!).render(
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:slug" element={<Articulo />} />
         <Route path="/faq" element={<Faq />} />
+        <Route path="/documentacion" element={<Documentacion />} />
         <Route path="/proyecto/:id" element={<Proyecto />} />
         <Route path="/ejemplo" element={<EjemploUI />} />
         <Route path="*" element={<Navigate to="/inicio" replace />} />

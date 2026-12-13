@@ -1,0 +1,43 @@
+"""Verify local tab, offline inventory, exact selection and local model refresh."""
+from playwright.sync_api import sync_playwright, expect
+import re
+with sync_playwright() as p:
+    try:browser=p.chromium.launch()
+    except Exception:browser=p.chromium.launch(channel="chrome")
+    page=browser.new_page(viewport={"width":1280,"height":900})
+    page.goto("http://127.0.0.1:8000/inicio")
+    page.get_by_role("button",name="Configurar IA",exact=True).click()
+    d=page.get_by_role("dialog",name="Configurar IA")
+    expect(d.get_by_role("button",name="Sin IA",exact=True)).to_have_count(0)
+    d.get_by_role("button",name="LLM local",exact=True).click()
+    section=d.get_by_role("region",name="Motores LLM locales")
+    expect(section.get_by_text("LM Studio",exact=True)).to_be_visible(timeout=20000)
+    expect(section.get_by_text("Ollama",exact=True)).to_be_visible()
+    expect(section.get_by_text("Instalado · servidor apagado")).to_be_visible()
+    expect(section.get_by_role("button",name=re.compile("Qwen2.5 Coder 3B"))).to_be_disabled()
+    expect(section.get_by_role("button",name=re.compile("Gemma 4 E4B"))).to_be_disabled()
+    print("Live inventory: two installed LM Studio models shown and blocked when server is off")
+    modelos=[{"id":"qwen2.5-coder-3b-instruct","nombre":"Qwen2.5 Coder 3B Instruct","disponible":True,"cargado":False}]
+    def inventory(r):
+        r.fulfill(json=[{"id":"local-ollama","nombre":"Ollama","instalado":False,"activo":False,"version":None,"estado":"no_detectado","modelos":[]},{"id":"local-lmstudio","nombre":"LM Studio","instalado":True,"activo":True,"version":"CLI commit: fixture","estado":"activo","modelos":modelos}])
+    def catalog(r):
+        r.fulfill(json={"estado":"listado","fuente":"Servidor LLM local","origen":"loopback","modelos":modelos,"actual":None})
+    page.route("**/api/conexiones/llm-locales",inventory)
+    page.route("**/api/conexiones/local-lmstudio/modelos*",catalog)
+    section.get_by_role("button",name="Actualizar LLM locales").click()
+    chosen=section.get_by_role("button",name=re.compile("Qwen2.5 Coder 3B"))
+    expect(chosen).to_be_enabled(timeout=20000)
+    chosen.click()
+    d.get_by_role("button",name="Listo",exact=True).click()
+    motor=page.get_by_role("button",name="Motor de IA: LM Studio")
+    expect(motor).to_contain_text("qwen2.5-coder-3b-instruct")
+    motor.click()
+    d=page.get_by_role("dialog",name="Motor de IA")
+    region=d.get_by_role("region",name="Modelos disponibles")
+    expect(region.get_by_role("button",name=re.compile("Qwen2.5 Coder 3B"))).to_be_visible(timeout=20000)
+    expect(region.get_by_role("button",name=re.compile("Predeterminado"))).to_have_count(0)
+    modelos.clear()
+    region.get_by_role("button",name="Actualizar modelos").click()
+    expect(region.get_by_text("El modelo elegido ya no está confirmado",exact=False)).to_be_visible(timeout=20000)
+    print("Mock active inventory: exact selection, no default substitution, removed model warning OK")
+    browser.close()

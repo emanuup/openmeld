@@ -21,7 +21,7 @@ class Informe(BaseModel):
 
 
 def veredicto(resultados: list[dict]) -> str:
-    criticos = {"instalacion", "build", "humo", "licencia", "pila"}
+    criticos = {"instalacion", "build", "humo", "licencia", "pila", "integracion"}
     if any(r["estado"] == "fallo" and r["id"] in criticos for r in resultados):
         return "no_funciona"
     if any(r["estado"] in ("fallo", "aviso") for r in resultados):
@@ -52,9 +52,9 @@ async def interpretar(resultados: list[dict], adaptacion: dict) -> tuple[Informe
     lineas = "\n".join(f"- [{r['estado']}] {r['nombre']} ({r['herramienta']}): {r['detalle']}" for r in resultados)
     try:
         informe = await ia.estructurado(
-            "pruebas", "Eres el Tester de OpenForge. Explicas resultados de herramientas sin exagerar ni inventar. "
-            "Llama al resultado «el sitio» (di «la tienda» solo si es una tienda en línea con carrito): "
-                       "una herramienta «omitida» no se ejecutó y no cuenta como superada.",
+            "pruebas", "Eres el Tester de OpenMeld. Explicas resultados de herramientas sin exagerar ni inventar. "
+            "Habla de la aplicación y distingue la apertura técnica de las funciones comprobadas: "
+                       "una herramienta «omitida» no se ejecutó y no cuenta como superada. No certifiques requisitos de negocio, seguridad absoluta ni funciones que no aparecen en las pruebas. Tus recomendaciones son orientativas y no cambian el veredicto por reglas.",
             f"Resultados:\n{lineas}\n\nCambios del Adaptador: {len([c for c in adaptacion['cambios'] if c['aplicado']])} "
             f"aplicados.\nVeredicto por reglas: {v}.\nExplica y propone correcciones concretas.",
             Informe, max_tokens=1500)
