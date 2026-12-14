@@ -192,7 +192,10 @@ async def crear(body: NuevoProyecto, request: Request, tasks: BackgroundTasks):
         conexion["modelo"] = modelo_elegido
 
     doc = {"id": pid, "descripcion": body.descripcion, "status": "trabajando",
-           "creado": _ahora(), "uso": ia.uso_nuevo(body.presupuesto_tokens), "events": [], "etapa_orquestacion":"entrevista", "reintento_entrevista":True}
+           "creado": _ahora(), "uso": ia.uso_nuevo(body.presupuesto_tokens), "events": [], "etapa_orquestacion":"entrevista", "reintento_entrevista":True,"spari":body.spari,"trasplante":bool(body.spari and body.trasplante)}
+    if body.spari:
+        from .agentes import spari
+        doc["spari_revision"]=spari.REVISION
     if conexion:
         doc["conexion"] = conexion
         doc["proveedor_ia"] = body.conexion
@@ -466,6 +469,11 @@ async def confirmar_plan(pid:str,body:ConfirmacionPlan,request:Request,tasks:Bac
             raise HTTPException(409,"El plan cambió. Revisa la versión actual.")
         if plan["bloqueos"] or not plan["componentes"]:
             raise HTTPException(422,"Resuelve las incompatibilidades antes de construir.")
+        if plan.get("trasplante_version"):
+            from . import trasplante
+            if plan.get("trasplante_hash")!=trasplante.sello(plan):
+                raise HTTPException(409,"El contrato cambio. Genera un plan nuevo.")
+            plan["trasplante_aprobado"]=plan["trasplante_hash"]
         plan["aprobado"]=True
         p.update(status="trabajando",etapa_orquestacion="construccion",elegido=plan["componentes"][0]["repo"],error=None,pausa_solicitada=False,checkpoint=None,correcciones=0)
         return p["elegido"]

@@ -1,10 +1,11 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Code2, Compass, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Code2, Compass, FlaskConical, ShieldCheck, Wallet } from "lucide-react";
 import { OpenMeldMark } from "@/components/OpenMeldMark";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SiteHeader, SiteFooter, StartLink, GITHUB, WIKI, RELEASE } from "@/components/SiteChrome";
+import { ResearchArticle } from "./ResearchArticle";
 import "./PublicPages.css";
 
 function Page({ title, children }: {title: string; children: ReactNode}) {
@@ -64,7 +65,11 @@ export function Nosotros() {
   </Page>;
 }
 
+const formatArticleDate = (date: string) => new Intl.DateTimeFormat("es-CO", { day:"numeric", month:"short", year:"numeric", timeZone:"UTC" }).format(new Date(date)).replace(".", "");
+
+const RESEARCH_SLUG = "reutilizacion-inteligente-evidencia";
 const ARTICLES = [
+  { slug:RESEARCH_SLUG, category:"Investigación", title:"De la búsqueda al ensamblaje: un estudio experimental de OpenMeld.", description:"Cómo OpenMeld, SPARI y Repo Transplant inspiran una arquitectura verificable. Metodología, resultados preliminares y límites de la optimización de tokens.", date:"2026-12-14", source:GITHUB, sourceLabel:"Ver repositorio de OpenMeld", number:"03", icon:FlaskConical, paragraphs:[] },
   { slug:"antes-de-programar", category:"Filosofía", title:"Antes de programar, descubre.", description:"Una evolución del vibe coding: reutilizar soluciones existentes y delegar el trabajo técnico a los agentes.", date:"2026-12-11", source:WIKI, sourceLabel:"Leer en la Wiki", number:"01", icon:Compass, paragraphs:[
     ["¿Por qué empezar desde cero?","Hoy podemos crear aplicaciones con inteligencia artificial, pero también terminar consumiendo tokens en correcciones y funcionalidades que otros desarrolladores ya resolvieron. OpenMeld busca empezar por identificar qué soluciones existen."],
     ["Descubre, ensambla, comprueba y entrega","Los agentes investigan proyectos de código abierto, evalúan alternativas y licencias, verifican riesgos y adaptan las fuentes elegidas. Después ejecutan pruebas funcionales y corrigen los defectos de forma autónoma dentro del alcance autorizado. La entrega se habilita solo cuando se dispone de la evidencia requerida."],
@@ -79,7 +84,7 @@ const ARTICLES = [
 
 export function Blog() {
   return <Page title="Blog"><Hero label="Ideas, novedades y producto" title="Construir mejor empieza por compartir.">Nuestra visión de la reutilización inteligente, los agentes autónomos y una nueva forma de llevar las ideas a aplicaciones comprobadas.</Hero>
-    <section className="oml-shell om-public-section om-blog-list"><h2>Últimas publicaciones</h2><div className="om-public-grid two">{ARTICLES.map(({slug,category,title,description,date,number,icon:Icon})=><Card className="om-blog-card" key={slug}><div className="om-blog-visual"><span>OPENMELD / {number}</span><Icon size={64}/><span>Don't reinvent. Assemble.</span></div><div className="om-blog-body"><div className="om-blog-meta"><Badge variant="outline">{category}</Badge><time dateTime={date}>11 dic 2026</time></div><h3><Link to={"/blog/"+slug}>{title}</Link></h3><p>{description}</p><Link className="om-public-link" to={"/blog/"+slug}>Leer artículo <ArrowRight size={16}/></Link></div></Card>)}</div></section>
+    <section className="oml-shell om-public-section om-blog-list"><h2>Últimas publicaciones</h2><div className="om-public-grid two">{ARTICLES.map(({slug,category,title,description,date,number,icon:Icon})=><Card className="om-blog-card" key={slug}><div className="om-blog-visual"><span>OPENMELD / {number}</span><Icon size={64}/><span>Don't reinvent. Assemble.</span></div><div className="om-blog-body"><div className="om-blog-meta"><Badge variant="outline">{category}</Badge><time dateTime={date}>{formatArticleDate(date)}</time></div><h3><Link to={"/blog/"+slug}>{title}</Link></h3><p>{description}</p><Link className="om-public-link" to={"/blog/"+slug}>Leer artículo <ArrowRight size={16}/></Link></div></Card>)}</div></section>
     <Closing title="Tu idea merece una solución." text="Descubre el producto y explora lo que estamos construyendo."/>
   </Page>;
 }
@@ -88,7 +93,7 @@ export function Articulo() {
   const { slug } = useParams();
   const article = ARTICLES.find(a=>a.slug===slug);
   if (!article) return <Page title="Artículo no encontrado"><Hero label="Blog" title="Esta publicación no existe.">Puedes volver al blog y consultar las publicaciones disponibles.</Hero><div className="oml-shell om-public-section"><Link className="om-public-link" to="/blog">Volver al blog <ArrowRight size={16}/></Link></div></Page>;
-  return <Page title={article.title}><article className="oml-shell om-article"><Link className="om-public-link" to="/blog">← Volver al blog</Link><div className="om-blog-meta"><Badge variant="outline">{article.category}</Badge><time dateTime={article.date}>11 dic 2026</time></div><h1>{article.title}</h1><p className="om-public-lead">{article.description}</p><div className="om-article-body">{article.paragraphs.map(([heading,text])=><section key={heading}><h2>{heading}</h2><p>{text}</p></section>)}</div><p className="om-public-small">Adaptación editorial de nuestra publicación original.</p><a className="om-public-link" href={article.source} target="_blank" rel="noreferrer">{article.sourceLabel} <ArrowUpRight size={16}/></a></article><Closing title="Descubre primero." text="Deja que los agentes busquen lo que ya existe y construyan sobre ello."/></Page>;
+  return <Page title={article.title}><article className="oml-shell om-article"><Link className="om-public-link" to="/blog">← Volver al blog</Link><div className="om-blog-meta"><Badge variant="outline">{article.category}</Badge><time dateTime={article.date}>{formatArticleDate(article.date)}</time></div><h1>{article.title}</h1><p className="om-public-lead">{article.description}</p>{article.slug===RESEARCH_SLUG ? <ResearchArticle/> : <><div className="om-article-body">{article.paragraphs.map(([heading,text])=><section key={heading}><h2>{heading}</h2><p>{text}</p></section>)}</div><p className="om-public-small">Adaptación editorial de nuestra publicación original.</p></>}<a className="om-public-link" href={article.source} target="_blank" rel="noreferrer">{article.sourceLabel} <ArrowUpRight size={16}/></a></article><Closing title="Descubre primero." text="Deja que los agentes busquen lo que ya existe y construyan sobre ello."/></Page>;
 }
 
 export function Descargar() {

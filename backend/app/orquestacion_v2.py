@@ -132,6 +132,8 @@ def construir_historias(criterios, cobertura, componentes, roles, dependencias=N
         historias.append({"id":f"H{i:03}","criterio":criterio,"repos":c.get("repos",[]),
             "enfoque":c.get("enfoque","Sin cobertura explícita"),
             "archivos":rutas,"nuevos":c.get("nuevos",[]),"subtareas":c.get("subtareas") or [],"depende":depende,"comprobacion":prueba,
+            **({"delta_propio":c.get("delta_propio"),"referencias_reuso":c.get("referencias_reuso",[]),"evidencias_reuso":c.get("evidencias_reuso",[])} if c.get("delta_propio") or c.get("referencias_reuso") else {}),
+            **({"trasplante":c["trasplante"]} if c.get("trasplante") else {}),
             "tipo":"ajustar" if rutas or c.get("nuevos") else "comprobar","modelo":roles["ejecutores"],
             "estado":"pendiente","intentos":0,"firmas":[],"revision":None,
             "evidencia":None,"uso":{}})
@@ -284,6 +286,8 @@ async def ejecutar_historias(pid,plan,carpeta,adapt,checkpoint,pausa,fuentes=())
     The checkpoint pointer is persisted with story approval; an interrupted uncommitted
     change is discarded by the caller restoring the last saved checkpoint.
     """
+    from . import trasplante as tr
+    tr.verificar_plan(plan)
     for h in plan["historias"]:
         if h["estado"] in ("revisada","verificada","pendiente_revision"):continue
         if h["estado"]=="bloqueada":raise ValueError("La tarea está bloqueada. Revisa el plan antes de continuar.")
@@ -350,6 +354,10 @@ async def ejecutar_historias(pid,plan,carpeta,adapt,checkpoint,pausa,fuentes=())
             if await pausa(pid):return False
             if entrada_historia(carpeta,h)!=antes:
                 raise ValueError("La entrada de la tarea cambió durante la revisión.")
+            inventario_previo=await asyncio.to_thread(tr.inventario,carpeta) if plan.get("trasplante_version") else None
+            if inventario_previo is not None:
+                if set(despues)!=set(antes):raise ValueError("Cambio fuera del alcance aprobado.")
+                tr.verificar_atribucion(h,antes,despues,rev.get("fuentes",[]))
             for rel,contenido in despues.items():
                 if contenido==antes[rel]:continue
                 if contenido is None:raise ValueError("No se permite eliminar archivos.")
@@ -358,6 +366,7 @@ async def ejecutar_historias(pid,plan,carpeta,adapt,checkpoint,pausa,fuentes=())
                     path.parent.mkdir(parents=True,exist_ok=True)
                     with path.open("x",encoding="utf-8") as f:f.write(contenido)
                 else:path.write_text(contenido,encoding="utf-8")
+            auditoria=tr.auditar(inventario_previo,await asyncio.to_thread(tr.inventario,carpeta),antes) if inventario_previo is not None else []
             registros=[{"archivo":r,"motivo":h["criterio"],"aplicado":True,"origen":h["id"]} for r in despues if despues[r]!=antes[r]]
             adapt_nueva={**adapt,"cambios":[*adapt["cambios"],*registros]}
             # Persist the new pointer and reviewed status atomically in the same project mutation.
@@ -368,6 +377,7 @@ async def ejecutar_historias(pid,plan,carpeta,adapt,checkpoint,pausa,fuentes=())
                             creados=[r for r in h.get("nuevos",[]) if despues.get(r) is not None],
                             fuentes_reutilizadas=[*real.get("fuentes_reutilizadas",[]),*rev.get("fuentes",[])],
                             uso=p["uso"].get("por_tarea",{}).get(h["id"],{}))
+                if inventario_previo is not None:real.setdefault("auditoria_trasplante",[]).append(auditoria)
                 p["checkpoint"]={**p["checkpoint"],"directorio":nuevo,"adaptacion":adapt_nueva}
             await store.mutate(pid,confirmar)
             adapt.update(adapt_nueva)

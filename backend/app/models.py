@@ -21,6 +21,8 @@ class NuevoProyecto(BaseModel):
         raise ValueError("Proveedor desconocido")
     modelo: str | None = Field(None, min_length=1, max_length=200, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]*$")
     presupuesto_tokens: int | None = Field(default=None,gt=0,le=9007199254740991,strict=True)
+    spari: bool = False
+    trasplante: bool = False
 
 
 class PresupuestoProyecto(BaseModel):

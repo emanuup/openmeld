@@ -95,7 +95,7 @@ async def proteger(pid,fuentes,req,cat,uso,usar_modelo=False):
         mensaje=("Revisión de seguridad finalizada. GuardDog emite advertencias; los demás controles pendientes o bloqueados no se recomiendan."
                  if final else "Analizando repositorios antes de recomendarte opciones.")
         await _evento(pid,"Protección","listo" if final else "trabajando",mensaje,{"proteccion":snapshot})
-    ev=await evaluador.evaluar(fuentes,req,cat,progreso=progreso,usar_modelo=usar_modelo,estado_calificacion=estado,progreso_calificacion=avance_calificacion)
+    ev=await evaluador.evaluar(fuentes,req,cat,progreso=progreso,usar_modelo=usar_modelo,estado_calificacion=estado,progreso_calificacion=avance_calificacion,spari=bool(store.get_project(pid).get("spari")),trasplante=bool(store.get_project(pid).get("trasplante")))
     if ultimo is None or ultimo["estado"]!="finalizada":
         raise ValueError("La revisión de seguridad no produjo un resultado final verificable.")
     pendiente=any(r["estado"]=="pendiente" for r in ultimo["repositorios"])
@@ -132,8 +132,8 @@ async def buscar_y_proteger(pid,req,cat,uso):
             {"investigacion":stats})
         if store.get_project(pid).get("investigacion_detener"):
             raise ValueError("Investigación detenida por el usuario. Puedes retomarla desde la evidencia guardada.")
-    inv=await investigador.investigar(req,cat,estado=estado,progreso=progreso)
-    await store.update(pid,busqueda_informe=inv["estadisticas"],uso=uso)
+    inv=await investigador.investigar(req,cat,estado=estado,progreso=progreso,spari=bool(p.get("spari")))
+    await store.update(pid,busqueda_informe=inv["estadisticas"],uso=uso,cobertura_spari=inv.get("cobertura_spari"))
     await _evento(pid,"Investigador","listo",
         f"{len(inv['repos'])} proyectos encontrados · {len(inv['consultas'])} intentos de búsqueda en GitHub. Investigación concluida por la IA.",
         {"investigacion":inv["estadisticas"],"motivo":inv["motivo"]})
@@ -207,7 +207,7 @@ async def investigar(pid: str, respuestas: dict[str, str], ajuste: str = "", rea
                 return
 
             cat = categorias.CATEGORIAS[req["categoria_base"]]
-            await store.update(pid, categoria=cat["id"], requisitos=req, respuestas=respuestas, uso=uso,busqueda_informe=None,estado_investigacion=None,investigacion_reintento=False,
+            await store.update(pid, categoria=cat["id"], requisitos=req, respuestas=respuestas, uso=uso,busqueda_informe=None,estado_investigacion=None,investigacion_reintento=False,cobertura_spari=None,
                                revision_requisitos=False, requisitos_confirmados=True,reintento_entrevista=False,etapa_orquestacion=None)
             await _evento(pid, agente, "listo", f"Requisitos de «{req['nombre_negocio']}» confirmados",
                           {"requisitos": req})
@@ -231,7 +231,7 @@ def _empaquetar(repo: Path, reporte: str) -> bytes:
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for f in repo.rglob("*"):
             rel = f.relative_to(repo)
-            if f.is_file() and rel.as_posix()!="OPENFORGE_REPORTE.md" and (not (set(rel.parts) & fuera) or rel.parts[:2]==("openmeld-runtime","app")):
+            if f.is_file() and rel.as_posix()!="OPENFORGE_REPORTE.md" and (not (set(rel.parts) & fuera) or rel.parts[:2] in {("openmeld-runtime","app"),("openmeld-runtime","public")}):
                 z.write(f, Path(repo.name) / rel)
         z.writestr(f"{repo.name}/OPENFORGE_REPORTE.md", reporte)
     return buf.getvalue()
@@ -300,6 +300,7 @@ def _restaurar(carpeta, checkpoint):
 
 
 async def construir(pid: str, repo: str, api_url: str) -> None:
+    import asyncio
     p = store.get_project(pid)
     cat, uso, req = categorias.CATEGORIAS[p["categoria"]], p["uso"], p["requisitos"]
     base = next(c for c in p["candidatos"] if c["repo"] == repo)
@@ -316,6 +317,9 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
             plan=p.get("plan_integracion")
             if not plan or not plan["aprobado"] or plan["bloqueos"] or plan["componentes"][0]["repo"]!=repo:
                 raise ValueError("La construcción necesita un plan aprobado y compatible.")
+            from . import trasplante as tr
+            if p.get("trasplante") and not plan.get("trasplante_version"):raise ValueError("Falta contrato de trasplante; prepara un nuevo plan.")
+            tr.verificar_plan(plan)
             # Upgrade active modern plans without changing their approved scope or criteria.
             if plan.get("metodologia_pruebas") in ("tester-v1","tester-v2"):
                 plan["metodologia_pruebas"]="tester-v3"
@@ -444,6 +448,7 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
                 from .informe_ejecucion import stack_declarado
                 ejecucion.update(stack=stack_declarado(carpeta,runtime),adaptacion={"resumen":adapt.get("resumen",""),"cambios":[{"aplicado":bool(c.get("aplicado"))} for c in adapt.get("cambios",[])]},validacion=[],aceptacion=[])
                 await store.update(pid,ejecucion_informe=ejecucion,uso=uso)
+                verificado_fuente=await asyncio.to_thread(tr.inventario,checkpoint) if plan.get("trasplante_version") else None
                 datos_verificados=None
                 if docker_general:
                     await _evento(pid,"Validación","trabajando","Preparando los servicios Docker elegidos y comprobando sus imágenes y artefactos.")
@@ -604,6 +609,10 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
                     or {h["criterio"] for h in historias}!=set(esperados)
                     or len(aceptacion)!=len(historias)
                     or not all(tester_e2e.resultado_completo(h,r) for h,r in zip(historias,aceptacion)))
+            if plan.get("trasplante_version"):
+                tr.verificar_plan(plan)
+                if verificado_fuente!=await asyncio.to_thread(tr.inventario,carpeta):raise ValueError("La fuente verificada cambio durante las pruebas.")
+                ejecucion["trasplante"]={"contrato":plan["trasplante_hash"],"huella_fuente":tr.huella(verificado_fuente),"huella_runtime":huella_runtime,"aceptacion":aceptacion,"controles":resultados,"estado":"pendiente" if revision else "verificado"}
             ejecucion["aceptacion"]=aceptacion
             await store.update(pid,ejecucion_informe=ejecucion,aceptacion=aceptacion,resultado_funcional="revision" if revision else "verificado" if es_v2 else None)
             if revision and plan.get("metodologia_pruebas") in ("tester-v2","tester-v3"):
@@ -618,6 +627,8 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
         # Persist the actual task states and provide the plan and attribution in the ZIP.
         orquestacion.documentar(pid,req,plan)
         shutil.copytree(origen,destino,dirs_exist_ok=True)
+        if plan.get("trasplante_version"):
+            tr.documentar_entrega(destino,plan,ejecucion.get("trasplante",{}),verificado_fuente)
         version_entrega=None
         entrega_sha256=None
         if runtime:
@@ -630,7 +641,7 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
             if es_v2:
                 import secrets
                 version_entrega=secrets.token_urlsafe(12)
-                snapshot=entrega_local.crear(pid,version_entrega,carpeta,reporte,runtime,runtime_version=plan["version"])
+                snapshot=entrega_local.crear(pid,version_entrega,carpeta,reporte,runtime,runtime_version=plan["version"],**({"fuente_verificada":tr.inventario_publicable(verificado_fuente),"runtime_verificado":huella_runtime} if plan.get("trasplante_version") else {}))
                 contenido=_empaquetar(snapshot,reporte)
             else:
                 contenido=_empaquetar(carpeta,reporte)

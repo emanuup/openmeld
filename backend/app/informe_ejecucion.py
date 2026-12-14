@@ -116,12 +116,12 @@ def crear(p):
         _metrica("Resultados recibidos por OpenMeld",encontrados),
         _metrica("Consultas distintas",(busqueda or {}).get("consultas_distintas")),
         _metrica("Archivos inspeccionados",(busqueda or {}).get("archivos_inspeccionados"))],
-        [],"Resultados devueltos al flujo, no todos los repositorios existentes en GitHub. En proyectos antiguos el total puede no estar registrado."))
+        [_fila(c["capacidad"],f"{len(c['candidatos'])} candidatos; {len(c['con_indicios'])} con indicios de inspeccion (no funcionalidad probada)") for c in (p.get("cobertura_spari") or [])],"Resultados devueltos al flujo, no todos los repositorios existentes en GitHub. En proyectos antiguos el total puede no estar registrado."))
     secciones.append(_seccion("3. Calificación",[
         _metrica("Candidatos registrados",len(candidatos) if candidatos is not None else None),
         _metrica("Pertinentes según evaluación",sum(c.get("pertinente") is True for c in candidatos) if candidatos is not None and all("pertinente" in c for c in candidatos) else None),
         _metrica("Excluidos por evaluación o protección",sum(bool(c.get("excluido")) for c in candidatos) if candidatos is not None else None)],
-        [],"Los metadatos, licencia y stack no certifican las funcionalidades de un repositorio."))
+        [_fila(c["repo"]+" / "+d["capacidad"],d["decision"]+": "+d["motivo"]+(" | Delta: "+d["delta_propio"] if d.get("delta_propio") else "")) for c in (candidatos or []) for d in (c.get("calificacion") or {}).get("decisiones_reuso",[])],"Los metadatos, licencia y stack no certifican las funcionalidades de un repositorio."))
     prot=next(((e.get("datos") or {}).get("proteccion") for e in reversed(eventos) if e.get("agente")=="Protección" and (e.get("datos") or {}).get("proteccion")),None)
     prot_rows=(prot.get("repositorios") or []) if prot else []
     def guard(r):

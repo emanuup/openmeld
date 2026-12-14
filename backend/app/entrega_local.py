@@ -51,7 +51,7 @@ def _copiar(origen,destino):
         return [n for n in nombres if n.casefold() in _OMITIR or _privado(n)]
     shutil.copytree(origen,destino,ignore=ignorar)
 
-def crear(pid,version,origen,reporte,runtime=None,*,runtime_version=None):
+def crear(pid,version,origen,reporte,runtime=None,*,runtime_version=None,fuente_verificada=None,runtime_verificado=None):
     """Immutable publication operation: previously delivered versions are never overwritten."""
     version=_version(version)
     raiz=workspace.proyecto(pid)/"entregas"
@@ -63,6 +63,10 @@ def crear(pid,version,origen,reporte,runtime=None,*,runtime_version=None):
     with tempfile.TemporaryDirectory(prefix=".entrega-",dir=raiz) as d:
         staging=Path(d)/"proyecto"
         _copiar(origen,staging)
+        if fuente_verificada is not None:
+            from . import trasplante as tr
+            if tr.inventario_publicable(tr.inventario(staging))!=fuente_verificada:
+                raise ValueError("La copia de entrega no coincide con el codigo comprobado.")
         (staging/"OPENFORGE_REPORTE.md").write_text(reporte,encoding="utf-8")
         docs=staging/"openmeld-docs"
         docs.mkdir(exist_ok=True)
@@ -81,6 +85,8 @@ def crear(pid,version,origen,reporte,runtime=None,*,runtime_version=None):
             carpeta_runtime.mkdir(exist_ok=True)
             shutil.copyfile(runtime_local._GATEWAY,carpeta_runtime/"gateway.cjs")
             (carpeta_runtime/"contract.json").write_text(json.dumps(runtime["contrato"],ensure_ascii=False,indent=2),encoding="utf-8")
+            if fuente_verificada is not None:
+                runtime_local.exportar_portable(staging,pid,runtime_version,runtime,runtime_verificado)
             (docs/"openmeld-project.json").write_text(json.dumps({"perfil":"registro-local-v1","imagen_local":runtime["imagen"],"acciones_build":[["npm","ci","--ignore-scripts"],["npm","--ignore-scripts","run","build"]],"gateway":"runtime/gateway.cjs","contrato":"runtime/contract.json","datos":"directorio separado, no incluido","puerto_interno":8080},ensure_ascii=False,indent=2),encoding="utf-8")
         (docs/"inicio.md").write_text(
             "# Continuar el proyecto\n\n"

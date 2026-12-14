@@ -41,12 +41,16 @@ export interface Candidato {
     referencias?: string[];
     complementos?: string[];
     priorizar?: boolean;
+    decisiones_reuso?: {capacidad:string;decision:string;motivo:string;repos:string[];referencias:string[];delta_propio:string;estado_fuentes?:{repo:string;estado:string}[]}[];
+    evidencias_reuso?: {id:string;repo:string;commit:string;ruta:string;desde:number;hasta:number}[];
   };
   excluido: boolean;
   razon_exclusion: string | null;
   verificada: boolean;
   recomendado: boolean;
   pertinente?: boolean;
+  capacidades_spari?: string[];
+  analisis_trasplante?:{estado:string;archivos?:number;paquetes?:string[];rutas?:number;sin_resolver?:number;truncado?:boolean;omitidos?:number;motivo?:string};
   motivo_coincidencia?:string;
   coincidencia_nivel?:string;
   evidencia_inspeccion?:{id:string;repo:string;commit:string;ruta:string;desde:number;hasta:number}[];
@@ -100,6 +104,8 @@ export type RolIA="orquestador"|"planificador"|"ejecutores"|"validador";
 export interface MotorRol { proveedor:string; modelo:string }
 export interface HistoriaPlan {
   id:string; criterio:string; repos:string[]; enfoque:string; archivos:string[]; nuevos?:string[]; depende:string[];
+  trasplante?:{estado:string;destinos:string[];fuentes:{repo:string;commit:string;estrategia:string;mapa:{semillas:string[];archivos:{ruta:string}[];sin_resolver:unknown[];compartidos:string[];pruebas:string[]};compatibilidad:{paquete:string;estado:string;origen:string[];destino:string[]}[]}[]};
+  spari?:boolean;delta_propio?:string;evidencias_reuso?:{id:string;repo:string;commit:string;ruta:string;desde:number;hasta:number}[];
   comprobacion?:{tipo:string;texto:string;boton:string;coleccion?:string;pasos?:{accion:string;rol:string;nombre:string;valor:string}[]}|null; tipo:string;
   subtareas?:{enfoque:string;referencias:string[];fragmentos:{archivo:string;desde:number;hasta:number}[]}[];
   modelo:MotorRol; estado:string; intentos:number; revision?:{decision:string;evidencia:string}|null;
@@ -107,6 +113,7 @@ export interface HistoriaPlan {
 }
 export interface PlanIntegracion {
   esquema?:number; historias?:HistoriaPlan[];
+  trasplante_version?:string;trasplante_hash?:string;
   runtime?:{perfil:string;contrato:{colecciones:Record<string,unknown>}};
   capacidades?:{modo:string;subagentes_nativos:boolean;escritura:string;lecturas_independientes:boolean;presupuesto:string;pruebas:string[]};
   version:string; ciclos?:number|null; aprobado:boolean; alcance:string; bloqueos:string[]; criterios:string[];
@@ -276,8 +283,8 @@ export type EstadoRuntime={estado:"activo"|"detenido"|"no_disponible";url?:strin
 export const api = {
   eliminarProyecto: (id: string) => pedir<{ok:boolean}>(`/api/projects/${encodeURIComponent(id)}`, {method:"DELETE",headers:cabeceras(),cache:"no-store"}),
   historial: (signal?:AbortSignal) => pedir<ProyectoResumen[]>("/api/projects", {headers:cabeceras(), cache:"no-store", signal:signal ? AbortSignal.any([signal,AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000)}),
-  crear: (descripcion: string, conexion?: string | null, modelo?: string | null,presupuesto_tokens:number|null=null) =>
-    enviar("/api/projects", { descripcion, ...(conexion ? { conexion } : {}), ...(modelo ? { modelo } : {}), presupuesto_tokens }) as Promise<{ id: string }>,
+  crear: (descripcion: string, conexion?: string | null, modelo?: string | null,presupuesto_tokens:number|null=null, spari=false, trasplante=false) =>
+    enviar("/api/projects", { descripcion, ...(conexion ? { conexion } : {}), ...(modelo ? { modelo } : {}), presupuesto_tokens, spari, trasplante }) as Promise<{ id: string }>,
   presupuesto:(id:string,tokens:number|null)=>pedir<Uso>(`/api/projects/${encodeURIComponent(id)}/budget`,{method:"PUT",headers:cabeceras(),body:JSON.stringify({tokens})}),
   informeEjecucion:(id:string)=>pedir<InformeEjecucion>(`/api/projects/${encodeURIComponent(id)}/execution-report`,{headers:cabeceras(),cache:"no-store"}),
   descargarInformeEjecucion:async(id:string)=>{

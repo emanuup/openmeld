@@ -194,12 +194,12 @@ async def preparar(pid, ajuste="", roles=None, ciclos=None):
                     if mod and "dependencias" in mod:
                         mod["dependencias"].pop("paquetes",None)
                 clave_plan=hashlib.sha256(json.dumps({"req":req,"fuentes":[[c["repo"],c["commit"],c["sha256"]] for c in componentes],
-                    "ajuste":ajuste,"config":config,"ciclos":ciclos,"metodologia":planificador.metodologias.VERSION},sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+                    "ajuste":ajuste,"config":config,"ciclos":ciclos,"metodologia":planificador.metodologias.VERSION,"spari":bool(p.get("spari")),"spari_revision":planificador.reuse.REVISION if p.get("spari") else None,"trasplante":bool(p.get("trasplante")),**({"avance":planificador.VERSION_AVANCE} if p.get("trasplante") else {})},sort_keys=True,ensure_ascii=False).encode()).hexdigest()
                 guardado=p.get("estado_planificacion") or {}
                 estado=guardado.get("estado") if guardado.get("clave")==clave_plan else None
                 async def avance(s):
                     await store.update(pid,estado_planificacion={"clave":clave_plan,"estado":s},uso=uso)
-                prop=await planificador.proponer(req,contexto,ajuste,fuentes=lambda c:fuente(pid,c),estado=estado,progreso=avance)
+                prop=await planificador.proponer(req,contexto,ajuste,fuentes=lambda c:fuente(pid,c),estado=estado,progreso=avance,spari=bool(p.get("spari")),trasplante=bool(p.get("trasplante")))
                 ids={c["repo"] for c in componentes}
                 if any(set(x.repos)-ids for x in prop.cobertura):
                     raise ValueError("El plan mencionó repositorios no seleccionados.")
@@ -236,17 +236,24 @@ async def preparar(pid, ajuste="", roles=None, ciclos=None):
                 if prueba.get("tipo")=="crud_api" and (not runtime or runtime.get("perfil") not in ("node-postgres-v1","docker-general-v1") or prueba.get("texto")!=(runtime["contrato"].get("crud") or {}).get("ruta")):
                     bloqueos.append("La prueba CRUD no corresponde al contrato aprobado.")
                 h["metodologia"]=planificador.metodologias.VERSION
+                if p.get("spari"):h["spari"]=True
                 if runtime and runtime.get("perfil") in ("node-postgres-v1","docker-general-v1"):h["infraestructura"]=runtime["contrato"]
             plan={"esquema":2,"capacidades":orquestacion_v2.capacidades(),"historias":historias,"version":secrets.token_urlsafe(12),"componentes":componentes,"tareas":pasos,
                 "propuesta":propuesta,"bloqueos":bloqueos,"criterios":req.get("criterios_aceptacion") or req.get("funcionalidades") or [],
                 "roles":roles_publicos,
                 "ciclos":ciclos,"metodologia":planificador.metodologias.VERSION,"metodologia_pruebas":"tester-v3","aprobado":False,"alcance":("Módulos con montaje nativo y dependencias bloqueadas; API/SSO no verificados." if any((c["evidencia"].get("componente") or {}).get("perfil")=="modulo-nativo-v1" for c in componentes[1:]) else "Componente web autónomo con contrato explícito; API/SSO no verificados.") if len(componentes)>1 else "Adaptación de una base; funcionalidades por verificar."}
+            if p.get("spari"):plan["spari_revision"]=planificador.reuse.REVISION
             if any(c.get("estrategia")=="fuente" for c in componentes):
                 plan["alcance"]="Reutilización asistida de código de fuentes seleccionadas, sin instalar sus proyectos ni dependencias. Los montajes declarados conservan sus controles. API/SSO no verificados."
             if imagen_build:plan["imagen_build"]=imagen_build
             if runtime:
                 plan["runtime"]=runtime
                 plan["alcance"]+=(" Docker general: servicios e imágenes elegidos por los agentes; pruebas por completar, sin red externa." if runtime.get("perfil")=="docker-general-v1" else " Perfil experimental: backend Node y PostgreSQL aislados en Docker; CRUD y aceptación por comprobar. Sin acceso externo autorizado." if runtime.get("perfil")=="node-postgres-v1" else " API local de registros simples y persistencia; sin autenticación ni SSO. Solo datos locales de prueba/no sensibles.")
+            if p.get("trasplante"):
+                from . import trasplante as tr
+                plan["trasplante_version"]=tr.VERSION
+                plan["trasplante_revision"]=tr.REVISION
+                plan["trasplante_hash"]=tr.sello(plan)
             documentar(pid,req,plan)
             await _evento(pid,"Planificador","listo","Plan preparado para revisar." if not bloqueos else "La selección tiene incompatibilidades.")
         await store.update(pid,status="orquestacion",plan_integracion=plan,politica_entrega="e2e",uso=uso,error_plan=None,estado_planificacion=None)

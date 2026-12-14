@@ -165,3 +165,10 @@ Herramientas: `buscar_proyectos`, `analizar_repositorio`, `consultar_licencia`, 
 ## Equipo
 
 Felvill · Emma [MIAU] · EmerPG · EEY TM
+
+### Reutilizacion inteligente (SPARI, experimental)
+
+En Inicio puedes activar o desactivar el perfil SPARI para cada proyecto nuevo. Con el perfil activo, OpenMeld orienta la investigacion por capacidades, registra decisiones de reutilizacion con evidencias y planifica el codigo faltante. No instala SPARI externamente ni reemplaza las revisiones de licencia, seguridad o pruebas. Ver [ADR-0027](docs/adr/0027-perfil-reutilizacion-spari.md) para alcance, pruebas y piloto A/B pendiente.
+### Trasplante de funcionalidades (experimental)
+
+Activa SPARI y Trasplante de funcionalidades al crear un proyecto. El perfil analiza dependencias, fija un contrato revisable, verifica el alcance y la procedencia de los cambios, y vincula la entrega a las pruebas realizadas. El flujo Docker de dos fuentes y el arranque independiente desde el ZIP fueron comprobados con fixtures controlados. Consulta [ADR-0028](docs/adr/0028-perfil-trasplante.md) para alcance y limites; el piloto con repositorios externos e IA real sigue pendiente.

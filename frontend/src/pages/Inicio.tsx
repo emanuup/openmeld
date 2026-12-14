@@ -30,6 +30,8 @@ export default function Inicio() {
     setIaElegida(v);
     setModeloElegido(null);
   }, []);
+  const [spari,setSpari]=useState(true);
+  const [trasplante,setTrasplante]=useState(true);
   const [presupuesto,setPresupuesto]=useState("");
   const [presupuestoAplicado, setPresupuestoAplicado] = useState<number | null>(null);
   const presupuestoRef = useRef<HTMLDetailsElement>(null);
@@ -74,7 +76,7 @@ export default function Inicio() {
     const t0 = performance.now();
     try {
       const conexion = iaElegida;
-      const { id } = await api.crear(descripcion.trim(), conexion, modeloElegido, presupuestoAplicado);
+      const { id } = await api.crear(descripcion.trim(), conexion, modeloElegido, presupuestoAplicado, spari, spari && trasplante);
       // Hold Grok-like sent hero long enough to read (~600ms)
       await new Promise((r) => setTimeout(r, Math.max(0, 620 - (performance.now() - t0))));
       ir(`/proyecto/${id}`);
@@ -104,7 +106,7 @@ export default function Inicio() {
                 ¿Qué quieres crear?
               </h1>
               <p className="mx-auto max-w-lg text-pretty text-sm text-muted-foreground sm:text-base">
-                Describe tu idea con tus propias palabras. Primero aclaramos lo que necesitas y buscamos bases existentes; tú eliges una y te ayudamos a adaptarla y probarla.
+                Describe tu idea con tus propias palabras. Primero aclaramos lo que necesitas y buscamos bases y componentes existentes; tú eliges qué reutilizar y te ayudamos a integrarlos y probarlos.
               </p>
             </div>
 
@@ -151,6 +153,8 @@ export default function Inicio() {
               </InputGroup>
 
               <p className="text-xs text-muted-foreground">{!iaLista ? "Elige un motor y un modelo de IA para comenzar. " : ""}Revisaremos las licencias de las bases que encontremos.</p>
+              <label className="flex items-start gap-2 rounded-xl border border-border px-3 py-2 text-sm"><input type="checkbox" checked={spari} onChange={e=>setSpari(e.target.checked)} disabled={enviando} className="mt-1 accent-current"/><span>Reutilización inteligente (SPARI, experimental)<span className="block text-xs text-muted-foreground">Desactiva para usar el motor original.</span></span></label>
+              <label className="flex items-start gap-2 rounded-xl border border-border px-3 py-2 text-sm"><input type="checkbox" checked={spari && trasplante} onChange={e=>setTrasplante(e.target.checked)} disabled={enviando || !spari} className="mt-1 accent-current"/><span>Trasplante de funcionalidades (experimental)<span className="block text-xs text-muted-foreground">Analiza dependencias y vincula los cambios a un contrato revisable. Requiere SPARI.</span></span></label>
               <details ref={presupuestoRef} className="rounded-xl border border-border bg-background px-3 py-2 text-sm">
                 <summary className="cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-ring">
                   <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">

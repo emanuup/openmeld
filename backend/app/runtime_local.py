@@ -121,6 +121,10 @@ def preparar(pid,version,dist,contrato):
 def huella(pid,version):
     raiz=_raiz(pid,version)
     _padres(raiz)
+    return _huella_artefactos(raiz)
+
+
+def _huella_artefactos(raiz):
     h=hashlib.sha256()
     for area in ("public","config"):
         base=raiz/area
@@ -247,3 +251,38 @@ async def verificar_datos(pid,version,image,contrato):
         await asyncio.to_thread(detener,pid)
         if prueba.exists():
             _padres(prueba);shutil.rmtree(prueba)
+
+def exportar_portable(destino,pid,version,runtime,huella_esperada):
+    """Copy exactly the tested public artifacts; no donor build or host state."""
+    if not huella_esperada or huella(pid,version)!=huella_esperada:
+        raise ValueError("El artefacto de datos cambio desde la prueba.")
+    digests=json.loads(_docker("image","inspect",runtime["imagen"],"--format","{{json .RepoDigests}}"))
+    digest=next((d for d in (digests or []) if re.fullmatch(r"(?:docker.io/library/)?node@sha256:[a-f0-9]{64}",d)),None)
+    if not digest:
+        raise ValueError("La imagen de datos no tiene digest publico Node para entrega independiente.")
+    reserved=destino/"openmeld-runtime"
+    if reserved.exists():
+        raise ValueError("La fuente utiliza una ruta reservada de entrega.")
+    reserved.mkdir()
+    raiz=_raiz(pid,version)
+    for area in ("public","config"):
+        preflight.arbol_seguro(raiz/area)
+        shutil.copytree(raiz/area,reserved/area)
+    if _huella_artefactos(reserved)!=huella_esperada:
+        raise ValueError("La copia de los artefactos no coincide con la prueba.")
+    shutil.copyfile(_GATEWAY,reserved/"gateway.cjs")
+    dockerfile="FROM "+digest+"\nCOPY public /public\nCOPY config /config\nCOPY gateway.cjs /gateway.cjs\nRUN mkdir -p /data && chown 1000:1000 /data\nUSER 1000:1000\nENTRYPOINT [\"node\",\"/gateway.cjs\"]\n"
+    (reserved/"Dockerfile").write_text(dockerfile,encoding="utf-8")
+    compose={"services":{"app":{"build":{"context":".","network":"none"},"user":"1000:1000",
+        "read_only":True,"cap_drop":["ALL"],"security_opt":["no-new-privileges:true"],
+        "tmpfs":["/tmp:rw,noexec,nosuid,size=16m"],"pids_limit":64,"mem_limit":"256m","cpus":1,
+        "ports":["127.0.0.1::8080"],"volumes":["datos:/data"]}},"volumes":{"datos":{}}}
+    (reserved/"compose.yaml").write_text(json.dumps(compose,indent=2),encoding="utf-8")
+    (reserved/"README.md").write_text(
+        "# Ejecucion independiente\n\n"
+        "Con Docker disponible, abre una terminal en esta carpeta y ejecuta `docker compose up -d --build`. "
+        "Consulta el puerto local con `docker compose port app 8080` y abre la direccion 127.0.0.1 indicada. "
+        "Para detener sin eliminar datos: `docker compose down`. El volumen de datos empieza vacio. "
+        "No requiere OpenMeld. La imagen Node esta fijada por digest y puede requerir descarga en otro equipo. "
+        "La aplicacion contiene los artefactos comprobados; no incluye los datos del usuario ni secretos. "
+        "Sin autenticacion: solo uso local y datos no sensibles.\n",encoding="utf-8")

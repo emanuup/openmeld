@@ -49,7 +49,7 @@ async def _ficha(cand: dict, categoria: dict) -> dict:
             "razon_exclusion": next((c["detalle"] for c in criterios[:1] if not c["ok"]), None)}
 
 
-async def evaluar(candidatos: list[dict], requisitos: dict, categoria: dict, progreso=None, usar_modelo=True, estado_calificacion=None, progreso_calificacion=None) -> dict:
+async def evaluar(candidatos: list[dict], requisitos: dict, categoria: dict, progreso=None, usar_modelo=True, estado_calificacion=None, progreso_calificacion=None, *, spari=False, trasplante=False) -> dict:
     # Bound simultaneous requests, not the number of candidates.
     sem = asyncio.Semaphore(3)
     estado = estado_calificacion
@@ -58,7 +58,7 @@ async def evaluar(candidatos: list[dict], requisitos: dict, categoria: dict, pro
             return await _ficha(c, categoria)
     fichas = list(await asyncio.gather(*(ficha({**c, "commit": (estado or {}).get("commits", {}).get(c["repo"], c.get("commit"))}) for c in candidatos)))
     if usar_modelo or (estado and estado.get("finalizada")):
-        estado = await calificacion.calificar(fichas, requisitos, estado, progreso_calificacion)
+        estado = await calificacion.calificar(fichas, requisitos, estado, progreso_calificacion,spari=spari)
     # If the evaluator pinned a previously uninspected candidate, refresh its facts
     # at that exact revision before passing it to the security gate.
     for i, f in enumerate(fichas):
@@ -73,6 +73,9 @@ async def evaluar(candidatos: list[dict], requisitos: dict, categoria: dict, pro
         if estado and f["repo"] in estado.get("commits", {}):
             f["commit"] = estado["commits"][f["repo"]]
         if v:
+            if spari:
+                decisiones=f["calificacion"].get("decisiones_reuso",[])
+                f["calificacion"]["evidencias_reuso"]=[estado["evidencias"][ref] for ref in dict.fromkeys(ref for d in decisiones for ref in d["referencias"])]
             refs = {e["id"]: e for e in f.get("evidencia_inspeccion", [])}
             refs.update({e["id"]: e for e in estado["evidencias"].values() if e["repo"] == f["repo"] and e["id"] in v["referencias"]})
             f["evidencia_inspeccion"] = list(refs.values())
@@ -115,6 +118,15 @@ async def evaluar(candidatos: list[dict], requisitos: dict, categoria: dict, pro
                 controles = ", ".join(p["nombre"] for p in report["pruebas"] if p["estado"]=="bloqueado")
                 f.update(excluido=True, razon_exclusion="Instalación bloqueada por la revisión de " + (controles or "seguridad") + ". Consulta los hallazgos; no implican necesariamente malware.")
             f["sugerida"] = preflight.apta(report["estado"]) and f["stack_compatibilidad"]["estado"]=="compatible"
+            if trasplante and preflight.apta(report["estado"]):
+                from .. import trasplante as tr
+                from pathlib import Path
+                semillas=list(dict.fromkeys(e["ruta"] for e in f.get("evidencia_inspeccion",[]) if e.get("commit")==sha and tr._safe(e["ruta"]) and Path(e["ruta"]).suffix.lower() in tr.EXT))
+                try:
+                    mapa=await asyncio.to_thread(tr.desde_zip,archivo,semillas)
+                    f["analisis_trasplante"]={**tr.resumen(mapa),"semillas":semillas,"commit":sha,"estado":tr.resumen(mapa)["estado"] if semillas else "pendiente"}
+                except (ValueError,OSError):
+                    f["analisis_trasplante"]={"estado":"pendiente","commit":sha,"motivo":"No se completo el analisis estatico."}
             fila["estado"]=report["estado"]
         except Exception:
             f["seguridad"] = {"estado":"pendiente","pruebas":[{"nombre":"Revisión de fuente","estado":"pendiente","detalle":"No se pudo completar la inspección del commit."}]}
@@ -128,6 +140,11 @@ async def evaluar(candidatos: list[dict], requisitos: dict, categoria: dict, pro
     # Sequential to avoid competing for scanner DB locks.
     for f in shortlist:
         await verificar(f)
+    if spari:
+        por_repo={f["repo"]:f for f in fichas}
+        for f in fichas:
+            for d in f.get("calificacion",{}).get("decisiones_reuso",[]):
+                d["estado_fuentes"]=[{"repo":repo,"estado":"bloqueado" if por_repo[repo]["excluido"] else por_repo[repo]["seguridad"]["estado"]} for repo in d["repos"]]
     aptos = [f for f in fichas if f["sugerida"] and not f["excluido"]]
     aptos.sort(key=lambda f: (f["seguridad"]["estado"]=="con_avisos", -f["puntos"]))
     recomendado = aptos[0]["repo"] if aptos else None

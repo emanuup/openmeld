@@ -25,6 +25,9 @@ Describe la herramienta o el negocio digital que quieres crear. Nuestros agentes
 - **Plan y requerimientos:** [docs/historial/PLAN_OPENMELD.md](docs/historial/PLAN_OPENMELD.md), [docs/historial/REQUERIMIENTOS_OPENMELD.md](docs/historial/REQUERIMIENTOS_OPENMELD.md)
 - **Integración Deska (MCP):** [deska-panel/README.md](deska-panel/README.md)
 
+
+- **SPARI experimental:** [ADR-0027](docs/adr/0027-perfil-reutilizacion-spari.md). Perfil por proyecto; decisiones de reutilizacion y delta con evidencia, sin alterar seguridad. Piloto IA real pendiente.
+
 ## 3. Reglas de los agentes del producto
 - [Workspace privado](docs/workspace.md): código de terceros y resultados fuera del repositorio en modo PC; usa `backend/app/workspace.py` para las rutas. No almacenar credenciales allí ni ejecutar archivos de cuarentena. Preservar los proyectos anteriores.
 - [Entrevista e investigación](docs/flujo-entrevista-investigacion.md) · [ADR-0007](docs/adr/0007-entrevista-orientada-a-requisitos.md) · [ADR-0008: licencias sin finalidad del usuario](docs/adr/0008-licencias-sin-finalidad-del-usuario.md). No pedir ni clasificar uso comercial/personal; explicar condiciones de licencia antes de elegir.

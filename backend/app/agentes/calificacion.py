@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from .. import ia
+from . import spari as reuse
 from ..herramientas import github_investigacion as gh
 
 
@@ -20,6 +21,7 @@ class Valoracion(BaseModel):
     referencias: list[str] = Field(default_factory=list)
     complementos: list[str] = Field(default_factory=list)
     priorizar: bool = False
+    decisiones_reuso: list[reuse.DecisionReuso] = Field(default_factory=list)
 
 
 class Decision(BaseModel):
@@ -43,7 +45,7 @@ def nuevo_estado():
             "memoria": "", "finalizada": False, "motivo": ""}
 
 
-async def calificar(fichas, requisitos, estado=None, progreso=None):
+async def calificar(fichas, requisitos, estado=None, progreso=None,*,spari=False):
     s = estado if estado is not None else nuevo_estado()
     repos = {f["repo"]: f for f in fichas}
     if not repos:
@@ -71,7 +73,7 @@ async def calificar(fichas, requisitos, estado=None, progreso=None):
         prompt = json.dumps({"requisitos": requisitos, "total": len(repos),
             "calificados": len(s["valoraciones"]), "memoria": s["memoria"],
             "ultimo_resultado": s["ultimo"]}, ensure_ascii=False)
-        d = await ia.estructurado("evaluacion", SISTEMA, prompt, Decision, max_tokens=3000)
+        d = await ia.estructurado("evaluacion", SISTEMA+(reuse.EVALUACION if spari else ""), prompt, Decision, max_tokens=3000)
         s["memoria"] = d.memoria
         if d.accion == "finalizar" and d.motivo.strip():
             s.update(finalizada=True, motivo=d.motivo)
@@ -94,6 +96,13 @@ async def calificar(fichas, requisitos, estado=None, progreso=None):
                     raise ValueError("Referencia inexistente o de otro repositorio.")
                 if any(c not in repos or c == d.repo for c in v.complementos):
                     raise ValueError("Complemento no encontrado o autorreferencia.")
+                if spari:
+                    reuse.validar(v.decisiones_reuso,reuse.capacidades(requisitos),repos,s["evidencias"],s["commits"],d.repo)
+                    if v.priorizar and not any(x.decision in reuse.REUTILIZA for x in v.decisiones_reuso):raise ValueError("La prioridad requiere una decision de reutilizacion sustentada.")
+                    propias=[ref for x in v.decisiones_reuso if x.decision in reuse.REUTILIZA for ref in x.referencias if s["evidencias"][ref]["repo"]==d.repo]
+                    v.referencias=list(dict.fromkeys([*v.referencias,*propias]))
+                elif v.decisiones_reuso:
+                    v.decisiones_reuso=[]
                 s["valoraciones"][d.repo] = v.model_dump()
                 r = {"repo": d.repo, "valoracion": s["valoraciones"][d.repo]}
             else:

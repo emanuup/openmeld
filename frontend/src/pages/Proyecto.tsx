@@ -763,6 +763,8 @@ function Carta({ c, mejor, orden, enviando, elegido, alUsar }: { c: Candidato; m
       <details className="om-r-porque">
         <summary>Por qué</summary>
         {c.motivo_coincidencia&&<p className="om-nota">{c.motivo_coincidencia}</p>}
+        {c.analisis_trasplante&&<p className="om-nota">Trasplante: {c.analisis_trasplante.estado}; {c.analisis_trasplante.archivos??0} archivos rastreados, {c.analisis_trasplante.sin_resolver??0} referencias sin resolver. Evidencia estatica, no garantia funcional.</p>}
+        {!!c.capacidades_spari?.length&&<p className="om-nota">Capacidades investigadas: {c.capacidades_spari.join("; ")}</p>}
         {c.calificacion?.estado==="evaluada" && <div>
           <p className="om-nota">Valoración de IA, no certificación de funcionamiento ni seguridad.</p>
           <ul>{([
@@ -774,6 +776,7 @@ function Carta({ c, mejor, orden, enviando, elegido, alUsar }: { c: Candidato; m
             ["Licencias", c.calificacion.licencias],
             ["Posibles complementos", c.calificacion.complementos?.join(", ")],
           ]).filter(([,v])=>!!v).map(([k,v])=><li key={k}>{k}: {v}</li>)}</ul>
+          {!!c.calificacion.decisiones_reuso?.length && <section className="mt-2"><strong>Decisiones de reutilización (SPARI)</strong><ul>{c.calificacion.decisiones_reuso.map(d=><li key={d.capacidad}><strong>{d.decision}</strong> · {d.capacidad}: {d.motivo}{d.repos.length>0&&<small className="block">{d.repos.join(", ")}</small>}{d.estado_fuentes?.some(f=>!["sin_hallazgos","con_avisos"].includes(f.estado))&&<small className="block text-muted-foreground">Propuesta con fuentes pendientes o bloqueadas; no autoriza su uso.</small>}{d.delta_propio&&<small className="block">Código faltante: {d.delta_propio}</small>}{d.referencias.map(ref=>{const e=c.calificacion?.evidencias_reuso?.find(x=>x.id===ref);return e?<a key={ref} className="block" href={`https://github.com/${e.repo}/blob/${e.commit}/${e.ruta.split("/").map(encodeURIComponent).join("/")}#L${e.desde}-L${e.hasta}`} target="_blank" rel="noreferrer">{e.repo}/{e.ruta} · {e.desde}–{e.hasta}</a>:null;})}</li>)}</ul></section>}
         </div>}
         {c.coincidencia_nivel&&<p className="om-nota">{c.evidencia_inspeccion?.length?"Indicios en archivos inspeccionados; no son pruebas de funcionamiento.":c.coincidencia_nivel==="metadatos"?"Coincidencia por metadatos; falta inspección de código.":"No clasificado por la IA."}</p>}
         {!!c.evidencia_inspeccion?.length&&<ul>{c.evidencia_inspeccion.map(e=><li key={e.id}><a href={`https://github.com/${e.repo}/blob/${e.commit}/${e.ruta.split("/").map(encodeURIComponent).join("/")}#L${e.desde}-L${e.hasta}`} target="_blank" rel="noreferrer">{e.ruta} · líneas {e.desde}–{e.hasta}</a></li>)}</ul>}

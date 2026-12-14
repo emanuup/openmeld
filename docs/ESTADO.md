@@ -96,3 +96,32 @@ Actualizacion etapa 8 (13 dic 2026): ADR-0021, Tester autonomo con Playwright, o
 Cierre autonomo etapa 8 (13 dic 2026): ADR-0022, tester-v2, defectos exploratorios reproducidos y revisados, regresiones guardadas y repetidas despues de cada correccion, entrega estricta para planes nuevos. Chromium real en fixture benigno, orquestacion simulada, bloqueo de entrega pendiente, regresiones y frontend correctos. Sin IA real ni cambios de seguridad. Piloto integral pendiente.
 
 Etapa 8 E2E (13 dic 2026): ADR-0023, tester-v3, metodologia Playwright Test Agents adaptada al motor restringido, suite protegida, evidencia completa por criterio y vista previa privada. Chromium real rechazo funciones ausentes, botones sin efecto y eliminacion incorrecta; prueba correcta paso. Orquestacion e IA simuladas, frontend y API correctos. Piloto real pendiente; GuardDog sin cambios.
+
+## Perfil experimental SPARI - 14 dic 2026
+
+Implementado en rama `feature/spari-integration`. Selector en Inicio, perfil persistido, investigacion por capacidades, decisiones de reutilizacion, delta de orquestacion, revision y diagnostico con evidencia. [ADR-0027](adr/0027-perfil-reutilizacion-spari.md). Pruebas controladas de agentes/API, Node real, Chromium escritorio/movil y regresiones incluyendo entrega Docker de dos fuentes de fixture superadas. No se consumio IA real; piloto comparativo con fuentes externas e IA real pendiente. No se modificaron controles de seguridad.
+
+Prueba integral adicional con SPARI activo: `backend/tests/test_construccion_entrega_docker.py --spari` superada. Plan con referencias de dos fuentes, delta aplicado y revisado, Docker real, persistencia y clic real, entrega ZIP/carpeta y reinicio. Modelo y escaneres de fixture.
+### 14 dic 2026 - Perfil experimental de trasplante
+
+Implementado en feature/spari-integration, sin instalar el MCP externo. Analisis TS/JS y Python, contrato por criterio y huella de aprobacion, control de alcance y procedencia, evidencia ligada al artefacto, interfaz y entrega independiente. ADR: [0028](adr/0028-perfil-trasplante.md).
+
+Verificacion: test_spari.py con y sin --trasplante, test_trasplante.py, test_planificacion_autonoma.py, test_construccion_autonoma.py, test_orquestacion_v2.py y test_tester_e2e.py, build frontend y smoke Chromium escritorio/movil superados. test_construccion_entrega_docker.py --trasplante termino con codigo 0: dos fuentes integradas, Docker real, API, navegador, persistencia, huellas, auditoria, ZIP independiente construido y ejecutado con persistencia tras reinicio. La comprobacion inicial del reinicio independiente fallo; se corrigio la consulta del puerto y se repitio la prueba completa. Los modelos y escaneres de las pruebas integrales son fixtures; no se gasto cuota de IA. Pendiente: piloto comparativo con fuentes externas, modelo y escaneres reales. No se afirma compatibilidad universal.
+
+### 14 dic 2026 - Optimizacion de la orquestacion SPARI + trasplante
+
+Implementado avance-v5 (ADR-0029): registro de avance del servidor con fuentes, referencias P, rastreos y criterios pendientes; indice de busqueda reutilizable y paginado, inspeccion compuesta, supresion de lecturas redundantes, persistencia ligada a fuentes/requisitos, esquema de propuesta sin campos internos y particion segura de referencias por subtarea. Sin cambios en Verificador, licencias, sello de aprobacion ni puertas de entrega.
+
+Regresiones: test_planificador_avance.py (incluye esquema protegido, reanudacion y particion de rangos exactos), test_spari.py con y sin --trasplante, test_trasplante.py y test_planificacion_autonoma.py superadas con avance-v5. Construccion autonoma, V2 y Tester E2E superados durante esta iteracion. test_construccion_entrega_docker.py --trasplante superado en avance-v4: Docker, navegador, API, persistencia, procedencia y ZIP ejecutable independiente, con fixtures controlados; no equivale a un piloto externo completo.
+
+Pilotos comparables con Codex gpt-6-sol y repositorios MIT taniarascia/mvc (b4d5992a03efeaaac0d49bfe71d63ed3e0b85555) y Ayushgautam16/Keep-your-records (744bcaff2dfc7f4e98aa48421a279e3d1dff3e98). Defender, Semgrep, Trivy y OpenSSF/OSV completados; GuardDog pendiente por ausencia de manifiestos compatibles, fuentes con_avisos conforme a politica existente. Benchmark de planificacion de 180 segundos y presupuesto de prueba 35000 (no limites del producto).
+
+| Intento | Llamadas (incluye prueba de conexion) | Tokens registrados | Tiempo planificacion | Resultado |
+|---|---:|---:|---:|---|
+| Baseline anterior | 12 | 3810 | 180 s | Sin contrato |
+| Registro/lectura inicial | 3 | 574 | 43.5 s | Reserva estimada insuficiente |
+| Fragmentos compactos | 6 | 1610 | 107.9 s | Reserva estimada insuficiente |
+| avance-v3 | 7 | 3160 | 180.1 s | Ocho referencias; campos derivados rechazados |
+| avance-v4 | 8 | 2342 | 180.0 s | Siete referencias; varios fragmentos del mismo archivo rechazados |
+
+El ultimo bloqueo se corrige en avance-v5 y se comprueba con regresion controlada, no con un nuevo piloto completo. El benchmark de avance-v4 registra menos llamadas y tokens pero no completa el contrato: no se demuestra mejora de tiempo hasta un plan valido. Construccion y entrega con repositorios externos e IA real quedan pendientes. Los cuatro espacios temporales, sesiones aisladas y scripts de piloto de esta iteracion se eliminaron; no se tocaron proyectos existentes ni se hizo commit/push. Se conservan pruebas de regresion permanentes. Seis hitos de ocho completados; validacion externa integral pendiente.
