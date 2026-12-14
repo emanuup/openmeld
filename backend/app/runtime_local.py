@@ -90,6 +90,9 @@ def _inspeccionar(m):
     return obj
 
 def detener(pid):
+    from . import runtime_multiservicio,runtime_docker
+    runtime_multiservicio.detener(pid)
+    runtime_docker.detener(pid)
     m=_leer(pid)
     if not m:return
     obj=_inspeccionar(m)
@@ -173,6 +176,13 @@ def _url(m):
     return f"http://127.0.0.1:{p}"
 
 async def iniciar(pid,version,image,prueba=False,huella_esperada=None):
+    from . import runtime_multiservicio,runtime_docker
+    if runtime_docker.existe(pid,version):
+        if not prueba:await asyncio.to_thread(runtime_docker.detener_prueba,pid,version)
+        return await runtime_docker.iniciar(pid,version,prueba,huella_esperada)
+    if runtime_multiservicio.existe(pid,version):
+        if not prueba:await asyncio.to_thread(runtime_multiservicio.detener_prueba,pid,version)
+        return await runtime_multiservicio.iniciar(pid,version,prueba,huella_esperada)
     m=await asyncio.to_thread(_arrancar,pid,version,image,prueba,huella_esperada)
     try:
         async with httpx.AsyncClient(timeout=3,trust_env=False,follow_redirects=False) as c:
@@ -190,6 +200,9 @@ async def iniciar(pid,version,image,prueba=False,huella_esperada=None):
         raise
 
 async def estado(pid,version):
+    from . import runtime_multiservicio,runtime_docker
+    if runtime_docker.existe(pid,version):return await runtime_docker.estado(pid,version)
+    if runtime_multiservicio.existe(pid,version):return await runtime_multiservicio.estado(pid,version)
     m=await asyncio.to_thread(_leer,pid)
     if not m or m["version"]!=version or m["prueba"]:return {"estado":"detenido"}
     url=await asyncio.to_thread(_url,m)

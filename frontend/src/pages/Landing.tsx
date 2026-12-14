@@ -9,14 +9,14 @@
  */
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Monitor } from "lucide-react";
+import { ArrowRight, Monitor } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Reveal } from "@/components/Reveal";
 import { SiteHeader, SiteFooter } from "@/components/SiteChrome";
 import "./Landing.css";
 
 
-const RELEASE = "https://github.com/felipevillamil200/openmeld/releases/tag/v0.1.0-alpha";
+
 const HERO =
   "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2200&q=85";
 
@@ -243,12 +243,12 @@ export default function Landing() {
                   <p className="oml-kicker">Escritorio</p>
                   <h2>OpenMeld en tu computadora.</h2>
                   <p>
-                    Usa OpenMeld en tu equipo. Consulta la versión de escritorio alpha y sus archivos disponibles en GitHub.
+                    Próximamente, podrás instalar OpenMeld en Windows. Estamos preparando el instalador y sus pruebas.
                   </p>
                 </div>
                 <div className="oml-actions">
-                  <Btn href={RELEASE}>
-                    <Monitor aria-hidden="true" /> Ver versión alpha <ArrowUpRight aria-hidden="true" />
+                  <Btn to="/descargar">
+                    <Monitor aria-hidden="true" /> Próximamente en Windows <ArrowRight aria-hidden="true" />
                   </Btn>
 
                 </div>

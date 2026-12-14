@@ -2,6 +2,7 @@
 .om-public .om-public-hero h1,.om-public .om-article h1{max-width:970px;font-size:clamp(40px,5.5vw,70px);line-height:1.06}
 .om-public .om-public-lead{margin-top:22px;max-width:700px;font-size:20px;line-height:1.6;color:var(--muted-foreground);letter-spacing:-.02em}
 .om-public-section{padding-block:54px}
+.om-download-card{padding:clamp(22px,4vw,36px);gap:18px;align-items:flex-start}.om-download-card h2{font-size:clamp(25px,3vw,38px);line-height:1.15}.om-download-platform{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.om-download-card p{max-width:700px}.om-download-card .om-download-note{font-size:13px}
 .om-team{border-top:1px solid var(--border)}
 .oml .om-team-intro{margin-top:14px;color:var(--muted-foreground);font-size:16px;max-width:660px;line-height:1.65}
 .om-team-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:30px}

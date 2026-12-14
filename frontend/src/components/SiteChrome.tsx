@@ -76,7 +76,7 @@ export function SiteHeader() {
         <details key={pathname} className="om-site-mobile-menu">
           <summary aria-label="Abrir menú"><Menu size={20} aria-hidden="true"/></summary>
           <nav aria-label="Navegación móvil" onClick={e => e.currentTarget.closest("details")?.removeAttribute("open")}>
-            <Link to="/#sistema">Cómo funciona</Link><Link to="/nosotros">Nosotros</Link><Link to="/blog">Blog</Link><Link to="/documentacion">Documentación</Link><Link to="/#descargar">Escritorio</Link>
+            <Link to="/#sistema">Cómo funciona</Link><Link to="/nosotros">Nosotros</Link><Link to="/blog">Blog</Link><Link to="/documentacion">Documentación</Link><Link to="/descargar">Escritorio</Link>
           </nav>
         </details>
         <StartLink />
@@ -100,7 +100,7 @@ export function SiteFooter() {
           <strong>Sistema</strong>
           <Link to="/inicio">Crear mi proyecto</Link><Link to="/#sistema">Cómo funciona</Link>
           <Link to="/documentacion">Documentación</Link>
-          <Link to="/#descargar">Escritorio</Link>
+          <Link to="/descargar">Escritorio</Link>
         </div>
         <div className="om-footer-column">
           <strong>Conócenos</strong><Link to="/nosotros">Nosotros</Link><Link to="/blog">Blog</Link><Link to="/faq">Preguntas frecuentes</Link></div><div className="om-footer-column"><strong>Proyecto abierto</strong>

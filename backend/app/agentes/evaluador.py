@@ -1,6 +1,7 @@
 """Technical facts, autonomous assessment and mandatory preflight."""
 import asyncio
 import copy
+import hashlib
 import re
 from datetime import date
 
@@ -28,24 +29,24 @@ async def _ficha(cand: dict, categoria: dict) -> dict:
             for k, v in pkg[group].items()}
     scripts = pkg.get("scripts") if isinstance(pkg.get("scripts"), dict) else {}
     lic = licencias.revisar({"licencia": cand["licencia"]})
-    constructor = next((n for k, n in CONSTRUCTORES.items() if k in deps), None)
+    constructor = next((n for k, n in CONSTRUCTORES.items() if k in deps), "Node/npm" if "build" in scripts else "Docker")
     riesgos = sorted({motivo for dep, motivo in categoria.get("riesgos_dependencias", {}).items() if dep in deps})
     meses = _meses_desde(cand["ultimo_cambio"])
 
     criterios = [
         {"nombre": "Licencia", "ok": lic["veredicto"] != "excluida", "detalle": lic["razon"]},
         {"nombre": "Manifiesto de construcción", "ok": bool(pkg and "build" in scripts),
-         "detalle": "Script npm build declarado; ejecución no verificada" if pkg and "build" in scripts else "No se encontró script npm build"},
+         "detalle": "Script npm build declarado; ejecución no verificada" if pkg and "build" in scripts else "La estrategia de construcción se definirá en Docker; no verificada"},
         {"nombre": "Mantenimiento (referencia)", "ok": meses is not None,
          "detalle": f"Último cambio hace {meses} meses" if meses is not None else "Sin fecha comprobada"},
         {"nombre": "Tamaño (referencia)", "ok": True, "detalle": f"{cand['tamano_kb']} KB según GitHub"},
         {"nombre": "Dependencias externas (indicios)", "ok": not riesgos,
          "detalle": "; ".join(riesgos) if riesgos else "Sin indicios en las reglas conocidas; no demuestra independencia"},
     ]
-    excluido = not criterios[0]["ok"] or not criterios[1]["ok"]
+    excluido = not criterios[0]["ok"]
     return {**cand, "licencia_veredicto": lic["veredicto"], "constructor": constructor, "riesgos": riesgos,
             "criterios": criterios, "puntos": 0, "excluido": excluido,
-            "razon_exclusion": next((c["detalle"] for c in criterios[:2] if not c["ok"]), None)}
+            "razon_exclusion": next((c["detalle"] for c in criterios[:1] if not c["ok"]), None)}
 
 
 async def evaluar(candidatos: list[dict], requisitos: dict, categoria: dict, progreso=None, usar_modelo=True, estado_calificacion=None, progreso_calificacion=None) -> dict:
@@ -106,14 +107,14 @@ async def evaluar(candidatos: list[dict], requisitos: dict, categoria: dict, pro
             await publicar()
             archivo=await github.descargar(f["repo"],sha)
             report = await preflight.archivo(archivo,progreso=control) if progreso is not None else await preflight.archivo(archivo)
-            f["seguridad"] = {"estado":report["estado"], "pruebas":report["pruebas"]}
+            f["seguridad"] = {"estado":report["estado"], "pruebas":report["pruebas"], "sha256_fuente":hashlib.sha256(archivo).hexdigest()}
             f["autenticacion"] = report["autenticacion"]
             f["stack"] = report.get("stack", [])
             f["stack_compatibilidad"] = preflight.stack_coincide(requisitos.get("stack_requerido"), f["stack"])
             if report["estado"] == "bloqueado":
                 controles = ", ".join(p["nombre"] for p in report["pruebas"] if p["estado"]=="bloqueado")
                 f.update(excluido=True, razon_exclusion="Instalación bloqueada por la revisión de " + (controles or "seguridad") + ". Consulta los hallazgos; no implican necesariamente malware.")
-            f["sugerida"] = report["estado"] == "sin_hallazgos" and f["stack_compatibilidad"]["estado"]=="compatible"
+            f["sugerida"] = preflight.apta(report["estado"]) and f["stack_compatibilidad"]["estado"]=="compatible"
             fila["estado"]=report["estado"]
         except Exception:
             f["seguridad"] = {"estado":"pendiente","pruebas":[{"nombre":"Revisión de fuente","estado":"pendiente","detalle":"No se pudo completar la inspección del commit."}]}
@@ -128,7 +129,7 @@ async def evaluar(candidatos: list[dict], requisitos: dict, categoria: dict, pro
     for f in shortlist:
         await verificar(f)
     aptos = [f for f in fichas if f["sugerida"] and not f["excluido"]]
-    aptos.sort(key=lambda f: -f["puntos"])
+    aptos.sort(key=lambda f: (f["seguridad"]["estado"]=="con_avisos", -f["puntos"]))
     recomendado = aptos[0]["repo"] if aptos else None
     if aptos and con_modelo:
         por_que = aptos[0]["calificacion"]["cobertura"] + " " + aptos[0]["calificacion"]["esfuerzo_adaptacion"]

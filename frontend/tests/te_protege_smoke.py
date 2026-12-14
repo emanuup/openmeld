@@ -17,10 +17,12 @@ with sync_playwright() as pw:
         page=b.new_page(viewport={"width":w,"height":h})
         base=[event("Entrevistador","listo"),event("Investigador","listo"),event("Evaluador","listo")]
         active=snap("analizando",[row("base","analizando",{"guarddog":"analizando","openssf":"espera"}),row("other","espera",{id:"espera" for id,_ in names})])
-        final=snap("finalizada",[row("base","sin_hallazgos",{}),row("blocked","bloqueado",{"guarddog":"bloqueado"}),row("pending","pendiente",{"openssf":"pendiente"})])
+        final=snap("finalizada",[row("base","sin_hallazgos",{}),row("blocked","bloqueado",{"openssf":"bloqueado"}),row("pending","pendiente",{"openssf":"pendiente"}),row("other","con_avisos",{"guarddog":"aviso"})])
         state={"id":pid,"status":"trabajando","descripcion":"Panel integrado","events":base+[event("Protección","trabajando",{"proteccion":active})],"uso":{"entrada":0,"salida":0,"llamadas":0,"tope":80000,"agotado":False},"etapa_orquestacion":"proteccion","entrega":False,"candidatos":[candidate("base",True),candidate("blocked",False,True),candidate("pending"),candidate("other")],"seleccion":[],"proteccion_reintento":False}
         state["candidatos"][0]["calificacion"]={"estado":"evaluada","puntos":90,"cobertura":"Tablero de tareas", "calidad_arquitectura":"Indicios de arquitectura","reutilizacion":"Interfaz reutilizable","esfuerzo_adaptacion":"Por verificar","compatibilidad":"Hipótesis","licencias":"MIT","priorizar":True,"complementos":["fixture/other"]}
         state["candidatos"][2]["calificacion"]={"estado":"pendiente"}
+        state["candidatos"][3]["seguridad"]={"estado":"con_avisos","pruebas":[{"nombre":"GuardDog","estado":"aviso","detalle":"Indicios heurísticos de prueba; no confirman malware."}]}
+        state["candidatos"][3]["sugerida"]=True
         state["motivo_calificacion"]="Comparación de candidatos según requisitos"
         calls=[]
         page.route("**/api/projects/"+pid,lambda r:r.fulfill(json=state))
@@ -50,11 +52,14 @@ with sync_playwright() as pw:
         state.update(status="esperando_aprobacion",etapa_orquestacion=None,proteccion_reintento=True,events=base+[event("Protección","listo",{"proteccion":final}),event("Tú","esperando")])
         page.reload()
         expect(page.get_by_role("region",name="Diagnóstico de seguridad")).to_be_visible()
-        expect(page.get_by_text("1 sin hallazgos · 1 bloqueados · 1 pendientes · 1 fuera de la revisión inicial",exact=True)).to_be_visible()
+        expect(page.get_by_text("1 sin hallazgos · 1 con advertencias · 1 bloqueados · 1 pendientes · 0 fuera de la revisión inicial",exact=True)).to_be_visible()
         expect(track.locator("li").nth(3)).to_have_class("om-r-paso is-revision")
         page.get_by_role("button",name="Todos (4)").click()
         expect(page.get_by_role("checkbox",name="Seleccionar fixture/blocked")).to_be_disabled()
         expect(page.get_by_role("checkbox",name="Seleccionar fixture/pending")).to_be_enabled()
+        expect(page.get_by_role("checkbox",name="Seleccionar fixture/other")).to_be_enabled()
+        expect(page.get_by_text("Advertencia de GuardDog",exact=True)).to_be_visible()
+        expect(page.get_by_text("Seleccionar con advertencia",exact=True)).to_have_count(0)
         expect(page.get_by_text("Sin calificar",exact=True)).to_be_visible()
         page.get_by_text("Conclusiones del Evaluador",exact=True).click()
         expect(page.get_by_text("Comparación de candidatos según requisitos",exact=True)).to_be_visible()

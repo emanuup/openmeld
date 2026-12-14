@@ -14,7 +14,7 @@ from .agentes import adaptador
 from .validacion import preflight
 
 class Comprobacion(BaseModel):
-    tipo: Literal["texto_visible", "boton_y_texto", "dato_persistente", "recorrido"]
+    tipo: Literal["texto_visible", "boton_y_texto", "dato_persistente", "recorrido", "crud_api"]
     texto: str = Field(default="", max_length=200)
     boton: str = Field(default="", max_length=150)
     coleccion: str = Field(default="",max_length=40)
@@ -46,19 +46,22 @@ def rutas_editables(raiz):
     return sorted(rutas)
 
 def ruta_valida(r):
-    return isinstance(r,str) and (r=="index.html" or (
-        re.fullmatch(r"src/(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+",r)
-        and all(p not in (".","..") and not p.startswith(".") for p in r.split("/"))
-        and not r.casefold().startswith("src/openmeld-components/")
-        and Path(r).suffix in {".js",".jsx",".ts",".tsx",".css",".html",".vue",".svelte"}
-        and not re.search(r"(\.test\.|\.spec\.|__tests__)",r)))
+    if not isinstance(r,str):return False
+    if r in ("index.html","README.md"):return True
+    if not re.fullmatch(r"(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+",r):return False
+    partes=r.split("/")
+    if any(p.casefold() in (".","..","node_modules","__pycache__","dist","build","out","openmeld-docs","tests","__tests__","vendor") or p.startswith(".") for p in partes):return False
+    if r.casefold().startswith("src/openmeld-components/") or re.search(r"(\.test\.|\.spec\.|__tests__)",r):return False
+    if partes[-1].casefold().startswith(("license","licence","copying","notice","credentials","secrets")):return False
+    return Path(r).suffix.lower() in {".js",".jsx",".ts",".tsx",".css",".html",".vue",".svelte",".mjs",".cjs",".py",".sql",".prisma",".go",".rs",".java",".kt",".cs",".rb",".php",".scss",".sass",".less",".md"}
+
 
 def validar_rutas_nuevas(rutas, existentes):
     from .herramientas.github_investigacion import _ruta
     ocupadas={r.casefold() for r in existentes}
     nuevas=set()
     for r in rutas:
-        if not ruta_valida(r) or not r.startswith("src/"):
+        if not ruta_valida(r) or r=="index.html":
             raise ValueError("Ruta nueva fuera del codigo fuente permitido.")
         _ruta(r)
         partes=r.split("/")
@@ -116,6 +119,8 @@ def construir_historias(criterios, cobertura, componentes, roles, dependencias=N
         prueba=c.get("comprobacion")
         if prueba:
             prueba=Comprobacion.model_validate(prueba).model_dump()
+            if prueba["tipo"]=="crud_api" and not prueba["texto"].startswith("/api/"):
+                raise ValueError("La prueba CRUD requiere una ruta API local.")
             if prueba["tipo"]=="dato_persistente" and prueba["coleccion"] not in (componentes[0]["evidencia"].get("datos") or {}).get("colecciones",{}):
                 raise ValueError("Prueba de datos sin colección declarada.")
             if prueba["tipo"]=="boton_y_texto" and not prueba["boton"].strip():
@@ -147,7 +152,7 @@ def capacidades():
     return {"modo":"llamadas_por_rol","subagentes_nativos":False,
             "escritura":"secuencial","lecturas_independientes":True,
             "presupuesto":"estimacion_conservadora_serial",
-            "pruebas":["texto_visible","boton_y_texto","dato_persistente","recorrido"]}
+            "pruebas":["texto_visible","boton_y_texto","dato_persistente","recorrido","crud_api"]}
 
 def huella(textos):
     return hashlib.sha256(json.dumps(textos,sort_keys=True,ensure_ascii=False).encode()).hexdigest()

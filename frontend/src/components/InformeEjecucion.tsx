@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ClipboardList, Download } from "lucide-react";
 import { api, type InformeEjecucion as Informe } from "../api";
 
-const ESTADOS:Record<string,string>={ok:"Sin hallazgos / correcto",sin_hallazgos:"Sin hallazgos",verificada:"Comprobado",bloqueado:"Bloqueado",pendiente:"Pendiente",pendiente_revision:"Por verificar",fallida:"Fallida",fallo:"Fallo",omitida:"No ejecutada",aviso:"Aviso",seleccionado:"Seleccionado",listo:"Completado",error:"Interrumpido",analizando:"Analizando",espera:"En espera",no_analizado:"No analizado",alta:"Alta",media:"Media",baja:"Baja"};
+const ESTADOS:Record<string,string>={ok:"Sin hallazgos / correcto",sin_hallazgos:"Sin hallazgos",con_avisos:"Con advertencias de GuardDog",verificada:"Comprobado",bloqueado:"Bloqueado",pendiente:"Pendiente",pendiente_revision:"Por verificar",fallida:"Fallida",fallo:"Fallo",omitida:"No ejecutada",aviso:"Aviso",seleccionado:"Seleccionado",listo:"Completado",error:"Interrumpido",analizando:"Analizando",espera:"En espera",no_analizado:"No analizado",alta:"Alta",media:"Media",baja:"Baja"};
 export default function InformeEjecucion({id,parcial=false}:{id:string;parcial?:boolean}){
   const [abierto,setAbierto]=useState(false);
   const [informe,setInforme]=useState<Informe|null>(null);

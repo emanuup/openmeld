@@ -51,7 +51,7 @@ def _copiar(origen,destino):
         return [n for n in nombres if n.casefold() in _OMITIR or _privado(n)]
     shutil.copytree(origen,destino,ignore=ignorar)
 
-def crear(pid,version,origen,reporte,runtime=None):
+def crear(pid,version,origen,reporte,runtime=None,*,runtime_version=None):
     """Immutable publication operation: previously delivered versions are never overwritten."""
     version=_version(version)
     raiz=workspace.proyecto(pid)/"entregas"
@@ -66,7 +66,13 @@ def crear(pid,version,origen,reporte,runtime=None):
         (staging/"OPENFORGE_REPORTE.md").write_text(reporte,encoding="utf-8")
         docs=staging/"openmeld-docs"
         docs.mkdir(exist_ok=True)
-        if runtime:
+        if runtime and runtime.get("perfil")=="docker-general-v1":
+            from . import runtime_docker
+            runtime_docker.exportar(staging,runtime,pid,runtime_version)
+        elif runtime and runtime.get("perfil")=="node-postgres-v1":
+            from . import runtime_multiservicio
+            runtime_multiservicio.exportar(staging,runtime)
+        elif runtime:
             from . import runtime_local,datos_locales
             datos_locales.validar(runtime["contrato"])
             if datos_locales.inspeccionar(staging)!=runtime["contrato"]:
@@ -81,7 +87,7 @@ def crear(pid,version,origen,reporte,runtime=None):
             "Esta carpeta contiene código fuente de una versión comprobada de OpenMeld. "
             "No contiene las credenciales de OpenMeld ni los datos de ejecución.\n\n"
             "Consulta los requisitos, PRD, plan, procedencia y avisos de licencia en la documentación. "
-            + ("La aplicación de datos puede iniciarse y detenerse en OpenMeld; su estado se guarda fuera del código. Consulta openmeld-project.json y runtime/ para continuar con otra herramienta. No tiene autenticación y no se debe usar con datos sensibles. " if runtime else "El enlace local de OpenMeld es una vista previa mientras su servidor esté activo. ") +
+            + ("Entorno Docker general: consulta openmeld-runtime/README.md para iniciar los servicios y conservar los volúmenes. " if runtime and runtime.get("perfil")=="docker-general-v1" else "Entorno Node y PostgreSQL: copia .env.openmeld.example a .env.openmeld, reemplaza el valor por una contraseña hexadecimal aleatoria y ejecuta `docker compose --env-file .env.openmeld -f compose.openmeld.yaml up --build -d`. Abre http://127.0.0.1:8080. Para detener, usa el mismo comando con down (sin --volumes para preservar datos). No reutilices secretos reales. El puerto de PostgreSQL permanece privado. El acceso externo y la autenticación no están certificados. " if runtime and runtime.get("perfil")=="node-postgres-v1" else "La aplicación de datos puede iniciarse y detenerse en OpenMeld; su estado se guarda fuera del código. Consulta openmeld-project.json y runtime/ para continuar con otra herramienta. No tiene autenticación y no se debe usar con datos sensibles. " if runtime else "El enlace local de OpenMeld es una vista previa mientras su servidor esté activo. ") +
             "Los cambios hechos aquí son independientes de la copia temporal de construcción.\n",
             encoding="utf-8")
         if not (staging/"AGENTS.md").exists() and (docs/"AGENTS.md").is_file():

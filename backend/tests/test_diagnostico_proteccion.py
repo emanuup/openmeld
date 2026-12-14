@@ -55,7 +55,7 @@ async def main():
             r = await p.trivy(repo, repo)
             assert r["estado"] == "ok" and "1 de otras severidades" in r["detalle"]
         r = c.interpretar_guarddog(1,json.dumps({"issues":1,"results":{"capability-filesystem-read":[{"code":secret}]},"errors":{}}))
-        assert r["estado"] == "bloqueado" and "capability-filesystem-read" in r["detalle"]
+        assert r["estado"] == "aviso" and "capability-filesystem-read" in r["detalle"]
         assert "no confirman malware" in r["detalle"] and secret not in json.dumps(r)
         assert c.interpretar_guarddog(0,"{}")["estado"] == "pendiente"
         print("Threat identifiers, heuristic distinction, vulnerability IDs, secret redaction and unchanged security states OK")

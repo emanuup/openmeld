@@ -12,7 +12,7 @@ from .validacion import preflight
 
 NOMBRE = re.compile(r"(?:@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*")
 VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?")
-LICENCIAS = {"MIT","BSD-2-Clause","BSD-3-Clause","ISC","0BSD","Apache-2.0","BlueOak-1.0.0","CC0-1.0"}
+LICENCIAS = {"MIT","BSD-2-Clause","BSD-3-Clause","ISC","0BSD","Apache-2.0","BlueOak-1.0.0","CC0-1.0","Unlicense"}
 
 def ruta_paquete(ruta):
     if not isinstance(ruta,str):return False

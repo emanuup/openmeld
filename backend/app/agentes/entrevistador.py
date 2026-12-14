@@ -293,9 +293,9 @@ async def requisitos(descripcion: str, respuestas: dict[str, str], categoria: di
         "vacíos si no aplican. Usa categoria_base=tiendas SOLO si la persona pidió comercio electrónico; "
         "sitios SOLO para páginas de presentación de un negocio; general para otros proyectos. "
         "El nombre del proyecto puede ser descriptivo si aún no se ha elegido marca. "
-        "Usa el idioma solicitado. Si el resultado requiere desarrollo no soportado (backend nuevo, "
+        "Usa el idioma solicitado. Si el resultado requiere desarrollo no soportado (por ejemplo, "
         "apps nativas u otras capacidades que no se pueden cubrir adaptando una base web existente), "
-        "marca compatible_mvp=false y explica el límite concreto, sin recortar el alcance en silencio. Un registro local simple sin información sensible puede ser viable si una base Vite declara openmeld-data.json; no equivale a backend general, chatbot conectado, autenticación, API externa o SSO. Nunca supongas que ya existe ese contrato."
+        "marca compatible_mvp=false y explica el límite concreto, sin recortar el alcance en silencio. El planificador puede elegir una arquitectura multiservicio general en Docker, con imágenes oficiales, código, servicios y bases de datos según el proyecto. No exijas que la fuente ya declare openmeld-data.json. Conserva todos los requisitos, incluidos API, ORM y Swagger, como objetivos que se deben comprobar. La disponibilidad de imágenes, auditoría de dependencias, acceso externo e identidad avanzada queda por comprobar; no prometas soporte universal."
     )
     try:
         return await ia.estructurado("entrevista", SISTEMA, prompt, Requisitos, max_tokens=2400), True

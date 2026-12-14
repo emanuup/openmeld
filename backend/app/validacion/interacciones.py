@@ -1,5 +1,15 @@
 """Restricted browser tools. All requests stay in the isolated preview."""
 import re
+import contextvars
+from contextlib import contextmanager
+
+_api_prueba=contextvars.ContextVar('openmeld_api_prueba',default=None)
+
+@contextmanager
+def api_prueba(url,ruta):
+    token=_api_prueba.set((url,ruta))
+    try:yield
+    finally:_api_prueba.reset(token)
 from typing import Literal
 from urllib.parse import unquote, urlsplit
 from pydantic import BaseModel, Field, model_validator
@@ -88,10 +98,14 @@ async def contexto(browser,url,datos=()):
     if not hasattr(ctx,"route_web_socket"):
         await ctx.close()
         raise RuntimeError("No se puede aislar WebSocket en esta version del navegador.")
+    aprobada=_api_prueba.get()
     async def ruta(r):
         req=r.request
         u=urlsplit(req.url)
         escritura=req.method=="PUT" and u.path in {"/api/openmeld/"+n for n in datos}
+        if aprobada and aprobada[0]==url and req.method in ("POST","PUT","PATCH","DELETE"):
+            ruta_api=aprobada[1]
+            escritura=escritura or u.path==ruta_api or bool(re.fullmatch(re.escape(ruta_api)+r"/[A-Za-z0-9_-]+",u.path))
         if not _misma_ruta(req.url,base) or not (req.method in ("GET","HEAD") or escritura):
             await r.abort()
             return

@@ -87,6 +87,11 @@ async def probar_historias(url: str, historias: list[dict], datos_verificados=No
         # A visible label cannot establish auth, persistence, privacy, or network integrations.
         import re,unicodedata
         criterio=unicodedata.normalize("NFKD",h["criterio"].lower()).encode("ascii","ignore").decode()
+        if prueba and prueba.get("tipo")=="crud_api":
+            evidencia=(datos_verificados or {}).get("crud_api") if isinstance(datos_verificados,dict) else None
+            if evidencia and prueba.get("texto")==evidencia.get("ruta"):
+                r["evidencia"]="CRUD HTTP real superado; falta verificar cobertura del criterio completo."
+            continue
         if prueba and prueba.get("tipo")=="dato_persistente":
             coleccion=prueba.get("coleccion")
             # A generic persistence probe only proves this exact technical claim.

@@ -91,7 +91,7 @@ def interpretar_guarddog(code,out):
             # Only rule identifiers, never the matched code or raw analyzer output.
             detalle=f"{issues} indicios heurísticos en el análisis estático local; requieren revisión y no confirman malware."
             if reglas:detalle+=" Reglas: "+", ".join(reglas[:12])+"."
-            return prueba("GuardDog","bloqueado",detalle)
+            return prueba("GuardDog","aviso",detalle+" Se recomienda revisar o evitar esta fuente; GuardDog no decide el bloqueo.")
         if code!=0 or any(results.values()):raise ValueError
         return prueba("GuardDog","ok","Análisis estático local sin hallazgos en las reglas ejecutadas (no certifica ausencia de malware).")
     except (ValueError,KeyError,TypeError,AttributeError):
@@ -107,7 +107,7 @@ async def guarddog(repo,cwd):
             "--network","none","--read-only","--cap-drop","ALL","--security-opt","no-new-privileges",
             "--cpus","2","--memory","1g","--pids-limit","128","--tmpfs","/tmp:rw,noexec,nosuid,size=128m",
             "--mount",f"type=bind,source={repo.resolve()},target=/scan,readonly",
-            IMAGEN,"npm","scan","/scan","--output-format","json","--exit-non-zero-on-finding"],cwd,120)
+            IMAGEN,"npm" if any(repo.rglob("package.json")) else "pypi","scan","/scan","--output-format","json","--exit-non-zero-on-finding"],cwd,120)
         return interpretar_guarddog(code,out)
     finally:
         # Only remove the unique container created by this scan, including on timeout.

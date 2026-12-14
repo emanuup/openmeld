@@ -69,7 +69,7 @@ def contrato(candidatos, permitir_fuentes=False):
         return ["No hay repositorios seleccionados."]
     bloqueos=[]
     for c in candidatos:
-        if c["seguridad"]["estado"]!="sin_hallazgos":
+        if not preflight.apta(c["seguridad"]["estado"]):
             bloqueos.append(f"{c['repo']}: revisión de seguridad no superada.")
         if not any(n.upper().startswith(("LICENSE","LICENCE","COPYING")) for n in c["evidencia"]["avisos"]):
             bloqueos.append(f"{c['repo']}: falta archivo de licencia.")
@@ -85,7 +85,7 @@ def contrato(candidatos, permitir_fuentes=False):
     if not base.get("constructor"):
         bloqueos.append("La base principal no tiene constructor compatible.")
     if len(candidatos)>1:
-        if not base["evidencia"]["host_vite"]:
+        if not base["evidencia"]["host_vite"] and any(c.get("estrategia")!="fuente" for c in candidatos[1:]):
             bloqueos.append("La integración inicial requiere una base Vite con index.html.")
         if any(c["licencia"] not in _LIC for c in candidatos):
             bloqueos.append("La combinación de licencias requiere revisión adicional; no se aprobará automáticamente.")
@@ -117,12 +117,20 @@ def contrato(candidatos, permitir_fuentes=False):
                         huellas[name]=h
     return list(dict.fromkeys(bloqueos))
 
-async def evidencia(archivo:bytes):
+async def evidencia(archivo:bytes, guarddog_previo=None, progreso=None):
     workspace.inicializar()
     with tempfile.TemporaryDirectory(prefix="plan-",dir=workspace.CUARENTENA) as d:
         raiz=Path(d)/"source"
         preflight.extraer(archivo,raiz)
-        seguridad=await preflight.revisar(raiz)
+        if guarddog_previo is None:
+            # New or changed sources must first pass the protection audit.
+            seguridad=await preflight.revisar(raiz,progreso=progreso) if progreso is not None else await preflight.revisar(raiz)
+        else:
+            if guarddog_previo.get("nombre")!="GuardDog" or guarddog_previo.get("estado") not in ("ok","aviso"):
+                raise ValueError("Diagnóstico GuardDog de la fuente no aprobado.")
+            seguridad=await preflight.revisar(raiz,incluir_guarddog=False)
+            pruebas=[*seguridad["pruebas"],{**guarddog_previo,"reutilizado":True}]
+            seguridad={**seguridad,"pruebas":pruebas,"estado":preflight.estado_controles(pruebas)}
         return seguridad,inspeccionar(raiz)
 
 def atribuir_fuentes(destino:Path, fuentes):
@@ -132,7 +140,7 @@ def atribuir_fuentes(destino:Path, fuentes):
     if carpeta.exists():raise ValueError("Ruta reservada de atribucion ocupada.")
     carpeta.mkdir(parents=True)
     for i,(c,archivo) in enumerate(fuentes,1):
-        if c.get("estrategia")!="fuente" or c["licencia"] not in _LIC or c["seguridad"]["estado"]!="sin_hallazgos":
+        if c.get("estrategia")!="fuente" or c["licencia"] not in _LIC or not preflight.apta(c["seguridad"]["estado"]):
             raise ValueError("Fuente de reutilizacion no autorizada.")
         with tempfile.TemporaryDirectory(prefix="fuente-atribucion-",dir=workspace.CUARENTENA) as d:
             raiz=Path(d)/"source"

@@ -6,6 +6,8 @@ def stack_declarado(repo,runtime):
     # Inspect only the already approved, restored construction tree.
     pkg=preflight._json(repo/"package.json")
     lock=preflight._json(repo/"package-lock.json")
+    if runtime and runtime.get("perfil")=="docker-general-v1":
+        return [{"nombre":s["nombre"],"evidencia":runtime["imagenes"][s["nombre"]]["digest"]+" · imagen fijada; consulta pruebas."} for s in runtime["contrato"]["servicios"]]
     if not pkg:return []
     deps={}
     for k in ("dependencies","devDependencies"):
@@ -19,7 +21,9 @@ def stack_declarado(repo,runtime):
         paquete=paquetes.get("node_modules/"+dep)
         version=paquete.get("version") if isinstance(paquete,dict) else None
         filas.append({"nombre":nombre,"evidencia":dep+" "+str(version or deps[dep])+" · "+("versión en lock" if version else "declaración del manifiesto")})
-    if runtime:
+    if runtime and runtime.get("perfil")=="node-postgres-v1":
+        filas.append({"nombre":"Node + PostgreSQL en Docker Compose","evidencia":"Infraestructura aprobada; consulta las pruebas de ejecución y CRUD."})
+    elif runtime:
         filas.append({"nombre":"API local de registros","evidencia":"Contrato "+str(runtime.get("perfil",""))+"; persistencia JSON. No equivale a base de datos relacional ni SSO."})
     return filas
 
@@ -27,7 +31,7 @@ def _texto(v):
     return str(v) if v is not None and v!="" else "No registrado"
 
 def _estado(v):
-    return {"ok":"sin hallazgos / correcto","sin_hallazgos":"sin hallazgos","bloqueado":"bloqueado","pendiente":"requiere revisión","no_analizado":"no analizado","espera":"en espera","analizando":"analizando"}.get(v,_texto(v))
+    return {"ok":"sin hallazgos / correcto","sin_hallazgos":"sin hallazgos","con_avisos":"con avisos de GuardDog","aviso":"advertencia","bloqueado":"bloqueado","pendiente":"requiere revisión","no_analizado":"no analizado","espera":"en espera","analizando":"analizando"}.get(v,_texto(v))
 
 def _metrica(nombre,valor):
     return {"nombre":nombre,"valor":valor}
@@ -128,10 +132,11 @@ def crear(p):
         _metrica("Repositorios en revisión inicial",len(prot_rows) if prot else None),
         _metrica("GuardDog sin hallazgos",sum(guard(r)=="ok" for r in prot_rows) if prot else None),
         _metrica("Todos los controles sin hallazgos",sum(r.get("estado")=="sin_hallazgos" for r in prot_rows) if prot else None),
+        _metrica("Repositorios con advertencias de GuardDog",sum(r.get("estado")=="con_avisos" for r in prot_rows) if prot else None),
         _metrica("Bloqueados por seguridad",sum(r.get("estado")=="bloqueado" for r in prot_rows) if prot else None),
-        _metrica("Pendientes o en curso",sum(r.get("estado") not in ("sin_hallazgos","bloqueado") for r in prot_rows) if prot else None),
+        _metrica("Pendientes o en curso",sum(r.get("estado") not in ("sin_hallazgos","con_avisos","bloqueado") for r in prot_rows) if prot else None),
         _metrica("Fuera de revisión inicial",max(0,prot["total"]-len(prot_rows)) if prot and isinstance(prot.get("total"),int) else None)],
-        filas,("Última revisión registrada: "+_texto(prot.get("estado"))+". " if prot else "Sin evidencia de revisión inicial guardada. ")+"Sin hallazgos no garantiza ausencia de malware. La revisión de fuentes seleccionadas y dependencias es posterior."))
+        filas,("Última revisión registrada: "+_texto(prot.get("estado"))+". " if prot else "Sin evidencia de revisión inicial guardada. ")+"Sin hallazgos no garantiza ausencia de malware. GuardDog se limita a la auditoría de fuentes de la etapa 4; el plan reutiliza el diagnóstico de la revisión exacta. En construcción se mantienen los demás controles de seguridad."))
     seleccion=p.get("seleccion")
     elegidos=set(seleccion or [])
     disponibles=[];sugerencias=[];filas=[]
@@ -145,10 +150,10 @@ def crear(p):
                 disponible_repo=True
             except (ValueError,KeyError,TypeError):disponible_repo=False
             if disponible_repo:disponibles.append(repo)
-            sugerida=disponible_repo and seguridad=="sin_hallazgos" and c.get("sugerida") is True
+            sugerida=disponible_repo and seguridad in ("sin_hallazgos","con_avisos") and c.get("sugerida") is True
             if sugerida:sugerencias.append(repo)
             etiquetas=["Seleccionado por el usuario" if repo in elegidos else "No seleccionado",
-                "Sugerencia" if sugerida else "Seleccionable para revisión" if disponible_repo and seguridad!="sin_hallazgos" else "Seleccionable" if disponible_repo else "No elegible",
+                "Sugerencia" if sugerida else "Seleccionable para revisión" if disponible_repo and seguridad not in ("sin_hallazgos","con_avisos") else "Seleccionable" if disponible_repo else "No elegible",
                 "Seguridad: "+seguridad]
             if c.get("razon_exclusion"):etiquetas.append(c["razon_exclusion"])
             filas.append(_fila(repo," · ".join(etiquetas),"bloqueado" if seguridad=="bloqueado" else "seleccionado" if repo in elegidos else None))

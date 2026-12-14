@@ -79,6 +79,8 @@ async def _al_arrancar():
         elif p.get("etapa_orquestacion")=="investigacion":
             await store.update(p["id"],status="error",investigacion_reintento=True,investigacion_detener=False,error="La investigación se interrumpió; puedes continuar desde los resultados guardados.")
             await orquestador._evento(p["id"],"Investigador","error","La investigación se interrumpió. Conservamos la evidencia.")
+        elif p.get("etapa_orquestacion")=="proteccion" and p.get("proteccion_en_plan"):
+            await store.update(p["id"],status="orquestacion",etapa_orquestacion="plan",proteccion_en_plan=False,error_plan="La auditoría de la fuente se interrumpió; vuelve a preparar el plan.")
         elif p.get("etapa_orquestacion")=="proteccion":
             await store.update(p["id"],status="error",proteccion_reintento=True,error="La protección se interrumpió; puedes volver a analizar.")
             estado=p.get("estado_calificacion")

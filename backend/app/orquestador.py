@@ -92,7 +92,7 @@ async def proteger(pid,fuentes,req,cat,uso,usar_modelo=False):
             await _evento(pid,"Evaluador","listo","Evaluación de candidatos completada.")
         ultimo=snapshot
         final=snapshot["estado"]=="finalizada"
-        mensaje=("Revisión de seguridad finalizada. Los resultados pendientes o bloqueados no se recomiendan."
+        mensaje=("Revisión de seguridad finalizada. GuardDog emite advertencias; los demás controles pendientes o bloqueados no se recomiendan."
                  if final else "Analizando repositorios antes de recomendarte opciones.")
         await _evento(pid,"Protección","listo" if final else "trabajando",mensaje,{"proteccion":snapshot})
     ev=await evaluador.evaluar(fuentes,req,cat,progreso=progreso,usar_modelo=usar_modelo,estado_calificacion=estado,progreso_calificacion=avance_calificacion)
@@ -231,7 +231,7 @@ def _empaquetar(repo: Path, reporte: str) -> bytes:
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for f in repo.rglob("*"):
             rel = f.relative_to(repo)
-            if f.is_file() and rel.as_posix()!="OPENFORGE_REPORTE.md" and not (set(rel.parts) & fuera):
+            if f.is_file() and rel.as_posix()!="OPENFORGE_REPORTE.md" and (not (set(rel.parts) & fuera) or rel.parts[:2]==("openmeld-runtime","app")):
                 z.write(f, Path(repo.name) / rel)
         z.writestr(f"{repo.name}/OPENFORGE_REPORTE.md", reporte)
     return buf.getvalue()
@@ -329,7 +329,11 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
             from . import orquestacion_v2 as v2
             es_v2=plan.get("esquema")==2
             runtime=plan.get("runtime") if es_v2 else None
-            inventario=(workspace.proyecto(pid)/"documentacion"/"dependencias") if runtime or any((c["evidencia"].get("componente") or {}).get("perfil")=="modulo-nativo-v1" for c in plan["componentes"][1:]) else None
+            from . import runtime_multiservicio as multi
+            multiservicio=multi.es_multi(runtime)
+            from . import runtime_docker as general
+            docker_general=general.es_general(runtime)
+            inventario=(workspace.proyecto(pid)/"documentacion"/"dependencias") if (runtime and not docker_general) or any((c["evidencia"].get("componente") or {}).get("perfil")=="modulo-nativo-v1" for c in plan["componentes"][1:]) else None
             fuentes=[]
             archivos=await v2.lecturas_independientes(plan["componentes"],lambda c:orquestacion.fuente(pid,c)) if es_v2 else None
             for i,c in enumerate(plan["componentes"]):
@@ -337,7 +341,7 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
                 await _tarea(pid,tarea,"trabajando")
                 await _evento(pid,"Orquestador","trabajando",f"Revisando la fuente exacta de {c['repo']} antes de construir.")
                 archivo=archivos[i] if archivos is not None else orquestacion.fuente(pid,c)
-                informe_previo=await preflight.archivo(archivo)
+                informe_previo=await preflight.archivo(archivo,incluir_guarddog=False)
                 if informe_previo["estado"]!="sin_hallazgos":
                     await store.update(pid,seguridad_previa=informe_previo)
                     raise ValueError("La revisión previa no se completó o detectó riesgos; no se instalará el repositorio.")
@@ -387,6 +391,9 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
                     adapt["cambios"].extend(cambios)
                     await _tarea(pid,tarea,"listo")
                     await _evento(pid,"Integrador","listo",f"{len(tags)} componentes montados; las fuentes de consulta se adaptarán en las historias. Falta verificar su funcionamiento.")
+                if multiservicio:
+                    await _evento(pid,"Integrador","trabajando","Resolviendo las dependencias exactas aprobadas para el servidor.")
+                    await multi.resolver_dependencias(carpeta,runtime)
                 orquestacion.documentar(pid,req,plan)
                 if destino.exists():
                     raise ValueError("La base utiliza una ruta de documentación reservada.")
@@ -417,7 +424,7 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
             if acceso_previa.estricto(p) and not runtime:
                 acceso_validacion=acceso_previa.abrir(pid,url)
             dist_runtime=raiz_proyecto/"runtime-build"
-            if runtime:
+            if runtime and not multiservicio and not docker_general:
                 from . import datos_locales
                 if datos_locales.inspeccionar(carpeta)!=runtime["contrato"]:
                     raise ValueError("El contrato de datos aprobado cambió.")
@@ -437,13 +444,34 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
                 from .informe_ejecucion import stack_declarado
                 ejecucion.update(stack=stack_declarado(carpeta,runtime),adaptacion={"resumen":adapt.get("resumen",""),"cambios":[{"aplicado":bool(c.get("aplicado"))} for c in adapt.get("cambios",[])]},validacion=[],aceptacion=[])
                 await store.update(pid,ejecucion_informe=ejecucion,uso=uso)
-                with sandbox.imagen_fijada(plan.get("imagen_build") or (runtime["imagen"] if runtime else None)):
-                    resultados=await motor.validar(carpeta,"/" if runtime else base_url,dist_runtime if runtime else ruta_previa(pid,escribir=True),url,
-                        req["nombre_negocio"],ruta_captura(pid,escribir=True),None if runtime else ruta_despliegue(pid,escribir=True),
-                        **({"inventario_destino":inventario} if inventario else {}),
-                        **({"runtime_datos":True} if runtime else {}))
                 datos_verificados=None
-                if runtime and {"instalacion","build","licencia","licencias_dependencias"}<={r["id"] for r in resultados if r["estado"]=="ok"} and not any(r["estado"]=="fallo" for r in resultados):
+                if docker_general:
+                    await _evento(pid,"Validación","trabajando","Preparando los servicios Docker elegidos y comprobando sus imágenes y artefactos.")
+                    resultados,huella_runtime,url,datos_verificados=await general.validar(pid,plan["version"],runtime,checkpoint,
+                        req["nombre_negocio"],ruta_captura(pid,escribir=True))
+                else:
+                    with sandbox.imagen_fijada(plan.get("imagen_build") or (runtime["imagen"] if runtime else None)):
+                        resultados=await motor.validar(carpeta,"/" if runtime else base_url,dist_runtime if runtime else ruta_previa(pid,escribir=True),url,
+                            req["nombre_negocio"],ruta_captura(pid,escribir=True),None if runtime else ruta_despliegue(pid,escribir=True),
+                            **({"inventario_destino":inventario} if inventario else {}),
+                            **({"runtime_datos":True} if runtime else {}))
+                if multiservicio and {"instalacion","build","licencia","licencias_dependencias"}<={r["id"] for r in resultados if r["estado"]=="ok"} and not any(r["estado"]=="fallo" for r in resultados):
+                    await _evento(pid,"Validación","trabajando","Aprovisionando el servidor y PostgreSQL en Docker Compose; comprobando el entorno de prueba.")
+                    huella_runtime=await asyncio.to_thread(multi.preparar,pid,plan["version"],runtime,checkpoint,carpeta)
+                    av=await multi.validar_artefactos(pid,plan["version"])
+                    resultados.append(motor._r("av_runtime","Antivirus del entorno multiservicio","Seguridad","Antivirus","ok",av["detalle"]))
+                    try:
+                        evidencia=await multi.verificar_crud(pid,plan["version"],huella_runtime)
+                        if evidencia:
+                            datos_verificados={"crud_api":evidencia}
+                            resultados.append(motor._r("crud_multi","CRUD y persistencia de API","Pruebas","Docker Compose + HTTP","ok",evidencia["ruta"]+": crear, leer, actualizar, reiniciar, leer, eliminar y 404."))
+                        url=await multi.iniciar(pid,plan["version"],True,huella_runtime)+"/"
+                        resultados.append(motor._r("runtime_multi","Backend y PostgreSQL","Pruebas","Docker Compose","ok","Healthcheck del servidor completado con la base de datos aislada."))
+                        resultados.append(await motor._humo(url))
+                        if navegador.disponible():resultados.append(await navegador.probar(url,req["nombre_negocio"],ruta_captura(pid,escribir=True)))
+                    except (OSError,ValueError,RuntimeError) as exc:
+                        resultados.append(motor._r("runtime_multi","Backend y PostgreSQL","Pruebas","Docker Compose","fallo",motor._cola(str(exc))))
+                if runtime and not multiservicio and not docker_general and {"instalacion","build","licencia","licencias_dependencias"}<={r["id"] for r in resultados if r["estado"]=="ok"} and not any(r["estado"]=="fallo" for r in resultados):
                     await _evento(pid,"Validación","trabajando","Iniciando la aplicación y probando la API y la persistencia en datos aislados.")
                     await asyncio.to_thread(runtime_local.preparar,pid,plan["version"],dist_runtime,runtime["contrato"])
                     huella_runtime=await asyncio.to_thread(runtime_local.huella,pid,plan["version"])
@@ -451,7 +479,7 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
                     url=await runtime_local.iniciar(pid,plan["version"],runtime["imagen"],True,huella_runtime)+"/"
                     resultados.append(await motor._humo(url))
                     resultados.append(motor._r("datos_locales","API y datos persistentes","Pruebas","Docker + HTTP","ok",f"{len(datos_verificados)} registros comprobados, incluido reinicio y rechazo de datos inválidos."))
-                if tags and (not runtime or datos_verificados) and any(r["id"]=="build" and r["estado"]=="ok" for r in resultados):
+                if tags and (not runtime or datos_verificados or (multiservicio or docker_general) and any(r["id"]=="runtime_multi" and r["estado"]=="ok" for r in resultados)) and any(r["id"]=="build" and r["estado"]=="ok" for r in resultados):
                     resultados.append(await navegador.probar_componentes(url,tags))
                 ejecucion["validacion"]=resultados
                 ejecucion["aislamiento"]="Docker (entorno de construcción registrado)"
@@ -486,8 +514,12 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
                                     if anterior and anterior!=suite:
                                         raise ValueError("No se permite sustituir una suite E2E protegida.")
                                     await v2.guardar_historia(pid,h,suite_e2e=suite)
-                                aceptacion=await tester_e2e.probar(url,plan["historias"],datos_verificados,
-                                    lambda:_pausa(pid),progreso_pruebas,guardar_suite,raiz_proyecto/"trazas-e2e")
+                                from contextlib import nullcontext
+                                from .validacion import interacciones
+                                ruta_crud=(runtime["contrato"].get("crud") or {}).get("ruta") if multiservicio or docker_general else None
+                                with interacciones.api_prueba(url,ruta_crud) if ruta_crud else nullcontext():
+                                    aceptacion=await tester_e2e.probar(url,plan["historias"],datos_verificados,
+                                        lambda:_pausa(pid),progreso_pruebas,guardar_suite,raiz_proyecto/"trazas-e2e")
                             else:
                                 aceptacion=await tester_autonomo.probar(url,plan["historias"],datos_verificados,
                                     lambda:_pausa(pid),progreso_pruebas)
@@ -541,7 +573,11 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
                 raise ValueError("No se verificó la conexión de todos los componentes.")
             await _tarea(pid,tarea,"listo")
             if await _pausa(pid): return
-            if runtime and "datos_locales" not in comprobadas:
+            if multiservicio and ("runtime_multi" not in comprobadas or runtime["contrato"].get("crud") and "crud_multi" not in comprobadas):
+                raise ValueError("No se completaron las pruebas de infraestructura y API aprobadas.")
+            if docker_general and ("runtime_multi" not in comprobadas or runtime["contrato"].get("crud") and "crud_multi" not in comprobadas):
+                raise ValueError("No se completaron las pruebas del entorno Docker general.")
+            if runtime and not multiservicio and not docker_general and "datos_locales" not in comprobadas:
                 raise ValueError("No se completaron las pruebas de datos.")
             # Never display a claimed verification without the trusted acceptance evidence.
             if plan.get("metodologia_pruebas")=="tester-v3":
@@ -588,13 +624,13 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
             # User data is separate from the fixture used in the acceptance checks.
             await runtime_local.iniciar(pid,plan["version"],runtime["imagen"],huella_esperada=huella_runtime)
         if not revision:
-            reporte=_reporte(p,base,adapt,resultados,informe,v)+ "\n## Integración y criterios\n"+ "\n".join(f"- {c['repo']} @ {c['commit']} ({c['licencia']})" for c in plan["componentes"])+ "\n\n"+(("Comprobaciones de historias y API local de registros ejecutadas; no se certificó autenticación ni SSO." if runtime else "Comprobaciones de historias ejecutadas. No se certificó SSO/API.") if es_v2 else "Los criterios funcionales personalizados están pendientes de revisión; no se certificó SSO/API.")+"\n"
+            reporte=_reporte(p,base,adapt,resultados,informe,v)+ "\n## Integración y criterios\n"+ "\n".join(f"- {c['repo']} @ {c['commit']} ({c['licencia']})" for c in plan["componentes"])+ "\n\n"+(("Comprobaciones de historias y servicios Docker general ejecutadas; solo criterios con evidencia." if docker_general else "Comprobaciones de historias y entorno Node/PostgreSQL ejecutadas; solo se certifican los criterios con evidencia." if multiservicio else "Comprobaciones de historias y API local de registros ejecutadas; no se certificó autenticación ni SSO." if runtime else "Comprobaciones de historias ejecutadas. No se certificó SSO/API.") if es_v2 else "Los criterios funcionales personalizados están pendientes de revisión; no se certificó SSO/API.")+"\n"
             # V2 delivers a clean copy separate from the working tree. Keep old
             # plans' export behavior for compatibility with existing clients.
             if es_v2:
                 import secrets
                 version_entrega=secrets.token_urlsafe(12)
-                snapshot=entrega_local.crear(pid,version_entrega,carpeta,reporte,runtime)
+                snapshot=entrega_local.crear(pid,version_entrega,carpeta,reporte,runtime,runtime_version=plan["version"])
                 contenido=_empaquetar(snapshot,reporte)
             else:
                 contenido=_empaquetar(carpeta,reporte)

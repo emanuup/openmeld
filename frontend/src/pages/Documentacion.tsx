@@ -10,6 +10,7 @@ const INDICE = [
   ["proceso", "Las ocho etapas"],
   ["configurar-ia", "Cómo conectar tu IA"],
   ["inteligencia-artificial", "IA y consumo de tokens"],
+  ["presupuesto-ia", "Cómo aplicar un presupuesto"],
   ["seguridad", "Seguridad y licencias"],
   ["entrega", "Qué recibes al finalizar"],
   ["bloqueos", "Si algo no funciona"],
@@ -105,6 +106,7 @@ export default function Documentacion() {
           <ol className="om-docs-steps">
             <li><strong>Describe tu idea.</strong> En <Link to="/inicio">Crear mi proyecto</Link>, explica qué problema quieres resolver y quién utilizará la aplicación.</li>
             <li><strong>Conecta tu IA.</strong> Elige un motor y un modelo disponibles. Consulta <Link to="/documentacion#configurar-ia">cómo conectar tu IA</Link> para seguir los pasos según el método que prefieras.</li>
+            <li><strong>Configura tu presupuesto (opcional).</strong> Si quieres limitar el consumo estimado de IA, abre «Presupuesto de IA (opcional)», escribe una cantidad y pulsa «Aplicar presupuesto». Consulta la <Link to="/documentacion#presupuesto-ia">guía de presupuesto</Link> antes de pulsar «Buscar soluciones».</li>
             <li><strong>Confirma lo que necesitas.</strong> Responde las preguntas de OpenMeld, revisa los requisitos y pulsa «Confirmar y buscar».</li>
             <li><strong>Elige las fuentes.</strong> Consulta las sugerencias, las licencias y el diagnóstico de seguridad. Selecciona los repositorios que quieras reutilizar.</li>
             <li><strong>Autoriza la construcción.</strong> Continúa a Orquestación, prepara el plan y confirma su alcance. Los agentes realizan el resto del trabajo técnico.</li>
@@ -164,7 +166,7 @@ export default function Documentacion() {
           </ol>
           <p>La inferencia local evita el uso de una API remota para ese modelo, pero consume recursos de tu computadora. La investigación en GitHub sigue necesitando Internet. No expongas el servidor local a Internet para intentar conectar OpenMeld.</p>
           <h3>Cómo saber si ya puedes iniciar</h3>
-          <p>En la pantalla inicial debe aparecer el modelo elegido. Escribe tu idea, configura un presupuesto opcional y pulsa «Buscar soluciones». Si el botón no está habilitado, comprueba que hayas elegido tanto el motor como el modelo.</p>
+          <p>En la pantalla inicial debe aparecer el modelo elegido. Escribe tu idea, configura y aplica un presupuesto si lo deseas, y pulsa «Buscar soluciones». Si el botón no está habilitado, comprueba que hayas elegido tanto el motor como el modelo y que no haya cambios pendientes en el presupuesto.</p>
           <p>Si una conexión falla, revisa el aviso de OpenMeld: puede deberse a permisos, cuotas, una CLI sin autorizar o un servidor local apagado. Un modelo disponible en un catálogo no garantiza que pueda ejecutar todos los agentes.</p>
         </section>
         <section id="inteligencia-artificial">
@@ -173,13 +175,37 @@ export default function Documentacion() {
           <dl>
             <dt>Modo automático</dt><dd>Los agentes utilizan el modelo principal autorizado. Es la opción más sencilla para comenzar.</dd>
             <dt>Modo personalizado</dt><dd>Puedes seleccionar modelos distintos para coordinar, planificar, construir y validar, según las conexiones disponibles.</dd>
-            <dt>Presupuesto opcional</dt><dd>Puedes limitar los tokens del proyecto y consultar el consumo registrado. Si no estableces un límite interno, siguen aplicando las cuotas y restricciones de tu proveedor.</dd>
+            <dt>Presupuesto opcional</dt><dd>Puedes establecer un límite estimado de tokens del proyecto y consultar el consumo registrado. Si no estableces un límite interno, siguen aplicando las cuotas y restricciones de tu proveedor. Consulta <Link to="/documentacion#presupuesto-ia">cómo aplicar un presupuesto</Link>.</dd>
           </dl>
           <p>Reutilizar código busca reducir la generación innecesaria. Investigar, integrar y probar también consume tokens. No hay una cifra garantizada de ahorro ni una tarifa de OpenMeld definida en esta alpha. La lectura de esta documentación no utiliza IA.</p>
         </section>
+        <section id="presupuesto-ia">
+          <h2>Cómo aplicar un presupuesto de IA</h2>
+          <p>El presupuesto es opcional y corresponde al consumo acumulado de tokens de entrada y salida del proyecto, no a un importe en dinero. Un token es una unidad de texto que procesa o genera el modelo de IA. Por defecto, OpenMeld no impone un límite acumulado propio.</p>
+          <h3>Antes de crear el proyecto</h3>
+          <ol className="om-docs-steps">
+            <li>En <Link to="/inicio">Crear mi proyecto</Link>, abre «Presupuesto de IA (opcional)», debajo del campo donde describes tu idea.</li>
+            <li>En «Límite estimado de tokens del proyecto», escribe un número entero positivo, sin puntos ni comas. Por ejemplo, <code>1990000</code> para configurar 1.990.000 tokens.</li>
+            <li>Verás el estado «Cambios sin aplicar». Pulsa <strong>«Aplicar presupuesto»</strong> para confirmar el valor.</li>
+            <li>El desplegable se cierra y muestra el presupuesto aplicado, con separadores de miles. La confirmación indica que se utilizará al crear el proyecto.</li>
+            <li>Cuando hayas descrito tu idea, elegido un motor y un modelo de IA y aplicado los cambios pendientes, pulsa «Buscar soluciones». En ese momento se guarda el presupuesto en el proyecto.</li>
+          </ol>
+          <div className="om-docs-note">
+            <h3>¿Aplicar o guardar?</h3>
+            <p>«Aplicar presupuesto» confirma la configuración del formulario, pero todavía no crea un proyecto ni guarda el presupuesto en el servidor. Si recargas la página antes de crear el proyecto, tendrás que configurarlo de nuevo. Si no quieres establecer un límite, deja el campo vacío; si ya habías aplicado un valor, bórralo y pulsa «Aplicar presupuesto» para volver a «Sin límite interno».</p>
+          </div>
+          <h3>Durante un proyecto</h3>
+          <p>Abre «Consumo de IA y presupuesto opcional» en la pantalla del proyecto, cuando esté disponible. Allí puedes consultar los tokens registrados, el número de llamadas y el presupuesto elegido. Para ampliarlo, reducirlo o eliminarlo, cambia el valor y pulsa «Guardar presupuesto». El consumo anterior se conserva. Los cambios no se permiten mientras el proyecto está trabajando; espera a que termine la operación actual.</p>
+          <h3>¿Qué sucede cuando queda poco presupuesto?</h3>
+          <p>Antes de realizar una llamada de IA gestionada por OpenMeld, el motor comprueba el consumo registrado y reserva una cantidad estimada para la siguiente solicitud. Si la reserva supera el presupuesto restante, bloquea la nueva llamada. Esto puede ocurrir antes de llegar a la cifra exacta elegida. Cuando el presupuesto impida continuar, puedes ampliarlo o quitarlo y retomar el proceso según las opciones disponibles en el proyecto.</p>
+          <div className="om-docs-note">
+            <h3>Qué garantiza y qué no garantiza</h3>
+            <p>El control preventivo y la modificación del presupuesto han superado pruebas controladas. La contabilidad depende de lo que informe cada proveedor; algunas integraciones CLI utilizan estimaciones y las llamadas fallidas pueden no quedar contabilizadas. No es un límite exacto de facturación ni garantiza detener una llamada que ya está en curso. Las cuotas, costos y ventanas de contexto del proveedor siguen aplicándose incluso si no configuras un límite interno. La validación integral con IA real sigue pendiente.</p>
+          </div>
+        </section>
         <section id="seguridad">
           <h2>Seguridad y licencias</h2>
-          <p>Que un repositorio sea público en GitHub no significa que esté libre de riesgos ni que puedas utilizarlo sin restricciones. OpenMeld analiza fuentes y dependencias, revisa licencias y aplica controles antes de ejecutar el código.</p>
+          <p>Que un repositorio sea público en GitHub no significa que esté libre de riesgos ni que puedas utilizarlo sin restricciones. OpenMeld analiza fuentes y dependencias, revisa licencias y aplica controles antes de ejecutar el código. GuardDog diagnostica los repositorios durante la etapa 4 (Verificador); su diagnóstico se reutiliza para la misma fuente revisada. Sus indicios son advertencias informativas, no bloqueos: en la etapa de selección puedes consultar su recomendación y elegir otra fuente. Los demás controles obligatorios pueden bloquear la instalación. La construcción mantiene otros controles de seguridad y no vuelve a ejecutar GuardDog sobre las dependencias instaladas.</p>
           <dl>
             <dt>Sin hallazgos</dt><dd>Los controles realizados no detectaron problemas. No es una garantía de ausencia de malware.</dd>
             <dt>Requiere revisión</dt><dd>Falta evidencia o existe una advertencia pendiente. Seleccionarlo para revisión no autoriza su instalación.</dd>
@@ -200,7 +226,7 @@ export default function Documentacion() {
         <section id="bloqueos">
           <h2>Si algo no funciona</h2>
           <dl>
-            <dt>No puedo iniciar el proyecto.</dt><dd>Comprueba que hayas elegido un motor y un modelo de IA disponibles. Revisa también la conexión y el presupuesto opcional.</dd>
+            <dt>No puedo iniciar el proyecto.</dt><dd>Comprueba que hayas elegido un motor y un modelo de IA disponibles, que tu idea tenga al menos diez caracteres y que no aparezca «Cambios sin aplicar». Si modificaste el presupuesto, pulsa «Aplicar presupuesto». Consulta la <Link to="/documentacion#presupuesto-ia">guía de presupuesto</Link>.</dd>
             <dt>No encuentro una fuente adecuada.</dt><dd>Consulta todos los resultados y sus motivos. No fuerces una instalación bloqueada; puede ser necesario ajustar los requisitos o la selección.</dd>
             <dt>Se detuvo la construcción.</dt><dd>Consulta el motivo registrado y el informe disponible. Los agentes intentan corregir errores dentro de los permisos y recursos autorizados; si no pueden continuar, OpenMeld conserva el avance y muestra el bloqueo.</dd>
             <dt>¿Por qué no puedo abrir la aplicación?</dt><dd>Los planes actuales protegen la entrega hasta comprobar los requisitos. Si falta evidencia, no se presenta como lista. Si existe un entorno local detenido, revisa los controles de inicio que aparezcan en tu entrega.</dd>

@@ -207,6 +207,9 @@ async def ejecutar_caso(browser,url,caso,trace_dir=None):
 def resultado_completo(h,r):
     """Final trusted gate: exact criterion, approved frozen suite and all case outcomes."""
     if r.get("criterio")!=h["criterio"] or r.get("estado")!="verificada":return False
+    if (h.get("comprobacion") or {}).get("tipo")=="crud_api":
+        p=h["comprobacion"];e=r.get("crud_api") or {};rev=r.get("cobertura_crud") or {}
+        return r.get("prueba_especifica") in ("node-postgres-v1","docker-general-v1") and e.get("ruta")==p["texto"] and e.get("operaciones")==["crear","leer","actualizar","reiniciar","leer","eliminar","404"] and rev.get("suficiente") is True
     if (h.get("comprobacion") or {}).get("tipo")=="dato_persistente":
         return r.get("prueba_especifica")=="registro-local-v1"
     try:
@@ -240,6 +243,16 @@ async def probar(url,historias,datos_verificados=None,pausa=None,progreso=None,g
             for h,r in zip(historias,resultados):
                 if pausa and await pausa():return None
                 if h.get("estado") not in ("revisada","verificada","pendiente_revision"):continue
+                if (h.get("comprobacion") or {}).get("tipo")=="crud_api":
+                    evidencia=(datos_verificados or {}).get("crud_api") if isinstance(datos_verificados,dict) else None
+                    if evidencia and evidencia.get("ruta")==h["comprobacion"]["texto"]:
+                        with ia.alcance_tarea(h["id"]):
+                            rev=await ia.estructurado("orquestacion",COMUN+"\nRevisa cobertura, no resultados. Determina si la prueba HTTP real (crear, leer, actualizar, reiniciar, leer, eliminar y 404) de esta ruta demuestra TODO el criterio literal. Rechaza si exige Swagger, ORM, autenticación, IA, listado, validación de datos u otras garantías no comprobadas. No inventes capacidades.",
+                                json.dumps({"criterio":h["criterio"],"evidencia":evidencia,"contrato":h.get("infraestructura")},ensure_ascii=False),Cobertura,max_tokens=1200)
+                        if rev.suficiente:
+                            r.update(estado="verificada",evidencia="CRUD HTTP y persistencia comprobados tras reinicio; cobertura revisada.",prueba_especifica=(h.get("infraestructura") or {}).get("perfil","node-postgres-v1"),crud_api=evidencia,cobertura_crud=rev.model_dump())
+                        else:r.update(estado="pendiente_revision",evidencia=i.limpio(rev.motivo))
+                    continue
                 if (h.get("comprobacion") or {}).get("tipo")=="dato_persistente":
                     if r["estado"]=="verificada":r["prueba_especifica"]="registro-local-v1"
                     continue

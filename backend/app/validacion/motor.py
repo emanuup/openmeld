@@ -58,7 +58,8 @@ async def validar(repo: Path, base: str, dist_destino: Path, url_vista_previa: s
         raise ValueError("La base no conserva un archivo de licencia.")
     if sandbox.modo() != "docker":
         raise ValueError("Docker es obligatorio para ejecutar código de terceros.")
-    seguridad = await preflight.revisar(repo)
+    # GuardDog audits repository sources in protection (stage 4), not build artifacts.
+    seguridad = await preflight.revisar(repo,incluir_guarddog=False)
     if seguridad["estado"] != "sin_hallazgos":
         raise ValueError("Revisión previa de la copia adaptada incompleta o con hallazgos; instalación bloqueada.")
     res.extend(_r("preflight_"+str(i), p["nombre"], "Seguridad", p["nombre"], "ok", p["detalle"])
@@ -74,14 +75,10 @@ async def validar(repo: Path, base: str, dist_destino: Path, url_vista_previa: s
     if not ok:
         return res
 
-    # Scan installed artifacts before any project/dependency script is invoked.
+    # Check installed artifacts with antivirus before any script is invoked.
     if (repo/"node_modules").is_dir():
         with tempfile.TemporaryDirectory(prefix="openmeld-installed-scan-") as d:
             av = await preflight.antivirus(repo/"node_modules", Path(d))
-            guard = await preflight.cadena_suministro.guarddog(repo/"node_modules", Path(d))
-        if guard["estado"] != "ok":
-            raise ValueError(f"GuardDog ({guard['estado']}): {guard['detalle']} No se ejecutarán scripts.")
-        res.append(_r("guarddog_deps", "GuardDog de dependencias", "Seguridad", "GuardDog", "ok", guard["detalle"]))
         if av["estado"] != "ok":
             raise ValueError("Antivirus de dependencias incompleto o con hallazgos. No se ejecutarán scripts.")
         res.append(_r("av_deps", "Antivirus de dependencias", "Seguridad", "Antivirus", "ok", av["detalle"]))

@@ -6,9 +6,47 @@ import re
 import secrets
 from . import ia, store, workspace, ensamblaje, orquestacion_v2, runtime_local
 from .agentes import planificador
+from .validacion import preflight
 from .herramientas import github, licencias
 
 ROLES=("orquestador","planificador","ejecutores","validador")
+
+def guarddog_de_fuente(c, sha, huella):
+    anterior=c.get("seguridad") or {}
+    if c.get("commit")!=sha or anterior.get("sha256_fuente")!=huella:
+        return None
+    return next((r for r in anterior.get("pruebas",[]) if r.get("nombre")=="GuardDog" and r.get("estado") in ("ok","aviso")),None)
+
+async def auditar_fuente_seleccionada(pid,p,c,sha,archivo):
+    """Return explicitly to stage 4 for a source with no reusable diagnosis."""
+    import copy
+    from .orquestador import _evento
+    from .validacion import preflight
+    previo=next(((e.get("datos") or {}).get("proteccion") for e in reversed(p.get("events",[]))
+                 if e.get("agente")=="Protección" and (e.get("datos") or {}).get("proteccion")),None)
+    resumen=copy.deepcopy(previo) if previo else {"total":len(p.get("candidatos",[])),"repositorios":[]}
+    fila={"repo":c["repo"],"commit":sha,"estado":"analizando",
+          "controles":[{"id":id,"nombre":nombre,"estado":"espera","detalle":""} for id,nombre in preflight.CONTROLES]}
+    resumen["repositorios"]=[r for r in resumen["repositorios"] if r["repo"]!=c["repo"]]+[fila]
+    resumen["estado"]="analizando"
+    async def publicar(mensaje,estado):
+        await _evento(pid,"Protección",estado,mensaje,{"proteccion":copy.deepcopy(resumen)})
+    await store.update(pid,etapa_orquestacion="proteccion",proteccion_en_plan=True)
+    await publicar(f"Etapa 4: auditando {c['repo']} antes de planificar.","trabajando")
+    async def control(id,estado,r):
+        item=next(x for x in fila["controles"] if x["id"]==id)
+        item.update(estado=estado,detalle=(r or {}).get("detalle",""))
+        await publicar(f"Etapa 4: {item['nombre']} · {c['repo']}.","trabajando")
+    seg,info=await ensamblaje.evidencia(archivo,progreso=control)
+    fila["estado"]=seg["estado"]
+    for item in fila["controles"]:
+        if item["estado"] in ("espera","analizando"):
+            item["estado"]="no_analizado"
+    resumen["estado"]="finalizada"
+    resumen["sugeridas"]=sum(bool(x.get("sugerida")) and (x["repo"]!=c["repo"] or preflight.apta(seg["estado"])) for x in p.get("candidatos",[]))
+    await publicar(f"Etapa 4: auditoría de {c['repo']} terminada ({seg['estado']}).","listo")
+    return seg,info
+
 
 def seleccionar(p, repos):
     if len(set(repos))!=len(repos):
@@ -106,8 +144,25 @@ async def preparar(pid, ajuste="", roles=None, ciclos=None):
                 sha=c.get("commit") or await github.commit(c["repo"],c["rama"])
                 if not re.fullmatch(r"[a-f0-9]{40}",sha): raise ValueError("Commit no verificable.")
                 archivo=await github.descargar(c["repo"],sha)
-                seg,info=await ensamblaje.evidencia(archivo)
-                if seg["estado"]=="sin_hallazgos": workspace.original(pid,sha,archivo)
+                huella=hashlib.sha256(archivo).hexdigest()
+                guarddog_previo=guarddog_de_fuente(c,sha,huella)
+
+                if guarddog_previo is None:
+                    # Unreviewed/changed selections revisit stage 4 explicitly, not the build.
+
+
+                    seg,info=await auditar_fuente_seleccionada(pid,store.get_project(pid),c,sha,archivo)
+                    seguridad={**seg,"sha256_fuente":huella}
+                    candidatos=[{**fila,"commit":sha,"seguridad":seguridad,
+                        "sugerida":bool(fila.get("sugerida") and preflight.apta(seg["estado"])),
+                        "excluido":bool(fila.get("excluido") or seg["estado"]=="bloqueado")}
+                        if fila["repo"]==c["repo"] else fila for fila in p["candidatos"]]
+                    p={**p,"candidatos":candidatos}
+                    await store.update(pid,candidatos=candidatos,etapa_orquestacion="plan",proteccion_en_plan=False)
+                    await _evento(pid,"Planificador","trabajando",f"Diagnóstico de {c['repo']} incorporado al plan.")
+                else:
+                    seg,info=await ensamblaje.evidencia(archivo,guarddog_previo=guarddog_previo)
+                if preflight.apta(seg["estado"]): workspace.original(pid,sha,archivo)
                 componentes.append({"repo":c["repo"],"commit":sha,"licencia":c["licencia"],
                     "constructor":c.get("constructor"),"seguridad":seg,"evidencia":info,
                     "sha256":hashlib.sha256(archivo).hexdigest(),"motivo":c.get("motivo_coincidencia",""),
@@ -149,6 +204,24 @@ async def preparar(pid, ajuste="", roles=None, ciclos=None):
                 if any(set(x.repos)-ids for x in prop.cobertura):
                     raise ValueError("El plan mencionó repositorios no seleccionados.")
                 propuesta=prop.model_dump()
+                if prop.infraestructura:
+                    from . import runtime_multiservicio, runtime_docker
+                    try:
+                        config_runtime=prop.infraestructura.model_dump()
+                        if config_runtime["perfil"]==runtime_docker.PROFILE:
+                            runtime=await asyncio.to_thread(runtime_docker.planificar,config_runtime)
+                            imagen_build=None
+                        else:
+                            runtime=await asyncio.to_thread(runtime_multiservicio.planificar,config_runtime)
+                            imagen_build=runtime["imagen"]
+                            entrada=runtime["contrato"]["entrada"]
+                            autorizados=set(componentes[0]["evidencia"].get("editables",[]))|{r for x in propuesta["cobertura"] for r in x.get("nuevos",[])}
+                            if entrada not in autorizados:
+                                bloqueos.append("El plan no autoriza el archivo de entrada del servidor.")
+                    except (ValueError,RuntimeError) as exc:
+                        bloqueos.append("Infraestructura multiservicio no disponible: "+str(exc))
+                if componentes[0].get("constructor")=="Docker" and not (runtime and runtime.get("perfil")=="docker-general-v1"):
+                    bloqueos.append("La fuente necesita un plan Docker general; no se supondrá un build npm.")
                 esperados=req.get("criterios_aceptacion") or req.get("funcionalidades") or []
                 cubiertos={c.requisito for c in prop.cobertura if c.repos}
                 propuesta["pendientes"].extend(f"Sin cobertura explícita: {c}" for c in esperados if c not in cubiertos)
@@ -158,7 +231,12 @@ async def preparar(pid, ajuste="", roles=None, ciclos=None):
             criterios=req.get("criterios_aceptacion") or req.get("funcionalidades") or []
             dependencias=(propuesta.get("coordinacion") or {}).get("dependencias")
             historias=orquestacion_v2.construir_historias(criterios,propuesta["cobertura"],componentes,roles_publicos,dependencias=dependencias)
-            for h in historias:h["metodologia"]=planificador.metodologias.VERSION
+            for h in historias:
+                prueba=h.get("comprobacion") or {}
+                if prueba.get("tipo")=="crud_api" and (not runtime or runtime.get("perfil") not in ("node-postgres-v1","docker-general-v1") or prueba.get("texto")!=(runtime["contrato"].get("crud") or {}).get("ruta")):
+                    bloqueos.append("La prueba CRUD no corresponde al contrato aprobado.")
+                h["metodologia"]=planificador.metodologias.VERSION
+                if runtime and runtime.get("perfil") in ("node-postgres-v1","docker-general-v1"):h["infraestructura"]=runtime["contrato"]
             plan={"esquema":2,"capacidades":orquestacion_v2.capacidades(),"historias":historias,"version":secrets.token_urlsafe(12),"componentes":componentes,"tareas":pasos,
                 "propuesta":propuesta,"bloqueos":bloqueos,"criterios":req.get("criterios_aceptacion") or req.get("funcionalidades") or [],
                 "roles":roles_publicos,
@@ -168,12 +246,12 @@ async def preparar(pid, ajuste="", roles=None, ciclos=None):
             if imagen_build:plan["imagen_build"]=imagen_build
             if runtime:
                 plan["runtime"]=runtime
-                plan["alcance"]+=" API local de registros simples y persistencia; sin autenticación ni SSO. Solo datos locales de prueba/no sensibles."
+                plan["alcance"]+=(" Docker general: servicios e imágenes elegidos por los agentes; pruebas por completar, sin red externa." if runtime.get("perfil")=="docker-general-v1" else " Perfil experimental: backend Node y PostgreSQL aislados en Docker; CRUD y aceptación por comprobar. Sin acceso externo autorizado." if runtime.get("perfil")=="node-postgres-v1" else " API local de registros simples y persistencia; sin autenticación ni SSO. Solo datos locales de prueba/no sensibles.")
             documentar(pid,req,plan)
             await _evento(pid,"Planificador","listo","Plan preparado para revisar." if not bloqueos else "La selección tiene incompatibilidades.")
         await store.update(pid,status="orquestacion",plan_integracion=plan,politica_entrega="e2e",uso=uso,error_plan=None,estado_planificacion=None)
     except Exception:
-        await store.update(pid,status="orquestacion",plan_integracion=None,uso=uso,
+        await store.update(pid,status="orquestacion",etapa_orquestacion="plan",proteccion_en_plan=False,plan_integracion=None,uso=uso,
             error_plan="No se pudo completar el plan. Revisa conexión, cuota y selección; puedes reintentar.")
         await _evento(pid,"Planificador","esperando","La planificación no concluyó; conserva tu selección.")
 

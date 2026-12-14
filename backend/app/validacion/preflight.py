@@ -85,8 +85,8 @@ def manifiesto(repo: Path):
     """Only the currently supported npm build/lock format, without custom registries."""
     pkg = _json(repo / "package.json")
     lock = _json(repo / "package-lock.json")
-    if not isinstance(pkg.get("scripts"), dict) or not isinstance(pkg["scripts"].get("build"), str):
-        return _prueba("Manifiesto npm", "pendiente", "No hay script build compatible.")
+    if not pkg:
+        return _prueba("Manifiesto npm", "pendiente", "No hay package.json verificable.")
     if lock.get("lockfileVersion") not in (2, 3) or not isinstance(lock.get("packages"), dict):
         return _prueba("Manifiesto npm", "pendiente", "Se necesita package-lock.json reproducible (v2/v3).")
     if pkg.get("workspaces") or any(p.name.casefold() in (".npmrc",".semgrepignore") for p in repo.rglob("*")):
@@ -103,7 +103,7 @@ def manifiesto(repo: Path):
                 or not isinstance(value.get("integrity"), str)
                 or not value["integrity"].startswith(("sha512-", "sha384-", "sha256-", "sha1-"))):
             return _prueba("Manifiesto npm", "bloqueado", "Dependencias sin origen npm público e integridad verificable.")
-    return _prueba("Manifiesto npm", "ok", "Build y lockfile presentes; orígenes npm públicos declarados.")
+    return _prueba("Manifiesto npm", "ok", "Manifiesto y lockfile presentes; orígenes npm públicos declarados.")
 
 
 def stack(repo: Path):
@@ -123,6 +123,8 @@ def stack(repo: Path):
         found.add("JavaScript")
     if pkg:
         found.add("npm")
+    for ext,label in ((".py","Python"),(".go","Go"),(".rs","Rust"),(".java","Java"),(".php","PHP"),(".rb","Ruby"),(".cs","C#"),(".kt","Kotlin")):
+        if any(p.is_file() for p in repo.rglob("*"+ext)):found.add(label)
     return sorted(found)
 
 
@@ -303,8 +305,21 @@ CONTROLES = (
     ("trivy","Trivy"),("guarddog","GuardDog"),("openssf","OpenSSF Malicious Packages"),
 )
 
-async def revisar(repo: Path, progreso=None):
+def apta(estado):
+    return estado in ("sin_hallazgos","con_avisos")
+
+def estado_controles(comprobaciones):
+    # GuardDog is advisory only; all other controls remain mandatory.
+    obligatorios=[p["estado"] for p in comprobaciones if p["nombre"]!="GuardDog"]
+    if "bloqueado" in obligatorios:return "bloqueado"
+    if not obligatorios or any(e!="ok" for e in obligatorios):return "pendiente"
+    return "con_avisos" if any(p["nombre"]=="GuardDog" and p["estado"]!="ok" for p in comprobaciones) else "sin_hallazgos"
+
+async def revisar(repo: Path, progreso=None, *, incluir_guarddog=True):
     repo = repo.resolve()
+    from . import fuentes_docker
+    if not (repo/"package.json").is_file() or any(p not in ("package.json","package-lock.json") for p in fuentes_docker.declaraciones(repo)):
+        return await fuentes_docker.revisar(repo,progreso,incluir_guarddog)
     async def publicar(id,estado,resultado=None):
         if progreso is not None:await progreso(id,estado,resultado)
     await publicar("manifiesto","analizando")
@@ -318,23 +333,25 @@ async def revisar(repo: Path, progreso=None):
                 await publicar(id,"analizando")
                 try:
                     r=await func(repo,Path(d)) if id!="openssf" else await func(repo)
-                    if r.get("estado") not in ("ok","bloqueado","pendiente"):
+                    if r.get("estado") not in (("ok","aviso","pendiente") if id=="guarddog" else ("ok","bloqueado","pendiente")):
                         raise ValueError("Resultado no verificable")
                 except Exception:
                     r=_prueba(nombre,"pendiente","El control no pudo completar el análisis.")
                 await publicar(id,r["estado"],r)
                 return r
             funciones=(antivirus,semgrep,trivy,cadena_suministro.guarddog,cadena_suministro.openssf)
-            comprobaciones += await asyncio.gather(*(ejecutar(id,func,nombre) for (id,nombre),func in zip(CONTROLES[1:],funciones)))
-    estados = {p["estado"] for p in comprobaciones}
-    estado = "bloqueado" if "bloqueado" in estados else ("sin_hallazgos" if estados == {"ok"} else "pendiente")
+            comprobaciones += await asyncio.gather(*(ejecutar(id,func,nombre) for (id,nombre),func in zip(CONTROLES[1:],funciones) if incluir_guarddog or id != "guarddog"))
+    estado = estado_controles(comprobaciones)
+
     return {"estado": estado, "pruebas": comprobaciones, "autenticacion": auth, "stack":tecnologias}
 
 
-async def archivo(zip_bytes: bytes, progreso=None):
+async def archivo(zip_bytes: bytes, progreso=None, *, incluir_guarddog=True):
     from .. import workspace
     workspace.inicializar()
     with tempfile.TemporaryDirectory(prefix="repo-", dir=workspace.CUARENTENA) as d:
         repo = Path(d)/"source"
         extraer(zip_bytes, repo)
+        if not incluir_guarddog:
+            return await revisar(repo,progreso,incluir_guarddog=False)
         return await revisar(repo,progreso) if progreso is not None else await revisar(repo)

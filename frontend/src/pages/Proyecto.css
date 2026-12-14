@@ -682,7 +682,7 @@
 .om-proteccion-estado {font-size:.78rem;color:#52525b;font-weight:500;}
 .om-proteccion-estado.is-ok,.om-proteccion-estado.is-sin_hallazgos {color:#166534;}
 .om-proteccion-estado.is-bloqueado {color:#b91c1c;}
-.om-proteccion-estado.is-pendiente,.om-proteccion-estado.is-no_analizado {color:#92400e;}
+.om-proteccion-estado.is-aviso,.om-proteccion-estado.is-con_avisos,.om-proteccion-estado.is-pendiente,.om-proteccion-estado.is-no_analizado {color:#92400e;}
 .om-proteccion-detalle {display:block;font-weight:400;color:#52525b;margin-top:4px;overflow-wrap:anywhere;}
 .om-r-paso.is-revision .om-r-nodo {border-color:#d4d4d8;color:#71717a;background:#fafafa;}
 .om-r-paso.is-revision .om-r-detalle {color:#52525b;}

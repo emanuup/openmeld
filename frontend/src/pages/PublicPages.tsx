@@ -91,6 +91,30 @@ export function Articulo() {
   return <Page title={article.title}><article className="oml-shell om-article"><Link className="om-public-link" to="/blog">← Volver al blog</Link><div className="om-blog-meta"><Badge variant="outline">{article.category}</Badge><time dateTime={article.date}>11 dic 2026</time></div><h1>{article.title}</h1><p className="om-public-lead">{article.description}</p><div className="om-article-body">{article.paragraphs.map(([heading,text])=><section key={heading}><h2>{heading}</h2><p>{text}</p></section>)}</div><p className="om-public-small">Adaptación editorial de nuestra publicación original.</p><a className="om-public-link" href={article.source} target="_blank" rel="noreferrer">{article.sourceLabel} <ArrowUpRight size={16}/></a></article><Closing title="Descubre primero." text="Deja que los agentes busquen lo que ya existe y construyan sobre ello."/></Page>;
 }
 
+export function Descargar() {
+  return (
+    <Page title="Descargar">
+      <Hero label="Escritorio" title="OpenMeld en tu computadora.">
+        Estamos preparando la versión de escritorio para que puedas crear aplicaciones desde tu propio equipo.
+      </Hero>
+      <section className="oml-shell om-public-section" aria-labelledby="download-title">
+        <Card className="om-public-card om-download-card">
+          <div className="om-download-platform">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z"/>
+            </svg>
+            <Badge variant="outline">Próximamente</Badge>
+          </div>
+          <h2 id="download-title">OpenMeld para Windows</h2>
+          <p>Estamos preparando un instalador (.exe) para Windows de 64 bits. La descarga estará disponible una vez que completemos las pruebas de instalación y funcionamiento.</p>
+          <p className="om-download-note">Todavía no hay una descarga pública validada. No hemos anunciado una fecha de lanzamiento.</p>
+          <StartLink texto="Usar OpenMeld en la web"/>
+        </Card>
+      </section>
+    </Page>
+  );
+}
+
 const FAQ = [
   ["¿Qué es OpenMeld?","Una plataforma de agentes de IA que transforma tu idea en una aplicación mediante investigación, reutilización, integración y pruebas de software de código abierto. Busca entregarte una solución comprobada, no solo código para que termines de programar."],
   ["¿Qué puedo construir hoy?","La alpha está orientada a aplicaciones web compatibles con las capacidades actuales de construcción e integración. No impone un tipo de negocio, pero una idea puede requerir capacidades aún no soportadas, como ciertos sistemas de autenticación o servicios externos."],

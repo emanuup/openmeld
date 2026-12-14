@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory(prefix="openmeld-protection-") as d:
         ok=lambda n:{"nombre":n,"estado":"ok","detalle":"fixture"}
         with patch.object(pf,"antivirus",AsyncMock(return_value=ok("Antivirus"))),patch.object(pf,"semgrep",AsyncMock(return_value=ok("Semgrep"))),patch.object(pf,"trivy",AsyncMock(return_value=ok("Trivy"))),patch.object(cs,"guarddog",AsyncMock(side_effect=TimeoutError)),patch.object(cs,"openssf",AsyncMock(return_value=ok("OpenSSF Malicious Packages"))):
             report=await pf.revisar(repo,log)
-            assert report["estado"]=="pendiente"
+            assert report["estado"]=="con_avisos"
             for id,_ in pf.CONTROLES:
                 assert (id,"analizando") in progress
                 assert (id,"pendiente" if id=="guarddog" else "ok") in progress
@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory(prefix="openmeld-protection-") as d:
             pruebas=[]
             for id,n in pf.CONTROLES:
                 await progreso(id,"analizando",None)
-                st=("bloqueado" if estado=="bloqueado" else "pendiente") if id=="guarddog" and estado!="sin_hallazgos" else "ok"
+                st=("bloqueado" if estado=="bloqueado" else "pendiente") if id=="openssf" and estado!="sin_hallazgos" else "ok"
                 p={"nombre":n,"estado":st,"detalle":"fixture"}
                 pruebas.append(p);await progreso(id,st,p)
             return {"estado":estado,"pruebas":pruebas,"autenticacion":{},"stack":["Vite"]}

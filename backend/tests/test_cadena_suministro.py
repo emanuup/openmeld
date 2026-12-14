@@ -38,7 +38,7 @@ async def main():
         (repo/"package-lock.json").write_text(json.dumps(bad),encoding="utf-8")
         assert (await c.openssf(repo))["estado"]=="pendiente"
         assert c.interpretar_guarddog(0,"{}")["estado"]=="pendiente"
-        assert c.interpretar_guarddog(1,json.dumps({"issues":1,"results":{"rule":{"matches":[]}},"errors":{}}))["estado"]=="bloqueado"
+        assert c.interpretar_guarddog(1,json.dumps({"issues":1,"results":{"rule":{"matches":[]}},"errors":{}}))["estado"]=="aviso"
         assert c.interpretar_guarddog(0,json.dumps({"issues":0,"results":{"rule":{}},"errors":{"x":"failed"}}))["estado"]=="pendiente"
         (repo/"package-lock.json").write_text(json.dumps(benign),encoding="utf-8")
         # Keep existing scanners' tests separate: check aggregation without rerunning them here.
@@ -52,6 +52,6 @@ async def main():
                     r=await preflight.revisar(repo)
                     assert r["estado"]==state,r
             with patch.object(c,"guarddog",AsyncMock(return_value={"nombre":"GuardDog","estado":"pendiente","detalle":"fixture"})):
-                assert (await preflight.revisar(repo))["estado"]=="pendiente"
+                assert (await preflight.revisar(repo))["estado"]=="con_avisos"
         print("Aggregation, strict identity, scanner failure and malware gate OK",flush=True)
 asyncio.run(main())

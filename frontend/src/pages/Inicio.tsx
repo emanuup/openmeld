@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ArrowUp, MessageSquareText, Search, ShieldCheck, Square } from "lucide-react";
+import { ArrowUp, Check, MessageSquareText, Search, ShieldCheck, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   InputGroup,
@@ -31,7 +31,12 @@ export default function Inicio() {
     setModeloElegido(null);
   }, []);
   const [presupuesto,setPresupuesto]=useState("");
+  const [presupuestoAplicado, setPresupuestoAplicado] = useState<number | null>(null);
+  const presupuestoRef = useRef<HTMLDetailsElement>(null);
   const presupuestoValido=presupuesto===""||(/^[0-9]+$/.test(presupuesto)&&Number.isSafeInteger(Number(presupuesto))&&Number(presupuesto)>0);
+  const valorPresupuesto = presupuesto === "" ? null : Number(presupuesto);
+  const presupuestoPendiente = !presupuestoValido || valorPresupuesto !== presupuestoAplicado;
+  const resumenPresupuesto = presupuestoAplicado === null ? "Sin límite interno" : `${presupuestoAplicado.toLocaleString("es-CO")} tokens`;
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
   const [error, setError] = useState("");
@@ -39,7 +44,7 @@ export default function Inicio() {
   const formRef = useRef<HTMLFormElement>(null);
   const ideaLista = descripcion.trim().length >= 10;
   const iaLista = !!iaElegida && !!modeloElegido;
-  const listo = ideaLista && iaLista && presupuestoValido;
+  const listo = ideaLista && iaLista && !presupuestoPendiente;
 
   useEffect(() => {
     const anterior = document.title;
@@ -49,9 +54,19 @@ export default function Inicio() {
     };
   }, []);
 
+  function aplicarPresupuesto() {
+    if (enviando || !presupuestoValido || !presupuestoPendiente) return;
+    setPresupuestoAplicado(valorPresupuesto);
+    const panel = presupuestoRef.current;
+    if (panel) {
+      panel.open = false;
+      panel.querySelector("summary")?.focus();
+    }
+  }
+
   async function empezar(e?: FormEvent) {
     e?.preventDefault();
-    if (enviando || !ideaLista || !presupuestoValido) return;
+    if (enviando || !ideaLista || presupuestoPendiente) return;
     if (!iaLista) { setError("Elige un motor de IA y un modelo antes de buscar soluciones."); return; }
     setEnviado(true);
     setEnviando(true);
@@ -59,7 +74,7 @@ export default function Inicio() {
     const t0 = performance.now();
     try {
       const conexion = iaElegida;
-      const { id } = await api.crear(descripcion.trim(), conexion, modeloElegido,presupuesto===""?null:Number(presupuesto));
+      const { id } = await api.crear(descripcion.trim(), conexion, modeloElegido, presupuestoAplicado);
       // Hold Grok-like sent hero long enough to read (~600ms)
       await new Promise((r) => setTimeout(r, Math.max(0, 620 - (performance.now() - t0))));
       ir(`/proyecto/${id}`);
@@ -136,14 +151,30 @@ export default function Inicio() {
               </InputGroup>
 
               <p className="text-xs text-muted-foreground">{!iaLista ? "Elige un motor y un modelo de IA para comenzar. " : ""}Revisaremos las licencias de las bases que encontremos.</p>
-              <details className="text-sm text-muted-foreground">
-                <summary className="cursor-pointer">Presupuesto de IA (opcional)</summary>
-                <label className="mt-2 block">Límite de tokens del proyecto
-                  <input className="mt-1 block w-full rounded-md border bg-background px-3 py-2" inputMode="numeric" value={presupuesto} onChange={e=>setPresupuesto(e.target.value)} placeholder="Sin límite interno" disabled={enviando}/>
-                </label>
-                <p className="mt-1 text-xs">Vacío significa que OpenMeld no limita el consumo acumulado. Se aplican las cuotas y el contexto de tu motor.</p>
-                {!presupuestoValido&&<p role="alert">Escribe un entero positivo o déjalo vacío.</p>}
+              <details ref={presupuestoRef} className="rounded-xl border border-border bg-background px-3 py-2 text-sm">
+                <summary className="cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-ring">
+                  <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">
+                    <span>Presupuesto de IA (opcional)</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">
+                      {!presupuestoPendiente && <Check className="size-3" aria-hidden="true"/>}
+                      {presupuestoPendiente ? "Cambios sin aplicar" : resumenPresupuesto}
+                    </span>
+                  </span>
+                </summary>
+                <div className="mt-3 space-y-2">
+                  <label className="block font-medium" htmlFor="presupuesto-inicio">Límite estimado de tokens del proyecto</label>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input id="presupuesto-inicio" className="min-w-0 flex-1 basis-40 rounded-md border bg-background px-3 py-2 focus-visible:outline-2 focus-visible:outline-ring" inputMode="numeric" value={presupuesto} onChange={e=>setPresupuesto(e.target.value)} placeholder="Sin límite interno" disabled={enviando} aria-invalid={!presupuestoValido} aria-describedby="presupuesto-ayuda presupuesto-estado" onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();aplicarPresupuesto();}}}/>
+                    <Button type="button" size="lg" className="rounded-full" disabled={enviando || !presupuestoValido || !presupuestoPendiente} onClick={aplicarPresupuesto}>
+                      Aplicar presupuesto
+                    </Button>
+                  </div>
+                  <p id="presupuesto-ayuda" className="text-xs text-muted-foreground">Déjalo vacío para continuar sin límite interno. El consumo es estimado y depende del proveedor. El presupuesto se guarda al crear el proyecto.</p>
+                  {!presupuestoValido && <p role="alert" className="text-xs text-destructive">Escribe un entero positivo o déjalo vacío.</p>}
+                  <p id="presupuesto-estado" className="text-xs text-muted-foreground">{presupuestoPendiente ? "Aplica los cambios antes de buscar soluciones." : `Configurado para el nuevo proyecto: ${resumenPresupuesto}.`}</p>
+                </div>
               </details>
+              <p className="text-xs text-muted-foreground" role="status">{presupuestoPendiente ? "Aplica el presupuesto antes de crear el proyecto." : presupuestoAplicado !== null ? `Presupuesto aplicado: ${resumenPresupuesto}. Se guardará al crear el proyecto.` : ""}</p>
               {error && (
                 <p
                   role="alert"

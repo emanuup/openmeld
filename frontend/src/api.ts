@@ -54,7 +54,7 @@ export interface Candidato {
   commit?: string;
   stack?: string[];
   stack_compatibilidad?: {estado:string; faltantes:string[]};
-  seguridad?: { estado: "pendiente" | "bloqueado" | "sin_hallazgos"; pruebas: {nombre:string; estado:string; detalle:string}[] };
+  seguridad?: { estado: "pendiente" | "bloqueado" | "sin_hallazgos" | "con_avisos"; pruebas: {nombre:string; estado:string; detalle:string}[] };
   autenticacion?: { sso: string; api: string; evidencia_sso: string[]; evidencia_api: string[] };
 
 }

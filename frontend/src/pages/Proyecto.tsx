@@ -650,10 +650,11 @@ function corto(texto: string, max: number) {
 }
 
 
-const PROTECCION_ESTADOS:Record<string,string>={espera:"En espera",analizando:"Analizando",ok:"Sin hallazgos",sin_hallazgos:"Sin hallazgos",pendiente:"Requiere revisión",bloqueado:"Bloqueado por seguridad",no_analizado:"No analizado"};
+const PROTECCION_ESTADOS:Record<string,string>={espera:"En espera",analizando:"Analizando",ok:"Sin hallazgos",sin_hallazgos:"Sin hallazgos",con_avisos:"Con advertencias",aviso:"GuardDog recomienda revisar",pendiente:"Requiere revisión",bloqueado:"Bloqueado por seguridad",no_analizado:"No analizado"};
 function ProteccionPanel({resumen,compacto=false,interrumpida=false}:{resumen?:ProteccionResumen;compacto?:boolean;interrumpida?:boolean}){
   const filas=resumen?.repositorios??[];
   const completos=filas.filter(r=>r.estado==="sin_hallazgos").length;
+  const avisos=filas.filter(r=>r.estado==="con_avisos").length;
   const bloqueados=filas.filter(r=>r.estado==="bloqueado").length;
   const pendientes=filas.filter(r=>r.estado==="pendiente" || interrumpida&&["analizando","espera"].includes(r.estado)).length;
   const final=!!resumen && resumen.estado==="finalizada"&&!interrumpida;
@@ -661,7 +662,7 @@ function ProteccionPanel({resumen,compacto=false,interrumpida=false}:{resumen?:P
   function estado(s:string){return interrumpida && ["espera","analizando"].includes(s)?"pendiente":s;}
   return <section className={"om-orq-box om-proteccion"+(compacto?" is-compacta":"")} aria-label={titulo}>
     <div className="om-proteccion-cabeza"><ShieldCheck size={28} aria-hidden="true"/><div><h2>{titulo}</h2><p className="om-nota">{interrumpida?"La revisión se interrumpió. Los resultados incompletos no se aprueban.":final?"Revisión inicial finalizada. Sin hallazgos no garantiza ausencia de malware.":compacto?"Sin registro de esta revisión. Se comprobará la seguridad antes de construir.":"Analizamos el código antes de recomendarte repositorios."}</p></div></div>
-    {resumen && <p role="status" className="om-nota">{completos} sin hallazgos · {bloqueados} bloqueados · {pendientes} pendientes · {Math.max(0,resumen.total-filas.length)} fuera de la revisión inicial</p>}
+    {resumen && <p role="status" className="om-nota">{completos} sin hallazgos · {avisos} con advertencias · {bloqueados} bloqueados · {pendientes} pendientes · {Math.max(0,resumen.total-filas.length)} fuera de la revisión inicial</p>}
     {final&&!filas.length&&<p className="om-nota">Ningún candidato cumplió los filtros iniciales. No se ejecutaron escáneres.</p>}
     {!compacto&&!resumen&&<p className="om-nota">Preparando la revisión…</p>}
     {filas.map(r=><details key={r.repo} className="om-v2-historia" open={!compacto&&(r.estado==="analizando"||filas.length===1)?true:undefined}>
@@ -670,7 +671,7 @@ function ProteccionPanel({resumen,compacto=false,interrumpida=false}:{resumen?:P
       {r.detalle&&<p className="om-nota">{r.detalle}</p>}
       <ul className="om-orq-list">{r.controles.map(c=><li key={c.id}><span>{c.nombre}{c.detalle&&<small className="om-proteccion-detalle">{c.detalle}</small>}</span><span className={"om-proteccion-estado is-"+estado(c.estado)}>{PROTECCION_ESTADOS[estado(c.estado)]??"Pendiente"}</span></li>)}</ul>
     </details>)}
-    {final&&<p className="om-nota">Consulta el resultado de cada herramienta antes de elegir. Los hallazgos heurísticos o vulnerabilidades no prueban que exista malware. Los repositorios con riesgos sin resolver no se instalarán; los pendientes pueden seleccionarse para revisión.</p>}
+    {final&&<p className="om-nota">Consulta el resultado de cada herramienta antes de elegir. Los hallazgos heurísticos o vulnerabilidades no prueban que exista malware. GuardDog informa indicios y recomienda revisar o evitar fuentes, pero no bloquea por sí solo. Los demás controles obligatorios mantienen sus bloqueos.</p>}
   </section>;
 }
 
@@ -680,7 +681,7 @@ function Eleccion({ proyecto, alElegir }: { proyecto: P; alElegir: () => void })
   const [seleccion,setSeleccion]=useState<string[]>(proyecto.seleccion??[]);
   const todos = proyecto.candidatos ?? [];
   const [vista, setVista] = useState<"sugerencias" | "todos">("sugerencias");
-  const sugeridas = todos.filter(c=>c.sugerida && !c.excluido && c.seguridad?.estado==="sin_hallazgos");
+  const sugeridas = todos.filter(c=>c.sugerida && !c.excluido && ["sin_hallazgos","con_avisos"].includes(c.seguridad?.estado??""));
   const visibles = (vista === "sugerencias" ? sugeridas : todos).slice().sort((a,b)=>
     Number(b.repo===proyecto.recomendado && b.sugerida) - Number(a.repo===proyecto.recomendado && a.sugerida) ||
     Number(!!b.sugerida)-Number(!!a.sugerida) || a.puntos*-1+b.puntos);
@@ -750,12 +751,13 @@ function Carta({ c, mejor, orden, enviando, elegido, alUsar }: { c: Candidato; m
         <span className="om-r-chip">Último cambio {c.ultimo_cambio}</span>
         <span className="om-r-chip">{c.stack?.length ? c.stack.join(" · ") : c.constructor ?? "Stack no confirmado"}</span>
         {!!c.stack_compatibilidad?.faltantes.length && <span className="om-r-chip is-aviso">Stack pendiente: {c.stack_compatibilidad.faltantes.join(", ")}</span>}
-        <span className={`om-r-chip ${seg==="sin_hallazgos"?"is-ok":"is-aviso"}`}>{seg==="sin_hallazgos"?"Sin hallazgos":seg==="bloqueado"?"Riesgo detectado":"Seguridad pendiente"}</span>
+        <span className={`om-r-chip ${seg==="sin_hallazgos"?"is-ok":"is-aviso"}`}>{seg==="sin_hallazgos"?"Sin hallazgos":seg==="bloqueado"?"Riesgo detectado":seg==="con_avisos"?"Advertencia de GuardDog":"Seguridad pendiente"}</span>
         <span className="om-r-chip">SSO: {auth(c.autenticacion?.sso)}</span>
         <span className="om-r-chip">API auth: {auth(c.autenticacion?.api)}</span>
         {c.calificacion?.estado==="evaluada" && <span className="om-r-chip">Valoración IA · {c.calificacion.priorizar?"Prioriza revisar":"No priorizada"}</span>}
         {c.pertinente === false && <span className="om-r-chip is-aviso">Investigador: no clasificada como pertinente</span>}
       </div>
+
       {condiciones && <p className="om-nota">{condiciones}</p>}
       {c.excluido && <p className="om-nota" role="status">Bloqueada: {c.razon_exclusion ?? "No cumple los controles."}</p>}
       <details className="om-r-porque">
@@ -777,7 +779,7 @@ function Carta({ c, mejor, orden, enviando, elegido, alUsar }: { c: Candidato; m
         {!!c.evidencia_inspeccion?.length&&<ul>{c.evidencia_inspeccion.map(e=><li key={e.id}><a href={`https://github.com/${e.repo}/blob/${e.commit}/${e.ruta.split("/").map(encodeURIComponent).join("/")}#L${e.desde}-L${e.hasta}`} target="_blank" rel="noreferrer">{e.ruta} · líneas {e.desde}–{e.hasta}</a></li>)}</ul>}
         <ul>
           {c.criterios.map((k) => <li key={k.nombre} className={k.ok ? "ok" : "mal"}><span>{k.ok ? "✓" : "!"}</span> {k.nombre}: {corto(k.detalle, 120)}</li>)}
-          {c.seguridad?.pruebas.map(k=><li key={k.nombre} className={k.estado==="ok"?"ok":"mal"}>{k.nombre}: {k.detalle}</li>)}
+          {c.seguridad?.pruebas.map(k=><li key={k.nombre} className={k.estado==="ok"?"ok":k.nombre==="GuardDog"&&k.estado==="aviso"?"":"mal"}>{k.nombre}: {k.detalle}</li>)}
           {!!c.autenticacion?.evidencia_sso.length && <li>Indicios SSO: {c.autenticacion.evidencia_sso.join(", ")}</li>}
           {!!c.autenticacion?.evidencia_api.length && <li>Indicios API auth: {c.autenticacion.evidencia_api.join(", ")}</li>}
           {c.commit && <li>Commit: {c.commit.slice(0,12)}</li>}
@@ -786,7 +788,7 @@ function Carta({ c, mejor, orden, enviando, elegido, alUsar }: { c: Candidato; m
       <label className="om-orq-check">
         <input type="checkbox" checked={elegido} aria-label={`Seleccionar ${c.repo}`}
           disabled={!!enviando||c.excluido||seg==="bloqueado"} onChange={alUsar}/>
-        <span>{c.excluido||seg==="bloqueado"?"No disponible":elegido?"Seleccionado":seg==="sin_hallazgos"?"Seleccionar":"Seleccionar para revisión"}</span>
+        <span>{c.excluido||seg==="bloqueado"?"No disponible":elegido?"Seleccionado":seg==="sin_hallazgos"||seg==="con_avisos"?"Seleccionar":"Seleccionar para revisión"}</span>
       </label>
     </li>
   );

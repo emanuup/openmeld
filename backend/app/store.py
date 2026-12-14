@@ -76,6 +76,9 @@ def load() -> None:
     from .ia import normalizar_uso
     for p in _db["projects"].values():
         if isinstance(p.get("uso"),dict):normalizar_uso(p["uso"])
+        # Historical blocking results remain historical; offer a fresh stage-4 review.
+        if p.get("status")=="esperando_aprobacion" and p.get("proteccion_fuentes") and not (p.get("plan_integracion") or {}).get("aprobado") and any(r.get("nombre")=="GuardDog" and r.get("estado")=="bloqueado" for c in p.get("candidatos",[]) for r in (c.get("seguridad") or {}).get("pruebas",[])):
+            p["proteccion_reintento"]=True
 
 
 def _save() -> None:
@@ -205,6 +208,9 @@ async def eliminar_proyecto(pid: str, sid: str, despliegues_activos: set[str] | 
         try:
             from . import runtime_local
             await asyncio.to_thread(runtime_local.detener,pid)
+            from . import runtime_multiservicio,runtime_docker
+            await asyncio.to_thread(runtime_multiservicio.detener,pid,eliminar=True)
+            await asyncio.to_thread(runtime_docker.detener,pid,True)
             # Drain pending copies before deleting the row, otherwise a delayed
             # upsert could recreate the project. Foreign keys cascade its events.
             if usa_supabase():
