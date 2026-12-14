@@ -99,7 +99,7 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows  (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
 python -m playwright install chromium   # para la prueba de navegador
-cp .env.example .env            # sin ANTHROPIC_API_KEY corre en modo de prueba
+cp .env.example .env            # sin ANTHROPIC_API_KEY corre en modo de prueba; en local descomenta OPENFORGE_LOCAL=1
 uvicorn app.main:app --reload --port 8000
 
 # Web (otra terminal)
