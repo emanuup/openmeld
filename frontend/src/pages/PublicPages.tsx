@@ -1,10 +1,11 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Code2, Compass, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Code2, Compass, FlaskConical, ShieldCheck, Wallet } from "lucide-react";
 import { OpenMeldMark } from "@/components/OpenMeldMark";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SiteHeader, SiteFooter, StartLink, GITHUB, WIKI, RELEASE } from "@/components/SiteChrome";
+import { ResearchArticle } from "./ResearchArticle";
 import "./PublicPages.css";
 
 function Page({ title, children }: {title: string; children: ReactNode}) {
@@ -50,37 +51,41 @@ function Team() {
 
 export function Nosotros() {
   return <Page title="Nosotros">
-    <Hero label="Nuestra historia" title="Crear tecnología no debería significar reinventarla.">OpenMeld nace de una idea sencilla: el mundo ya construyó muchas de las piezas que necesitamos. Queremos que más personas puedan aprovecharlas.</Hero>
+    <Hero label="Nuestra visión" title="Crear tecnología no debería significar reinventarla.">OpenMeld nace para cambiar la forma de construir software: combinar el conocimiento del código abierto con agentes de IA que investigan, integran, verifican y corrigen por ti.</Hero>
     <section className="oml-shell om-public-two">
-      <div className="om-public-essay"><p className="oml-kicker">La oportunidad</p><h2>El código existe. El acceso sigue siendo el problema.</h2><p>Las comunidades de código abierto llevan años resolviendo problemas reales. Pero encontrar, instalar y adaptar sus proyectos puede ser difícil cuando no sabes programar.</p><p>Con la IA es más fácil empezar, pero generar todo de nuevo puede consumir tiempo, dinero y tokens. Queremos cambiar ese punto de partida: descubrir primero, reutilizar cuando sea posible y programar cuando sea necesario.</p><a href={WIKI} target="_blank" rel="noreferrer" className="om-public-link">Lee nuestra filosofía <ArrowUpRight size={16}/></a></div>
-      <div className="om-public-statement"><OpenMeldMark size={36}/><h2>El mundo ya escribió el código.<br/>Ahora es tu turno de crear.</h2><p>De una idea a un producto propio. Sin empezar desde cero.</p></div>
+      <div className="om-public-essay"><p className="oml-kicker">La oportunidad</p><h2>El código existe. El acceso sigue siendo el problema.</h2><p>Las comunidades de código abierto llevan años resolviendo problemas reales. Pero encontrar, instalar y adaptar sus proyectos puede ser difícil cuando no sabes programar.</p><p>Con la IA es más fácil escribir código, pero el usuario puede terminar coordinando correcciones y repitiendo funcionalidades que ya existen. Queremos cambiar el proceso completo: descubrir primero, reutilizar cuando sea posible y generar solo lo necesario para entregar una solución comprobada.</p><a href={WIKI} target="_blank" rel="noreferrer" className="om-public-link">Lee nuestra filosofía <ArrowUpRight size={16}/></a></div>
+      <div className="om-public-statement"><OpenMeldMark size={36}/><h2>El mundo ya escribió el código.<br/>OpenMeld lo convierte en tu aplicación.</h2><p>Tu idea. El poder del código abierto. El trabajo de los agentes.</p></div>
     </section>
-    <section className="oml-shell om-public-section"><p className="oml-kicker">Lo que nos mueve</p><h2>Tres principios, una misma visión.</h2><div className="om-public-grid three">
-      {[{icon:Code2,title:"Reutilización",text:"Aprovechar el trabajo de las comunidades antes de generar más código."},{icon:Compass,title:"Control del usuario",text:"Entender las alternativas y decidir qué base utilizar y cómo seguir."},{icon:ShieldCheck,title:"Transparencia",text:"Mostrar el origen del software, sus licencias, las pruebas y los pendientes."}].map(({icon:Icon,title,text})=><Card className="om-public-card" key={title}><Icon size={24}/><h3>{title}</h3><p>{text}</p></Card>)}
+    <section className="oml-shell om-public-section"><p className="oml-kicker">Lo que nos mueve</p><h2>Cinco principios, una misma visión.</h2><div className="om-public-grid three">
+      {[{icon:Code2,title:"Reutilización",text:"Descubrir e integrar lo que ya existe antes de generar código innecesario."},{icon:Wallet,title:"Eficiencia",text:"Buscar reducir el trabajo repetido y el consumo de tokens; medir el ahorro real durante el piloto."},{icon:Compass,title:"Autonomía",text:"El usuario define y elige; los agentes realizan el trabajo técnico y las correcciones."},{icon:ShieldCheck,title:"Seguridad",text:"Revisar fuentes, licencias y dependencias, construir en aislamiento y detener riesgos no resueltos."},{icon:OpenMeldMark,title:"Transparencia",text:"Entregar código y evidencias de lo comprobado, sin ocultar las limitaciones."}].map(({icon:Icon,title,text})=><Card className="om-public-card" key={title}><Icon size={24}/><h3>{title}</h3><p>{text}</p></Card>)}
     </div></section>
-    <section className="oml-shell om-public-section om-public-story"><div><p className="oml-kicker">Nuestro punto de partida</p><h2>Del Deskathon al futuro.</h2></div><div><p>OpenMeld nace en el Deskathon 2026 como un proyecto de equipo. El primer MVP se enfoca en tiendas en línea para pequeños negocios; la visión es ampliar el acceso al software reutilizable en otros casos de uso.</p><p>Estamos construyendo y validando el producto. Puedes conocer el repositorio y seguir su evolución de forma pública.</p><a className="om-public-link" href={GITHUB} target="_blank" rel="noreferrer">Conoce el proyecto en GitHub <ArrowUpRight size={16}/></a></div></section>
+    <section className="oml-shell om-public-section om-public-story"><div><p className="oml-kicker">Nuestro punto de partida</p><h2>Del Deskathon al futuro.</h2></div><div><p>OpenMeld nace en el Deskathon 2026 como un proyecto de equipo. El primer MVP nació con tiendas en línea para pequeños negocios. Hoy el motor incorpora investigación autónoma, selección de múltiples fuentes, construcción aislada y pruebas funcionales E2E para aplicaciones compatibles. Nuestra visión va más allá de una categoría de negocio.</p><p>La versión alpha ha superado pruebas controladas; falta el piloto integral con IA real. Puedes conocer el repositorio y seguir su evolución de forma pública.</p><a className="om-public-link" href={GITHUB} target="_blank" rel="noreferrer">Conoce el proyecto en GitHub <ArrowUpRight size={16}/></a></div></section>
     <Team/>
-    <Closing title="Tu próxima idea puede empezar aquí." text="Explora lo que ya existe antes de construir desde cero."/>
+    <Closing title="Tu próxima idea puede empezar aquí." text="Describe lo que necesitas y deja que los agentes investiguen las soluciones existentes."/>
   </Page>;
 }
 
+const formatArticleDate = (date: string) => new Intl.DateTimeFormat("es-CO", { day:"numeric", month:"short", year:"numeric", timeZone:"UTC" }).format(new Date(date)).replace(".", "");
+
+const RESEARCH_SLUG = "reutilizacion-inteligente-evidencia";
 const ARTICLES = [
-  { slug:"antes-de-programar", category:"Filosofía", title:"Antes de programar, descubre.", description:"Por qué reutilizar software existente puede darte una mejor ruta antes del vibe coding.", date:"2026-12-11", source:WIKI, sourceLabel:"Leer en la Wiki", number:"01", icon:Compass, paragraphs:[
+  { slug:RESEARCH_SLUG, category:"Investigación", title:"De la búsqueda al ensamblaje: un estudio experimental de OpenMeld.", description:"Cómo OpenMeld, SPARI y Repo Transplant inspiran una arquitectura verificable. Metodología, resultados preliminares y límites de la optimización de tokens.", date:"2026-12-14", source:GITHUB, sourceLabel:"Ver repositorio de OpenMeld", number:"03", icon:FlaskConical, paragraphs:[] },
+  { slug:"antes-de-programar", category:"Filosofía", title:"Antes de programar, descubre.", description:"Una evolución del vibe coding: reutilizar soluciones existentes y delegar el trabajo técnico a los agentes.", date:"2026-12-11", source:WIKI, sourceLabel:"Leer en la Wiki", number:"01", icon:Compass, paragraphs:[
     ["¿Por qué empezar desde cero?","Hoy podemos crear aplicaciones con inteligencia artificial, pero también terminar consumiendo tokens en correcciones y funcionalidades que otros desarrolladores ya resolvieron. OpenMeld busca empezar por identificar qué soluciones existen."],
-    ["Descubre, ensambla, valida y decide","Los agentes buscan proyectos de código abierto, evalúan alternativas y licencias, y adaptan la base elegida. El usuario puede revisar qué funciona, qué falta y qué necesita validación adicional."],
-    ["Antes del vibe coding","No buscamos reemplazar la programación asistida por IA. Queremos darle un mejor punto de partida: componentes evaluados, una base comprobable y una dirección de desarrollo definida."]
+    ["Descubre, ensambla, comprueba y entrega","Los agentes investigan proyectos de código abierto, evalúan alternativas y licencias, verifican riesgos y adaptan las fuentes elegidas. Después ejecutan pruebas funcionales y corrigen los defectos de forma autónoma dentro del alcance autorizado. La entrega se habilita solo cuando se dispone de la evidencia requerida."],
+    ["Más allá del vibe coding","Nuestra propuesta es cambiar el papel del usuario: en lugar de dirigir cada cambio de código, define qué necesita y qué reutilizar. Los agentes buscan reducir generación innecesaria y repiten las pruebas hasta lograr una entrega comprobada o informar un bloqueo. El ahorro real se medirá en el piloto."]
   ]},
   { slug:"lanzamiento-openmeld", category:"Lanzamiento", title:"El futuro no necesita reinventarse, necesita ensamblarse.", description:"La visión de OpenMeld y el lanzamiento de nuestra primera versión alpha.", date:"2026-12-11", source:RELEASE, sourceLabel:"Ver lanzamiento en GitHub", number:"02", icon:OpenMeldMark, paragraphs:[
     ["El código existe. El acceso sigue siendo el problema.","Durante años, comunidades de desarrolladores han creado herramientas y aplicaciones para resolver problemas reales. OpenMeld busca acercar ese conocimiento a quienes tienen ideas pero no necesariamente saben programar."],
-    ["Tu idea, tu herramienta, tu negocio","Nuestra visión es que las personas puedan usar software reutilizable para fines personales o comerciales, respetando las licencias de sus componentes. El MVP inicial se concentra en tiendas en línea."],
-    ["Funcional, no solamente generado","Queremos que el usuario conozca el origen del software y sus pruebas. Un prototipo funcional no equivale a un producto certificado para producción: las revisiones de seguridad y los requisitos comerciales siguen siendo necesarios."]
+    ["Tu idea, tu herramienta, tu negocio","Nuestra visión es que las personas puedan usar software reutilizable para fines personales o comerciales, respetando las licencias de sus componentes. El alcance de la alpha se limita a aplicaciones compatibles con las capacidades de integración y validación disponibles."],
+    ["Funcional, no solamente generado","El objetivo es entregar una aplicación que el usuario pueda abrir, con su código fuente y un informe de ejecución. Las pruebas obligatorias no se omiten para aprobar la entrega. El resultado comprobado no equivale a una certificación de seguridad ni de producción."]
   ]}
 ];
 
 export function Blog() {
-  return <Page title="Blog"><Hero label="Ideas, novedades y producto" title="Construir mejor empieza por compartir.">Nuestra visión del código abierto, el desarrollo asistido por IA y la evolución de OpenMeld.</Hero>
-    <section className="oml-shell om-public-section om-blog-list"><h2>Últimas publicaciones</h2><div className="om-public-grid two">{ARTICLES.map(({slug,category,title,description,date,number,icon:Icon})=><Card className="om-blog-card" key={slug}><div className="om-blog-visual"><span>OPENMELD / {number}</span><Icon size={64}/><span>Don't reinvent. Assemble.</span></div><div className="om-blog-body"><div className="om-blog-meta"><Badge variant="outline">{category}</Badge><time dateTime={date}>11 dic 2026</time></div><h3><Link to={"/blog/"+slug}>{title}</Link></h3><p>{description}</p><Link className="om-public-link" to={"/blog/"+slug}>Leer artículo <ArrowRight size={16}/></Link></div></Card>)}</div></section>
-    <Closing title="La idea ya puede tener una base." text="Descubre el producto y explora lo que estamos construyendo."/>
+  return <Page title="Blog"><Hero label="Ideas, novedades y producto" title="Construir mejor empieza por compartir.">Nuestra visión de la reutilización inteligente, los agentes autónomos y una nueva forma de llevar las ideas a aplicaciones comprobadas.</Hero>
+    <section className="oml-shell om-public-section om-blog-list"><h2>Últimas publicaciones</h2><div className="om-public-grid two">{ARTICLES.map(({slug,category,title,description,date,number,icon:Icon})=><Card className="om-blog-card" key={slug}><div className="om-blog-visual"><span>OPENMELD / {number}</span><Icon size={64}/><span>Don't reinvent. Assemble.</span></div><div className="om-blog-body"><div className="om-blog-meta"><Badge variant="outline">{category}</Badge><time dateTime={date}>{formatArticleDate(date)}</time></div><h3><Link to={"/blog/"+slug}>{title}</Link></h3><p>{description}</p><Link className="om-public-link" to={"/blog/"+slug}>Leer artículo <ArrowRight size={16}/></Link></div></Card>)}</div></section>
+    <Closing title="Tu idea merece una solución." text="Descubre el producto y explora lo que estamos construyendo."/>
   </Page>;
 }
 
@@ -88,19 +93,46 @@ export function Articulo() {
   const { slug } = useParams();
   const article = ARTICLES.find(a=>a.slug===slug);
   if (!article) return <Page title="Artículo no encontrado"><Hero label="Blog" title="Esta publicación no existe.">Puedes volver al blog y consultar las publicaciones disponibles.</Hero><div className="oml-shell om-public-section"><Link className="om-public-link" to="/blog">Volver al blog <ArrowRight size={16}/></Link></div></Page>;
-  return <Page title={article.title}><article className="oml-shell om-article"><Link className="om-public-link" to="/blog">← Volver al blog</Link><div className="om-blog-meta"><Badge variant="outline">{article.category}</Badge><time dateTime={article.date}>11 dic 2026</time></div><h1>{article.title}</h1><p className="om-public-lead">{article.description}</p><div className="om-article-body">{article.paragraphs.map(([heading,text])=><section key={heading}><h2>{heading}</h2><p>{text}</p></section>)}</div><p className="om-public-small">Adaptación editorial de nuestra publicación original.</p><a className="om-public-link" href={article.source} target="_blank" rel="noreferrer">{article.sourceLabel} <ArrowUpRight size={16}/></a></article><Closing title="Descubre primero." text="Explora OpenMeld antes de empezar a programar."/></Page>;
+  return <Page title={article.title}><article className="oml-shell om-article"><Link className="om-public-link" to="/blog">← Volver al blog</Link><div className="om-blog-meta"><Badge variant="outline">{article.category}</Badge><time dateTime={article.date}>{formatArticleDate(article.date)}</time></div><h1>{article.title}</h1><p className="om-public-lead">{article.description}</p>{article.slug===RESEARCH_SLUG ? <ResearchArticle/> : <><div className="om-article-body">{article.paragraphs.map(([heading,text])=><section key={heading}><h2>{heading}</h2><p>{text}</p></section>)}</div><p className="om-public-small">Adaptación editorial de nuestra publicación original.</p></>}<a className="om-public-link" href={article.source} target="_blank" rel="noreferrer">{article.sourceLabel} <ArrowUpRight size={16}/></a></article><Closing title="Descubre primero." text="Deja que los agentes busquen lo que ya existe y construyan sobre ello."/></Page>;
+}
+
+export function Descargar() {
+  return (
+    <Page title="Descargar">
+      <Hero label="Escritorio" title="OpenMeld en tu computadora.">
+        Estamos preparando la versión de escritorio para que puedas crear aplicaciones desde tu propio equipo.
+      </Hero>
+      <section className="oml-shell om-public-section" aria-labelledby="download-title">
+        <Card className="om-public-card om-download-card">
+          <div className="om-download-platform">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z"/>
+            </svg>
+            <Badge variant="outline">Próximamente</Badge>
+          </div>
+          <h2 id="download-title">OpenMeld para Windows</h2>
+          <p>Estamos preparando un instalador (.exe) para Windows de 64 bits. La descarga estará disponible una vez que completemos las pruebas de instalación y funcionamiento.</p>
+          <p className="om-download-note">Todavía no hay una descarga pública validada. No hemos anunciado una fecha de lanzamiento.</p>
+          <StartLink texto="Usar OpenMeld en la web"/>
+        </Card>
+      </section>
+    </Page>
+  );
 }
 
 const FAQ = [
-  ["¿Qué es OpenMeld?","Una plataforma de agentes que descubre, evalúa y adapta proyectos de código abierto para que puedas comenzar desde una base existente."],
-  ["¿Qué puedo construir hoy?","Hoy: tiendas en línea y páginas para negocios locales (cafeterías, restaurantes, servicios, portafolios, eventos). Otras categorías forman parte de la visión futura."],
-  ["¿Necesito saber programar?","No para explorar el flujo inicial: describes tu idea y eliges una base. Algunas personalizaciones, integraciones y revisiones finales pueden necesitar conocimientos técnicos."],
-  ["¿Cuánto cuesta?","Las tarifas y los paquetes de créditos todavía no están definidos. No hay pagos habilitados en esta versión."],
+  ["¿Qué es OpenMeld?","Una plataforma de agentes de IA que transforma tu idea en una aplicación mediante investigación, reutilización, integración y pruebas de software de código abierto. Busca entregarte una solución comprobada, no solo código para que termines de programar."],
+  ["¿Qué puedo construir hoy?","La alpha está orientada a aplicaciones web compatibles con las capacidades actuales de construcción e integración. No impone un tipo de negocio, pero una idea puede requerir capacidades aún no soportadas, como ciertos sistemas de autenticación o servicios externos."],
+  ["¿Necesito saber programar?","No necesitas programar para utilizar el flujo. Describes tu necesidad, confirmas los requisitos, eliges las fuentes y autorizas el plan. Los agentes realizan las adaptaciones, pruebas y correcciones. Si algo no puede resolverse dentro del alcance autorizado, OpenMeld te informa del bloqueo."],
+  ["¿Cuánto cuesta?","Las tarifas de OpenMeld aún no están definidas. Puedes conectar un motor de IA compatible; su consumo depende del proveedor y del proyecto. El sistema registra los tokens y permite elegir un presupuesto opcional."],
   ["¿Puedo comercializar el resultado?","Depende de las licencias del proyecto y sus dependencias, además de las revisiones de seguridad y los requisitos legales de tu negocio."],
-  ["¿OpenMeld reemplaza el vibe coding?","No. Busca darte un mejor punto de partida para que continúes programando con IA solamente cuando lo necesites."],
-  ["¿Un resultado validado está listo para producción?","No necesariamente. Las pruebas muestran lo que se comprobó y los pendientes; no son una certificación de seguridad ni una garantía de producción."]
+  ["¿OpenMeld reemplaza el vibe coding?","Nuestra propuesta es una evolución del vibe coding: buscar primero lo que ya existe, generar solo lo necesario y dejar que los agentes se encarguen de las pruebas y correcciones. El usuario no tiene que dirigir cada cambio técnico."],
+  ["¿Cómo comprueba OpenMeld mi aplicación?","Los agentes diseñan escenarios según los requisitos confirmados, los revisan y los ejecutan mediante Playwright E2E. Cuando una prueba falla, intentan corregir la aplicación y repiten las comprobaciones sin omitir los requisitos."],
+  ["¿Qué recibo al finalizar?","Si se superan las comprobaciones requeridas, acceso a tu aplicación en el entorno disponible, el código fuente y un informe con fuentes reutilizadas, licencias, resultados de las pruebas y consumo de IA. Si falta evidencia, se bloquea la entrega definitiva."],
+  ["¿OpenMeld ahorra tokens?","Está diseñado para reducir generación innecesaria mediante reutilización. La investigación, integración y pruebas también consumen recursos, por lo que el ahorro real depende del proyecto y se medirá durante el piloto."],
+  ["¿Un resultado validado está listo para producción?","No necesariamente. La alpha ha superado pruebas controladas y aún requiere validación integral con IA real. Las pruebas demuestran el alcance comprobado, no certifican seguridad ni producción."]
 ];
 
 export function Faq() {
-  return <Page title="Preguntas frecuentes"><Hero label="Recursos" title="Todo empieza con una buena pregunta.">Respuestas sobre OpenMeld, el alcance actual del MVP y cómo aprovechar el código abierto.</Hero><section className="oml-shell om-faq">{FAQ.map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</section><Closing title="¿Tienes una idea?" text="Prueba el flujo disponible o revisa nuestra documentación en GitHub."/></Page>;
+  return <Page title="Preguntas frecuentes"><Hero label="Recursos" title="Todo empieza con una buena pregunta.">Conoce cómo trabajan los agentes, qué recibes al finalizar y cuáles son los límites de la versión alpha.</Hero><section className="oml-shell om-faq">{FAQ.map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true">+</span></summary><p>{a}</p></details>)}</section><Closing title="¿Tienes una idea?" text="Prueba el flujo disponible o revisa nuestra documentación en GitHub."/></Page>;
 }

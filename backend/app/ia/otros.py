@@ -33,13 +33,13 @@ class OpenAI:
     def conectado(self) -> bool:
         return bool(os.getenv("OPENAI_API_KEY") and self.MODELO)
 
-    async def estructurado(self, system: str, prompt: str, schema, max_tokens: int):
-        cuerpo = {"model": self.MODELO, "max_completion_tokens": max_tokens,
+    async def estructurado(self, system: str, prompt: str, schema, max_tokens: int, *, clave: str | None = None, modelo: str | None = None):
+        cuerpo = {"model": modelo or self.MODELO, "max_completion_tokens": max_tokens,
                   "response_format": {"type": "json_object"},
                   "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt + _instruccion(schema)}]}
         async with httpx.AsyncClient(timeout=120) as c:
             r = await c.post("https://api.openai.com/v1/chat/completions", json=cuerpo,
-                             headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"})
+                             headers={"Authorization": f"Bearer {(clave or os.environ['OPENAI_API_KEY'])}"})
         if r.status_code >= 400:
             raise RuntimeError(f"error de OpenAI ({r.status_code})")
         d = r.json()
@@ -58,13 +58,13 @@ class Gemini:
     def conectado(self) -> bool:
         return bool(os.getenv("GEMINI_API_KEY") and self.MODELO)
 
-    async def estructurado(self, system: str, prompt: str, schema, max_tokens: int):
+    async def estructurado(self, system: str, prompt: str, schema, max_tokens: int, *, clave: str | None = None, modelo: str | None = None):
         cuerpo = {"systemInstruction": {"parts": [{"text": system}]},
                   "contents": [{"role": "user", "parts": [{"text": prompt + _instruccion(schema)}]}],
                   "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": max_tokens}}
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.MODELO}:generateContent"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo or self.MODELO}:generateContent"
         async with httpx.AsyncClient(timeout=120) as c:
-            r = await c.post(url, json=cuerpo, headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+            r = await c.post(url, json=cuerpo, headers={"x-goog-api-key": clave or os.environ["GEMINI_API_KEY"]})
         if r.status_code >= 400:
             raise RuntimeError(f"error de Gemini ({r.status_code})")
         d = r.json()

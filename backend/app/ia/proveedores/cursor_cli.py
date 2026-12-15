@@ -16,10 +16,8 @@ from .base import ProveedorCLI, instruccion_esquema
 
 
 def _binario() -> str:
-    for nombre in ("agent", "cursor-agent"):
-        if shutil.which(nombre):
-            return nombre
-    return "agent"
+    from .catalogo_cli import localizar
+    return localizar("cursor") or "agent"
 
 
 class CursorCLI(ProveedorCLI):
@@ -43,7 +41,8 @@ class CursorCLI(ProveedorCLI):
         self.CMD_LOGIN = [self.BIN, "login"]
         self.CMD_ESTADO = [self.BIN, "status"]
         self.CMD_LOGOUT = [self.BIN, "logout"]
-        return bool(shutil.which(self.BIN))
+        from .catalogo_cli import localizar
+        return bool(localizar("cursor"))
 
     def entorno(self, sid: str) -> dict:
         env = super().entorno(sid)

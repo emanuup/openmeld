@@ -8,7 +8,7 @@
     <a href="https://openmeld.amplify.app/">
       <img src="https://img.shields.io/badge/Probar-OpenMeld-18181b?style=for-the-badge" alt="Probar OpenMeld" />
     </a>
-    <a href="https://youtu.be/A3pOOpqEMKI">
+    <a href="https://youtu.be/61psDDFVpGA">
       <img src="https://img.shields.io/badge/YouTube-Ver_presentación-red?style=for-the-badge&logo=youtube" alt="Ver presentación" />
     </a>
   </p>
@@ -19,7 +19,9 @@
 
 **De una idea a una aplicación que funciona.** Un equipo de agentes busca en GitHub proyectos open source, revisa su licencia, los adapta a ti, los instala y construye en un entorno aislado, los revisa con herramientas reales y te entrega una vista previa, un informe de validación y el código (`.zip`).
 
-- **MVP del Deskathon 2026:** tiendas en línea para pequeños negocios (ej. *SportZone*, tienda deportiva).
+- **MVP del Deskathon 2026:** sitios para pequeños negocios de Latinoamérica: tiendas en línea, cafeterías, restaurantes y servicios (ej. *Café El Portal*). La entrevista cambia según el negocio y los precios van en tu moneda.
+- **Integrado a Deska:** dos community panels, *OpenMeld Estado* (en qué paso va tu proyecto) y *OpenMeld Licencias* (si una licencia se puede usar y vender; su acción la pueden llamar otros agentes). Instalación: [deska-panel/README.md](deska-panel/README.md).
+- **Video (menos de 2 min):** [youtu.be/61psDDFVpGA](https://youtu.be/61psDDFVpGA)
 - **Mapa del proyecto para agentes y equipo:** [AGENTS.md](AGENTS.md)
 - **Estado actual:** [docs/ESTADO.md](docs/ESTADO.md)
 - **Decisiones de arquitectura (ADRs):** [docs/adr/](docs/adr/)
@@ -97,7 +99,7 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows  (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
 python -m playwright install chromium   # para la prueba de navegador
-cp .env.example .env            # sin ANTHROPIC_API_KEY corre en modo de prueba
+cp .env.example .env            # sin ANTHROPIC_API_KEY corre en modo de prueba; en local descomenta OPENFORGE_LOCAL=1
 uvicorn app.main:app --reload --port 8000
 
 # Web (otra terminal)
@@ -127,7 +129,7 @@ Herramientas: `buscar_proyectos`, `analizar_repositorio`, `consultar_licencia`, 
 | Método | Ruta | Qué hace |
 |---|---|---|
 | GET | `/api/health` | Proveedores de IA, aislamiento, hosting y categorías |
-| POST | `/api/projects` | Crea un proyecto (`{descripcion, modo}`) y arranca la entrevista |
+| POST | `/api/projects` | Crea un proyecto (`{descripcion, conexion, modelo}`) y arranca la entrevista |
 | GET | `/api/projects/{id}` | Estado completo |
 | GET | `/api/projects/{id}/events` | Progreso en vivo (SSE) |
 | POST | `/api/projects/{id}/answers` | Respuestas a la entrevista (`{respuestas: {id: texto}}`) |
@@ -163,3 +165,10 @@ Herramientas: `buscar_proyectos`, `analizar_repositorio`, `consultar_licencia`, 
 ## Equipo
 
 Felvill · Emma [MIAU] · EmerPG · EEY TM
+
+### Reutilizacion inteligente (SPARI, experimental)
+
+En Inicio puedes activar o desactivar el perfil SPARI para cada proyecto nuevo. Con el perfil activo, OpenMeld orienta la investigacion por capacidades, registra decisiones de reutilizacion con evidencias y planifica el codigo faltante. No instala SPARI externamente ni reemplaza las revisiones de licencia, seguridad o pruebas. Ver [ADR-0027](docs/adr/0027-perfil-reutilizacion-spari.md) para alcance, pruebas y piloto A/B pendiente.
+### Trasplante de funcionalidades (experimental)
+
+Activa SPARI y Trasplante de funcionalidades al crear un proyecto. El perfil analiza dependencias, fija un contrato revisable, verifica el alcance y la procedencia de los cambios, y vincula la entrega a las pruebas realizadas. El flujo Docker de dos fuentes y el arranque independiente desde el ZIP fueron comprobados con fixtures controlados. Consulta [ADR-0028](docs/adr/0028-perfil-trasplante.md) para alcance y limites; el piloto con repositorios externos e IA real sigue pendiente.

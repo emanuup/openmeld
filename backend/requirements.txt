@@ -7,3 +7,4 @@ python-dotenv>=1.0
 mcp>=2.3,<3
 playwright>=1.50   # luego: python -m playwright install chromium
 pexpect>=4.9
+pywinpty>=2.0,<4; sys_platform == "win32"

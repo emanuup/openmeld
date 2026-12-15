@@ -7,10 +7,13 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import tempfile
 import time
 from pathlib import Path
 
-RAIZ = Path(os.getenv("OPENFORGE_SESIONES", "/tmp/openforge-sesiones"))
+RAIZ = Path(
+    os.getenv("OPENFORGE_SESIONES") or (Path(tempfile.gettempdir()) / "openforge-sesiones")
+).expanduser()
 TTL = int(os.getenv("OPENFORGE_SESION_TTL", str(2 * 3600)))
 MAX_SESIONES = int(os.getenv("OPENFORGE_MAX_SESIONES", "25"))
 RE_SESION = re.compile(r"^[A-Za-z0-9_-]{16,64}$")
@@ -30,9 +33,10 @@ def home(sid: str, proveedor: str) -> Path:
 
 def entorno(sid: str, proveedor: str) -> dict:
     """Entorno mínimo para el hijo: no hereda claves del servidor."""
+    from .proveedores.catalogo_cli import path_vigente
     h = home(sid, proveedor)
     return {
-        "PATH": os.environ.get("PATH", ""),
+        "PATH": path_vigente(),
         "HOME": str(h),
         "LANG": "C.UTF-8",
         "TERM": "dumb",

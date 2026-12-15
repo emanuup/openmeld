@@ -1,6 +1,47 @@
-# Secretos
+# Secretos y configuracion privada (solo las plantillas son publicables)
 .env
+.env.*
+*.env
 *.env.local
+.envrc
+!.env.example
+.npmrc
+*.dpapi
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+auth.json
+credentials.json
+.credentials.json
+token.json
+tokens.json
+secrets.json
+
+# Datos y sesiones locales de OpenMeld y herramientas de IA
+workspace/
+.openmeld/
+.openforge/
+.codex/
+.claude/
+.gemini/
+.ollama/
+.lmstudio/
+openforge-sesiones/
+openforge-data/
+cli-managed/
+credenciales/
+credentials/
+db.json
+db.tmp
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.log
 
 # Python
 .venv/

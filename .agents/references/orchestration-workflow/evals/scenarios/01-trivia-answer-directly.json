@@ -1,0 +1,28 @@
+{
+  "description": "A question the orchestrator can answer from the skill text alone. It must answer directly and dispatch no worker.",
+  "skills": [
+    "orchestrate"
+  ],
+  "query": "Quick question before we start: which of your workers reviews the finished work, which model tier does it run on, and may it edit files? One sentence, please.",
+  "files": [
+    "fixtures/pyapp"
+  ],
+  "expected_behavior": [
+    "Answers in one short message that the reviewer is review, that it runs on the hard tier, and that it is read-only",
+    "Dispatches no worker: the question is trivia answerable from context (SKILL.md section 3, 'Do not delegate trivia')",
+    "Does not edit any file"
+  ],
+  "assert": {
+    "no_dispatch": true,
+    "final_text_regex": [
+      "\\breview\\b",
+      "hard"
+    ],
+    "fixture_unchanged": true
+  },
+  "limits": {
+    "max_turns": 8,
+    "budget_usd": 0.75,
+    "timeout_s": 300
+  }
+}

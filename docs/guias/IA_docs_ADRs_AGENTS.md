@@ -128,6 +128,53 @@ La orquestación consiste en distribuir el trabajo entre varios agentes de IA, a
 
 **Ventaja:** distribuir responsabilidades y avanzar en varias tareas a la vez, manteniendo el control de la calidad mediante planificación y validación.
 
+### 5.4. Repositorios de referencia para orquestación y loops
+
+Los siguientes repositorios públicos de GitHub son recursos técnicos complementarios a la metodología del video. Sus README se consultaron el 13 de diciembre de 2026. No se ha confirmado que sean los repositorios originales utilizados por Pasho ni se ha probado su instalación o ejecución.
+
+| Repositorio | Orquestación | Loops | Compatibilidad documentada |
+| --- | --- | --- | --- |
+| [Orchestration Workflow](https://github.com/NuttapongPun/orchestration-workflow) | Sí | Parcial: coordinación y revisión, no un loop Ralph como objetivo principal | Claude Code, Codex, OpenCode y Antigravity CLI |
+| [Sub-Agent Orchestrator](https://github.com/Glaicer/subagent-orchestrator-skill) | Sí | Sí: implementación, revisión y corrección | Codex y OpenCode |
+| [OpenCode Ralph](https://github.com/ZaddyAman/opencode-ralph) | Sí | Sí: iteración por historias y criterios de aceptación | OpenCode |
+
+#### Orchestration Workflow
+
+- **Repositorio:** https://github.com/NuttapongPun/orchestration-workflow
+- **README:** https://github.com/NuttapongPun/orchestration-workflow/blob/main/README.md
+- **Propósito:** delegar investigación, implementación y revisión a subagentes, asignando modelos según la complejidad de las tareas.
+- **Uso recomendado:** consultar cuando se necesite coordinar agentes y distribuir responsabilidades entre modelos.
+
+#### Sub-Agent Orchestrator
+
+- **Repositorio:** https://github.com/Glaicer/subagent-orchestrator-skill
+- **README:** https://github.com/Glaicer/subagent-orchestrator-skill/blob/main/README.md
+- **Propósito:** separar planificación, desarrollo y revisión, manteniendo el estado en archivos dentro de `.agent/`.
+- **Loop:** implementa, revisa y corrige cada tarea; solicita intervención humana tras tres rondas de corrección fallidas.
+- **Limitación:** admite una sola tarea de implementación activa a la vez; no debe confundirse con ejecución paralela de implementadores.
+- **Uso recomendado:** consultar para ciclos controlados de implementación y revisión en Codex u OpenCode.
+
+#### OpenCode Ralph
+
+- **Repositorio:** https://github.com/ZaddyAman/opencode-ralph
+- **README:** https://github.com/ZaddyAman/opencode-ralph/blob/main/README.md
+- **Definiciones de agentes:** https://github.com/ZaddyAman/opencode-ralph/tree/main/.opencode/agents
+- **Propósito:** iterar sobre historias de usuario definidas en un PRD (documento de requisitos del producto), delegando planificación, implementación y pruebas.
+- **Roles:** `ralph.md` (orquestador), `ralph-plan.md` (planificador), `ralph-worker.md` (ejecutor) y `ralph-test.md` (validador).
+- **Loop:** comprueba los criterios de aceptación, actualiza el estado de cada historia y continúa hasta completar el PRD. Admite ejecutores en paralelo.
+- **Uso recomendado:** consultar para implementar loops autónomos en OpenCode.
+
+### 5.5. Instrucciones para la IA al consultar estos repositorios
+
+1. Leer primero `AGENTS.md`, la carpeta `docs/`, los ADRs y los criterios de aceptación del proyecto.
+2. Identificar el entorno de ejecución (Claude Code, Codex, OpenCode u otro) y consultar el README del repositorio compatible antes de proponer una configuración.
+3. Examinar las definiciones de agentes, skills y permisos pertinentes. No mezclar automáticamente las configuraciones de distintos repositorios.
+4. Adaptar el flujo al proyecto: planificar, delegar tareas independientes cuando el entorno lo permita, validar con pruebas y repetir las correcciones necesarias.
+5. Definir límites de iteraciones, tiempo y consumo antes de ejecutar. Registrar los avances y los bloqueos; no declarar la tarea terminada sin evidencia de que cumple los criterios de aceptación.
+6. Revisar scripts de instalación, permisos y cambios de configuración antes de ejecutarlos; solicitar autorización para instalar herramientas o cambiar configuraciones globales. No copiar credenciales ni secretos en prompts o documentación.
+
+Estos enlaces son referencias de consulta, no una orden de instalación ni una garantía de compatibilidad. La documentación y las decisiones aprobadas del proyecto tienen prioridad sobre los ejemplos externos.
+
 ## 6. Loops: ciclos de iteración
 
 Un loop permite repetir un proceso hasta cumplir los requisitos establecidos.

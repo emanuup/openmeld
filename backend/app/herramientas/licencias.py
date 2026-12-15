@@ -1,40 +1,40 @@
-"""Reglas de licencias: decide qué repositorios se pueden usar según su licencia y el uso que se les dará.
+"""Neutral, deterministic license screening. No classification of the user's purpose.
 
-Reglas deterministas (no las decide el modelo): así el resultado es explicable y no se inventa.
-
-- Uso comercial (por defecto): solo licencias permisivas o copyleft débil. GPL y AGPL se excluyen
-  porque obligarían a liberar el producto completo (AGPL, incluso solo por publicarlo en internet).
-- Uso personal: GPL y AGPL pasan con aviso, porque no se vende ni se distribuye el producto.
-- Licencia desconocida o ausente: siempre se excluye; sin permiso claro no se usa.
+Known licenses are eligible with their obligations. Unknown or unsupported licenses
+remain excluded; SPDX metadata is not a complete compliance audit.
 """
-
 PERMISIVAS = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "0BSD", "Unlicense", "CC0-1.0"}
-COPYLEFT_DEBIL = {"MPL-2.0", "LGPL-2.1", "LGPL-3.0", "EPL-2.0"}
+COPYLEFT_DEBIL = {"MPL-2.0", "LGPL-2.1", "LGPL-3.0", "EPL-2.0",
+                 "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0-only", "LGPL-3.0-or-later"}
+GPL = {f"GPL-{version}{sufijo}" for version in ("1.0", "2.0", "3.0")
+       for sufijo in ("", "-only", "-or-later")}
+AGPL = {"AGPL-3.0", "AGPL-3.0-only", "AGPL-3.0-or-later"}
 
 
-def revisar(modulo: dict, modo: str = "comercial") -> dict:
+def revisar(modulo: dict) -> dict:
     lic = modulo.get("licencia") or "NOASSERTION"
-    fuerte = lic.startswith("AGPL") or lic.startswith("GPL")
     if lic in PERMISIVAS:
-        veredicto, razon = "aprobada", f"{lic} es permisiva: se puede usar y vender, conservando el aviso de autor."
+        veredicto, razon = "aprobada", (
+            f"{lic}: licencia permisiva. Conserva los avisos y el texto de licencia cuando corresponda; "
+            "revisa también las licencias de las dependencias y otros recursos."
+        )
     elif lic in COPYLEFT_DEBIL:
         veredicto, razon = "con_aviso", (
-            f"{lic} permite usarla, pero si se modifica esa pieza hay que publicar sus cambios."
+            f"{lic}: copyleft limitado. Si distribuyes partes cubiertas o sus modificaciones, "
+            "respeta las obligaciones de código fuente, licencia y avisos según sus términos."
         )
-    elif fuerte and modo == "personal":
+    elif lic in GPL:
         veredicto, razon = "con_aviso", (
-            f"{lic}: para uso personal sí se puede. Si un día lo vendes o lo publicas como servicio, "
-            "tendrías que liberar el código completo."
+            f"{lic}: permite uso comercial y no comercial. Al distribuir una obra cubierta, "
+            "debes cumplir las condiciones GPL, incluida la disponibilidad del código fuente correspondiente."
         )
-    elif lic.startswith("AGPL"):
-        veredicto, razon = "excluida", (
-            f"{lic}: al publicar en internet habría que ofrecer el código fuente completo, y eso impide "
-            "venderlo. Se excluye en uso comercial; en uso personal sí se permite."
-        )
-    elif lic.startswith("GPL"):
-        veredicto, razon = "excluida", (
-            f"{lic}: obliga a liberar el producto completo bajo GPL. Se excluye en uso comercial."
+    elif lic in AGPL:
+        veredicto, razon = "con_aviso", (
+            f"{lic}: permite uso comercial y no comercial. Además de las condiciones de distribución, "
+            "una versión modificada que se use por red debe ofrecer el código fuente correspondiente a sus usuarios."
         )
     else:
-        veredicto, razon = "excluida", "Licencia desconocida o ausente: sin permiso claro no se usa."
+        veredicto, razon = "excluida", (
+            "Licencia ausente, desconocida o no revisada por OpenMeld: no se adapta automáticamente."
+        )
     return {**modulo, "veredicto": veredicto, "razon": razon}

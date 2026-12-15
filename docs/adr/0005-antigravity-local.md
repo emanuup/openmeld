@@ -1,0 +1,7 @@
+# ADR 0005: Antigravity CLI en Windows local
+
+Estado: propuesto. Se registra un adaptador específico de Antigravity (`agy`) que utiliza el protocolo ACP oficial para comprobar la sesión, incluso en versiones sin `agy login --status`. La autorización usa `agy acp --login` si no hay sesión nativa disponible. El usuario autoriza explícitamente el uso desde OpenMeld; el permiso pertenece a la sesión del navegador. Antigravity puede reutilizar el almacén nativo de Windows, por lo que no se leen ni copian tokens y desconectar OpenMeld jamás llama `agy logout`. La cuenta se cambia desde la CLI oficial. Solo se habilita en modo local con validación de origen y sesión. El directorio de ejecución es separado del proyecto; se solicita modo plan, sandbox, permisos estrictos y denegación de operaciones de archivos, comandos, web y MCP. No se afirma aislamiento fuerte del sistema. Para las llamadas se usa salida JSON con esquema Pydantic y se registra consumo informado. La CLI no garantiza un límite duro de tokens por llamada. Identidad de correo/workspace no implementada para este proveedor.
+
+Referencias: https://antigravity.google/docs/ide/extensions/acp/ ; https://antigravity.google/docs/cli/headless/ ; https://antigravity.google/docs/cli-permissions/ ; https://antigravity.google/docs/install/?tab=cli .
+
+No se modifican las otras herramientas, ni se instalan o actualizan automáticamente. Claude Code tiene restricciones oficiales sobre login de terceros: https://code.claude.com/docs/en/legal-and-compliance .

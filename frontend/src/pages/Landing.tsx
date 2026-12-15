@@ -9,38 +9,38 @@
  */
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Monitor } from "lucide-react";
+import { ArrowRight, Monitor } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Reveal } from "@/components/Reveal";
 import { SiteHeader, SiteFooter } from "@/components/SiteChrome";
 import "./Landing.css";
 
-const WIKI = "https://github.com/felipevillamil200/openmeld/wiki";
-const RELEASE = "https://github.com/felipevillamil200/openmeld/releases/tag/v0.1.0-alpha";
+
+
 const HERO =
   "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2200&q=85";
 
 const shots = [
   {
-    k: "01",
+    k: "TU IDEA",
     t: "Cuéntanos tu idea",
     d: "Describe con tus propias palabras qué quieres crear. No necesitas saber programar.",
-    src: "/shots/sistema-inicio.jpg",
-    alt: "OpenMeld inicio — composer tipo Codex",
+    src: "/shots/sistema-inicio-actual.jpg",
+    alt: "Interfaz actual de OpenMeld: describe tu idea, elige IA y configura el presupuesto opcional",
   },
   {
-    k: "02",
+    k: "TUS REQUISITOS",
     t: "Define lo que necesitas",
-    d: "Te hacemos algunas preguntas para entender tu negocio, tu marca y las funciones que buscas.",
-    src: "/shots/sistema-entrevista.jpg",
-    alt: "OpenMeld entrevista del proyecto",
+    d: "OpenMeld conversa contigo para entender tu idea y definir lo que tu aplicación debe hacer.",
+    src: "/shots/sistema-entrevista-actual.jpg",
+    alt: "Entrevista de OpenMeld con una pregunta y respuesta de ejemplo",
   },
   {
-    k: "03",
-    t: "Encuentra y elige una base",
-    d: "Comparamos proyectos existentes, sus posibilidades y permisos de uso. Tú decides con cuál continuar.",
-    src: "/shots/sistema-buscar.jpg",
-    alt: "OpenMeld búsqueda de bases",
+    k: "TUS FUENTES",
+    t: "Encuentra y elige qué reutilizar",
+    d: "Los agentes investigan y comparan repositorios según tus necesidades. Tú eliges las fuentes que quieres reutilizar.",
+    src: "/shots/sistema-buscar-actual.jpg",
+    alt: "Interfaz actual de diagnóstico de seguridad y selección de repositorios con datos de ejemplo",
   },
 ];
 
@@ -53,7 +53,7 @@ const deska = [
   },
   {
     t: "Licencias",
-    d: "Revisa los permisos de uso personal o comercial del software.",
+    d: "Revisa las licencias y sus obligaciones antes de elegir una base.",
     src: "/shots/deska-licencias.jpg",
     alt: "Panel OpenMeld licencias en Deska",
   },
@@ -104,10 +104,10 @@ export default function Landing() {
           <div className="oml-hero-inner oml-shell">
             <h1 id="oml-title">
               El mundo ya escribió el código.
-              <em>Ahora es tu turno de crear.</em>
+              <em>OpenMeld lo convierte en tu aplicación.</em>
             </h1>
             <p className="oml-lead">
-              Convierte tu idea en la base de una aplicación propia. OpenMeld encuentra software que ya existe y lo adapta a tus necesidades con inteligencia artificial, sin empezar desde cero.
+              Describe tu idea. Los agentes de OpenMeld encuentran software en GitHub, lo verifican, integran, prueban y corrigen para entregarte una aplicación comprobada, lista para usar.
             </p>
             <div className="oml-actions">
               <Btn to="/inicio">
@@ -115,17 +115,19 @@ export default function Landing() {
               </Btn>
               <a href="#sistema" className={buttonVariants({ size: "lg", variant: "secondary", className: "oml-cta" })}>Cómo funciona</a>
             </div>
-            <p className="oml-hero-note">No necesitas saber programar para empezar. Hoy puedes probar el flujo con tiendas en línea y páginas para cafeterías, restaurantes, servicios y más.</p>
+            <p className="oml-hero-note">Sin empezar desde cero. Tú eliges qué reutilizar; los agentes hacen el trabajo técnico. Versión alpha: entrega sujeta a las comprobaciones de cada proyecto.</p>
           </div>
         </section>
 
         <section className="oml-shell oml-section oml-purpose" aria-labelledby="purpose-title">
-          <Reveal><p className="oml-kicker">Tu idea. Tu herramienta. Tu negocio.</p><h2 id="purpose-title">Aprovecha lo que ya existe.</h2><p className="oml-section-lead">Las comunidades de código abierto comparten software que puede reutilizarse según sus licencias. OpenMeld te ayuda a encontrarlo, comprenderlo y adaptarlo antes de gastar tiempo y dinero creando todo de nuevo.</p></Reveal>
+          <Reveal><p className="oml-kicker">No reinventes. Ensambla.</p><h2 id="purpose-title">Más allá de generar código.</h2><p className="oml-section-lead">Antes de pedirle a la IA que escriba una aplicación desde cero, OpenMeld investiga qué partes ya existen. Reutiliza lo que encaja, genera solo lo necesario y comprueba el resultado. El objetivo: menos trabajo repetido y menos consumo innecesario de tokens.</p></Reveal>
           <div className="oml-purpose-grid">
-            <article><span>Para ti</span><h3>Una herramienta a tu medida.</h3><p>Adapta una aplicación para tus necesidades y reduce tu dependencia de otros servicios.</p></article>
-            <article><span>Para tu negocio</span><h3>Una base para tu propia marca.</h3><p>Empieza con una tienda o la página de tu negocio y explora qué puedes personalizar y comercializar según sus licencias.</p></article>
+            <article><span>Reutilización inteligente</span><h3>No vuelvas a resolver lo resuelto.</h3><p>Los agentes investigan GitHub y evalúan componentes según tus requisitos, no solo por su popularidad.</p></article>
+            <article><span>Autonomía</span><h3>Tu idea, no tu trabajo de programación.</h3><p>Los agentes integran, prueban y corrigen dentro del alcance autorizado, sin pedirte que supervises cada cambio.</p></article>
+            <article><span>Seguridad</span><h3>Verificar antes de ejecutar.</h3><p>Revisión de licencias, fuentes y dependencias, construcción aislada y bloqueo ante riesgos no resueltos.</p></article>
+            <article><span>Transparencia</span><h3>El resultado y sus evidencias.</h3><p>Cuando se comprueban los requisitos, recibes acceso a la aplicación, su código fuente y el informe de ejecución.</p></article>
           </div>
-          <p className="oml-section-lead">El prototipo actual arma tiendas en línea y páginas para negocios locales. Sistemas de pedidos, viajes y otras herramientas son parte de nuestra visión futura.</p>
+          <p className="oml-section-lead">El sistema actual se centra en aplicaciones web y reutilización compatible con sus capacidades. El piloto integral y la medición del ahorro de tokens están pendientes; no prometemos un ahorro fijo ni compatibilidad universal.</p>
           <Link to="/nosotros" className="oml-codex-cta">Conoce nuestra visión <ArrowRight size={16}/></Link>
         </section>
 
@@ -136,7 +138,7 @@ export default function Landing() {
               <p className="oml-kicker">Comienza con una idea</p>
               <h2 id="codex-title">¿Qué quieres construir hoy?</h2>
               <p className="oml-section-lead">
-                Escribe lo que necesitas, por ejemplo: una tienda en línea para vender tu café. Te guiamos paso a paso para encontrar una solución.
+                Una herramienta para tu negocio, un inventario o una aplicación web. Describe tu necesidad y confirma los requisitos; los agentes se ocupan de investigar las soluciones compatibles.
               </p>
             </Reveal>
             <Reveal delay={80}>
@@ -148,7 +150,7 @@ export default function Landing() {
                     <i />
                     <span>openmeld · inicio</span>
                   </span>
-                  <img src="/shots/sistema-inicio.jpg" alt="Composer OpenMeld en uso" />
+                  <img src="/shots/sistema-inicio-actual.jpg" alt="Interfaz actual de inicio de OpenMeld" />
                 </Link>
                 <Link to="/inicio" className="oml-codex-cta">
                   Empezar mi proyecto <ArrowRight size={16} aria-hidden="true" />
@@ -162,14 +164,15 @@ export default function Landing() {
         <section id="sistema" className="oml-shell oml-section">
           <Reveal>
             <p className="oml-kicker">Así se usa</p>
-            <h2>De tu idea a una base funcional.</h2><p className="oml-section-lead">Descubre, selecciona, ensambla, valida y decide. Tú mantienes el control del proceso.</p>
+            <h2>De tu idea a una aplicación comprobada.</h2><p className="oml-section-lead">Ocho etapas, una sola misión: convertir software existente en una solución que cumpla tus requisitos. Tú tomas las decisiones importantes; los agentes realizan el trabajo técnico.</p>
           </Reveal>
           <div className="oml-flow">
             {shots.map((s, i) => (
               <Reveal key={s.k} delay={i * 70}>
                 <article className="oml-flow-item">
-                  <figure>
+                  <figure className={s.k !== "TU IDEA" ? "oml-demo-shot" : undefined}>
                     <img src={s.src} alt={s.alt} loading="lazy" decoding="async" />
+                    {s.k !== "TU IDEA" && <figcaption>Interfaz actual · Datos de ejemplo</figcaption>}
                   </figure>
                   <div className="oml-flow-copy">
                     <span>{s.k}</span>
@@ -180,9 +183,33 @@ export default function Landing() {
               </Reveal>
             ))}
           </div>
-          <div className="oml-purpose-grid oml-next-steps"><article><span>04</span><h3>Adaptamos la solución</h3><p>Los agentes personalizan y configuran la base elegida, sin modificar el proyecto original.</p></article><article><span>05</span><h3>Comprueba y decide</h3><p>Revisa las pruebas, abre la vista previa y descarga tu proyecto cuando esté disponible. Decide qué mejorar o desarrollar después.</p></article></div>
-          <p className="oml-section-lead">Un prototipo probado no garantiza que esté listo para producción. Mostramos los resultados y los pendientes para que puedas decidir con información.</p>
-          <a href={WIKI} target="_blank" rel="noreferrer" className="oml-codex-cta">Lee nuestra filosofía <ArrowUpRight size={16}/></a>
+          <div className="oml-workflow" aria-labelledby="workflow-title">
+            <h3 id="workflow-title">Así trabajan los agentes de OpenMeld</h3>
+            <ol className="oml-purpose-grid oml-next-steps">
+              {[
+                ["01", "Te entiende", "OpenMeld te hace preguntas para entender y confirmar lo que necesitas."],
+                ["02", "Busca lo que ya existe", "Investiga soluciones y código reutilizable en GitHub."],
+                ["03", "Califica", "Evalúa cobertura, arquitectura, compatibilidad y licencias."],
+                ["04", "Verificador", "Analiza riesgos en fuentes y dependencias antes de construir."],
+                ["05", "Eliges", "Tú decides qué repositorios utilizar."],
+                ["06", "Orquestación", "Los agentes preparan el plan y coordinan el trabajo."],
+                ["07", "Construye e integra", "Reutilizan, adaptan y conectan los componentes compatibles."],
+                ["08", "Lo prueba como cliente", "Ejecutan pruebas E2E, corrigen defectos y repiten las comprobaciones."]
+              ].map(([n,t,d])=><li key={n}><article><span>{n}</span><h3>{t}</h3><p>{d}</p></article></li>)}
+            </ol>
+          </div>
+          <div className="oml-delivery">
+            <p className="oml-kicker">El resultado que importa</p>
+            <h2>Una aplicación para usar. No una lista de tareas por terminar.</h2>
+            <p className="oml-section-lead">Cuando los requisitos superan las comprobaciones requeridas, OpenMeld habilita la entrega. Si hay un bloqueo, conserva el avance y explica qué falta, sin presentar una aplicación incompleta como terminada.</p>
+            <div className="oml-purpose-grid">
+              <article><span>01 · Aplicación</span><h3>Abre tu solución</h3><p>Accede al resultado comprobado desde el entorno disponible.</p></article>
+              <article><span>02 · Código e informe</span><h3>Conserva lo que construimos</h3><p>Obtén el código fuente y consulta las evidencias, licencias, pruebas y consumo de IA.</p></article>
+            </div>
+            <Btn to="/inicio">Crear mi proyecto <ArrowRight aria-hidden="true" /></Btn>
+          </div>
+          <p className="oml-section-lead">OpenMeld está en alpha. Una entrega comprobada dentro de su alcance no equivale a una certificación de seguridad ni de producción.</p>
+
         </section>
 
         {/* 4 · Deska */}
@@ -216,16 +243,14 @@ export default function Landing() {
                   <p className="oml-kicker">Escritorio</p>
                   <h2>OpenMeld en tu computadora.</h2>
                   <p>
-                    El proyecto también cuenta con una aplicación de escritorio para ejecutar el sistema localmente. Consulta la publicación alpha y sus archivos disponibles en GitHub.
+                    Próximamente, podrás instalar OpenMeld en Windows. Estamos preparando el instalador y sus pruebas.
                   </p>
                 </div>
                 <div className="oml-actions">
-                  <Btn href={RELEASE}>
-                    <Monitor aria-hidden="true" /> Ver versión alpha <ArrowUpRight aria-hidden="true" />
+                  <Btn to="/descargar">
+                    <Monitor aria-hidden="true" /> Próximamente en Windows <ArrowRight aria-hidden="true" />
                   </Btn>
-                  <Btn to="/inicio" variant="secondary">
-                    Usar en el navegador
-                  </Btn>
+
                 </div>
               </div>
             </Reveal>

@@ -1,109 +1,155 @@
-"""Prueba funcional en un navegador real (Playwright + Chromium, sin ventana).
-
-Abre la vista previa como lo haría un cliente: la página carga sin errores de JavaScript, se ve el
-nombre del negocio, se puede entrar a un producto y se intenta agregarlo al carrito. Guarda una captura.
-Si Playwright no está instalado, la prueba sale como «omitida».
-"""
-import re
+"""Real browser smoke, component checks and explicitly approved acceptance tests."""
 import time
 from pathlib import Path
-
-CARRITO = re.compile(r"agregar al carrito|añadir al carrito|add to cart|comprar", re.I)
+from . import interacciones
 
 
 def disponible() -> bool:
     try:
-        import playwright.async_api  # noqa: F401
+        import playwright.async_api
         return True
     except ImportError:
         return False
 
 
-_JS_CERRAR = """() => {
-  // Capa fija que tapa el centro de la pantalla = anuncio emergente o diálogo
-  const centro = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
-  const capa = centro && centro.closest('[role=dialog], [aria-modal=true], .fixed, [style*="position: fixed"]');
-  if (!capa || capa.getBoundingClientRect().width < innerWidth * 0.5) return 'sin emergente';
-  // 1) su botón de cerrar: pequeño, clicable y con icono o «×»
-  const candidatos = [...capa.querySelectorAll('button, [role=button], [aria-label], svg, span, div')].filter(el => {
-    const r = el.getBoundingClientRect(), t = (el.getAttribute('aria-label') || el.textContent || '').trim();
-    return r.width > 0 && r.width < 64 && r.height < 64 &&
-      (/^(×|x|✕|cerrar|close)$/i.test(t) || getComputedStyle(el).cursor === 'pointer' || el.tagName === 'svg');
-  });
-  const boton = candidatos.find(el => getComputedStyle(el).cursor === 'pointer') || candidatos[0];
-  if (boton) { (boton.closest('button,[role=button]') || boton).dispatchEvent(new MouseEvent('click', {bubbles: true})); return 'botón'; }
-  // 2) clic en el fondo oscuro, fuera del contenido
-  capa.dispatchEvent(new MouseEvent('click', {bubbles: true}));
-  return 'fondo';
-}"""
-
-
-async def _cerrar_emergentes(pagina) -> None:
-    """Un cliente cierra el anuncio emergente antes de navegar: Escape y, si sigue, su botón de cerrar."""
-    await pagina.keyboard.press("Escape")
-    for _ in range(2):
-        if await pagina.evaluate(_JS_CERRAR) == "sin emergente":
-            return
-        await pagina.wait_for_timeout(500)
-
-
 async def probar(url: str, nombre_negocio: str, captura: Path) -> dict:
-    from playwright.async_api import Error as PWError
+    """Neutral smoke test. Business journeys belong to the confirmed requirements."""
     from playwright.async_api import async_playwright
-
-    inicio = time.monotonic()
-    pasos, errores = [], []
+    inicio=time.monotonic()
+    estado="fallo"
+    detalle="La vista previa no se pudo comprobar."
     try:
         async with async_playwright() as pw:
-            navegador = await pw.chromium.launch()
-            pagina = await navegador.new_page(viewport={"width": 1280, "height": 800})
-            pagina.on("pageerror", lambda e: errores.append(str(e)[:160]))
-            respuesta = await pagina.goto(url, wait_until="networkidle", timeout=30_000)
-            texto = await pagina.inner_text("body")
-            pasos.append(("abre la página", bool(respuesta and respuesta.ok)))
-            pasos.append((f"se ve «{nombre_negocio}»", nombre_negocio.lower() in texto.lower()))
-            await _cerrar_emergentes(pagina)
-            captura.parent.mkdir(parents=True, exist_ok=True)
-            await pagina.screenshot(path=str(captura))
+            browser=await pw.chromium.launch()
+            try:
+                ctx=await interacciones.contexto(browser,url)
+                page,errores=await interacciones.abrir(ctx,url)
+                await page.locator("body").wait_for(state="visible",timeout=8000)
+                captura.parent.mkdir(parents=True,exist_ok=True)
+                await page.screenshot(path=str(captura))
+                if not errores:
+                    estado="ok"
+                    detalle="La página abre y su cuerpo es visible; no se observaron errores de JavaScript durante esta prueba de humo."
+                else:detalle="Se observaron errores de JavaScript durante la apertura."
+            finally:await browser.close()
+    except Exception:
+        pass
+    return {"id":"navegador","nombre":"Apertura en navegador","categoria":"Pruebas","herramienta":"Playwright (Chromium)",
+            "estado":estado,"detalle":detalle,"segundos":round(time.monotonic()-inicio)}
 
-            enlace = pagina.locator("a[href*='/product/'], a[href*='/products/']").first
-            if await enlace.count():
-                await enlace.click(timeout=8_000)
-                await pagina.wait_for_load_state("networkidle", timeout=15_000)
-                pasos.append(("abre un producto", "/product" in pagina.url))
-                boton = None
-                for _ in range(16):  # la página del producto carga sus datos después de navegar
-                    for b in await pagina.locator("button:visible, [role=button]:visible").all():
-                        etiqueta = " ".join(filter(None, [await b.get_attribute("title"),
-                                                          await b.get_attribute("aria-label"), await b.inner_text()]))
-                        if CARRITO.search(etiqueta):
-                            boton = b
-                            break
-                    if boton is not None:
-                        break
-                    await pagina.wait_for_timeout(500)
-                if boton is not None:
-                    await _cerrar_emergentes(pagina)
-                    antes = await pagina.inner_text("body")
-                    await boton.click(timeout=8_000)
-                    await pagina.wait_for_timeout(800)
-                    pasos.append(("pulsa agregar al carrito y la página responde", await pagina.inner_text("body") != antes))
-                else:
-                    pasos.append(("encuentra el botón de carrito", False))
+
+async def probar_componentes(url: str, tags: list[str]) -> dict:
+    """Verify the declared DOM integration, not the user's entire business logic."""
+    import asyncio
+    from urllib.parse import urlsplit
+    inicio=time.monotonic()
+    estado="fallo"
+    detalle="No se pudo comprobar la integración en el navegador."
+    if disponible():
+        from playwright.async_api import async_playwright
+        ejecutada=False
+        try:
+            async with async_playwright() as pw:
+                browser=await pw.chromium.launch()
+                try:
+                    ctx=await interacciones.contexto(browser,url)
+                    page=await ctx.new_page()
+                    errores=[]
+                    page.on("pageerror",lambda _:errores.append(True))
+                    r=await page.goto(url,wait_until="domcontentloaded",timeout=30000)
+                    await page.wait_for_function(
+                        "(tags) => tags.every(t => customElements.get(t) && document.querySelector(t)?.getBoundingClientRect().height > 0)",
+                        arg=tags,timeout=12000)
+                    if r and r.ok and not errores:
+                        estado="ok"
+                        detalle=f"{len(tags)} componentes registrados y visibles en la misma página."
+                finally:
+                    await browser.close()
+        except Exception:
+            pass
+    return {"id":"integracion","nombre":"Integración de componentes","categoria":"Pruebas",
+        "herramienta":"Playwright","estado":estado,"detalle":detalle,"segundos":round(time.monotonic()-inicio)}
+
+def requiere_prueba_especifica(criterio):
+    import re,unicodedata
+    criterio=unicodedata.normalize("NFKD",criterio.lower()).encode("ascii","ignore").decode()
+    return bool(re.search(r"\b(api|sso|oauth|oidc|jwt|token|tokens|autenticacion|autenticar|login|sesion|sesiones|seguridad|seguro|privacidad|permisos|roles|contrasena|base de datos|persistencia|persistir|guardar|guardado|pago|pagos|backend|servidor|cifrado|integracion externa|sincronizacion|disponibilidad|tiempo real|chatbot|inteligencia artificial)\b",criterio))
+
+
+async def probar_historias(url: str, historias: list[dict], datos_verificados=None) -> list[dict]:
+    """Run only explicit, approved browser checks, never model-generated JS or selectors."""
+    from urllib.parse import urlsplit
+    resultados=[]
+    for h in historias:
+        r={"criterio":h["criterio"],"estado":"pendiente_revision","evidencia":"No hay comprobación automática aprobada para este requisito."}
+        resultados.append(r)
+        prueba=h.get("comprobacion")
+        # A visible label cannot establish auth, persistence, privacy, or network integrations.
+        import re,unicodedata
+        criterio=unicodedata.normalize("NFKD",h["criterio"].lower()).encode("ascii","ignore").decode()
+        if prueba and prueba.get("tipo")=="crud_api":
+            evidencia=(datos_verificados or {}).get("crud_api") if isinstance(datos_verificados,dict) else None
+            if evidencia and prueba.get("texto")==evidencia.get("ruta"):
+                r["evidencia"]="CRUD HTTP real superado; falta verificar cobertura del criterio completo."
+            continue
+        if prueba and prueba.get("tipo")=="dato_persistente":
+            coleccion=prueba.get("coleccion")
+            # A generic persistence probe only proves this exact technical claim.
+            # Never substitute it for a broader business requirement.
+            esperado=f"guardar el registro {coleccion} tras reiniciar"
+            if criterio.strip().rstrip(".")==esperado and h.get("estado") in ("revisada","verificada","pendiente_revision") and coleccion in (datos_verificados or []):
+                r.update(estado="verificada",evidencia="API local: lectura, escritura, esquema inválido rechazado y dato conservado después de reiniciar Docker.")
             else:
-                # Página de negocio sin catálogo (cafetería, servicios…): se revisa que su menú lleve a secciones.
-                internos = await pagina.locator("a[href^='#'], a[href^='/']").count()
-                pasos.append(("página sin catálogo: el menú tiene enlaces a sus secciones", internos > 0))
-            await navegador.close()
-    except PWError as exc:
-        pasos.append((f"navegador: {str(exc).splitlines()[0][:120]}", False))
-
-    pasos.append(("sin errores de JavaScript", not errores))
-    criticos_ok = all(ok for nombre, ok in pasos[:2]) and not errores
-    estado = "ok" if all(ok for _, ok in pasos) else ("aviso" if criticos_ok else "fallo")
-    detalle = " · ".join(f"{'✓' if ok else '✗'} {n}" for n, ok in pasos)
-    if errores:
-        detalle += f" ({errores[0]})"
-    return {"id": "navegador", "nombre": "Recorrido de un cliente", "categoria": "Pruebas",
-            "herramienta": "Playwright (Chromium)", "estado": estado, "detalle": detalle,
-            "segundos": round(time.monotonic() - inicio)}
+                r["evidencia"]="El contrato de datos no demuestra este requisito completo."
+            continue
+        if requiere_prueba_especifica(criterio):
+            r["evidencia"]="Este requisito necesita una prueba funcional específica; ver un texto no basta."
+            continue
+        if not prueba or h.get("estado") not in ("revisada","verificada","pendiente_revision"):
+            continue
+        if not disponible():
+            r["evidencia"]="Navegador no disponible; no se ejecutó la comprobación."
+            continue
+        from playwright.async_api import async_playwright
+        ejecutada=False
+        try:
+            async with async_playwright() as pw:
+                browser=await pw.chromium.launch()
+                try:
+                    ctx=await interacciones.contexto(browser,url,datos_verificados or ())
+                    page=await ctx.new_page()
+                    errores=[]
+                    page.on("pageerror",lambda _:errores.append(True))
+                    respuesta=await page.goto(url,wait_until="domcontentloaded",timeout=30000)
+                    if not respuesta or not respuesta.ok:
+                        raise ValueError("Vista previa no disponible.")
+                    ejecutada=True
+                    if prueba["tipo"]=="recorrido":
+                        pasos=interacciones.validar_recorrido([interacciones.Paso.model_validate(p) for p in prueba.get("pasos",[])])
+                        await page.close()
+                        ok,hechos=await interacciones.recorrido(ctx,url,pasos)
+                        r["pasos"]=hechos
+                        if not ok:
+                            fallido=hechos[-1]
+                            r.update(estado="fallida",evidencia=f"Playwright: paso {fallido['paso']} ({fallido['accion']} — {fallido['nombre']}) no superado.")
+                        else:
+                            r.update(estado="verificada",evidencia=f"Playwright: recorrido aprobado, {len(hechos)} pasos ejecutados y transición comprobada.")
+                    else:
+                        if prueba["tipo"] not in ("texto_visible","boton_y_texto"):
+                            raise ValueError("Tipo de prueba desconocido.")
+                        esperado=page.get_by_text(prueba["texto"],exact=True)
+                        if prueba["tipo"]=="boton_y_texto":
+                            if any([await e.is_visible() for e in await esperado.all()]):
+                                raise ValueError("El texto ya estaba visible antes de la interacción.")
+                            boton=page.get_by_role("button",name=prueba["boton"],exact=True)
+                            await boton.click(timeout=8000)
+                        await esperado.wait_for(state="visible",timeout=8000)
+                        if not respuesta or not respuesta.ok or errores:
+                            raise ValueError("La página tuvo errores.")
+                        r.update(estado="verificada",evidencia="Playwright: comprobación aprobada ejecutada y texto esperado visible.")
+                finally:
+                    await browser.close()
+        except Exception:
+            r["estado"]="fallida" if ejecutada else "pendiente_revision"
+            r["evidencia"]="La comprobación no pasó; revisa la interacción o el requisito." if ejecutada else "No se pudo abrir la vista previa para comprobar este requisito."
+    return resultados

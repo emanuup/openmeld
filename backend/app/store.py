@@ -71,6 +71,14 @@ def load() -> None:
                     _db["projects"][fila["id"]] = fila["documento"]
         except httpx.HTTPError as exc:
             log.warning("No se pudieron leer los proyectos de Supabase: %s", exc)
+    # In-memory schema migration: preserve recorded usage, remove historical
+    # mandatory ceilings. Persist on the next normal project write.
+    from .ia import normalizar_uso
+    for p in _db["projects"].values():
+        if isinstance(p.get("uso"),dict):normalizar_uso(p["uso"])
+        # Historical blocking results remain historical; offer a fresh stage-4 review.
+        if p.get("status")=="esperando_aprobacion" and p.get("proteccion_fuentes") and not (p.get("plan_integracion") or {}).get("aprobado") and any(r.get("nombre")=="GuardDog" and r.get("estado")=="bloqueado" for c in p.get("candidatos",[]) for r in (c.get("seguridad") or {}).get("pruebas",[])):
+            p["proteccion_reintento"]=True
 
 
 def _save() -> None:
@@ -100,6 +108,9 @@ def _documento_publico(project: dict) -> dict:
     """Copia sin la clave conexion (id de sesión): no debe ir a Supabase."""
     doc = json.loads(json.dumps(project, ensure_ascii=False))
     doc.pop("conexion", None)
+    doc.pop("estado_investigacion",None) # Local checkpoint with remote excerpts.
+    doc.pop("estado_calificacion",None)
+    doc.pop("estado_planificacion",None)
     return doc
 
 
@@ -108,10 +119,20 @@ def _copiar(project: dict) -> None:
         return
     doc = _documento_publico(project)
     fila = {"id": project["id"], "descripcion": project.get("descripcion", ""), "categoria": project.get("categoria"),
-            "modo": project.get("modo", "comercial"), "status": project.get("status", "trabajando"),
+            "status": project.get("status", "trabajando"),
             "error": project.get("error"), "uso_tokens": project.get("uso") or {},
             "documento": doc}
     _en_segundo_plano(_supabase("POST", "projects", fila, "resolution=merge-duplicates,return=minimal"))
+
+
+def proyectos_interrumpidos():
+    return [p for p in _db["projects"].values() if p.get("status")=="trabajando" and p.get("etapa_orquestacion") in ("plan","construccion","proteccion","entrevista","investigacion")]
+
+
+def proyectos_sesion(sid: str) -> list[dict]:
+    """Only local projects still bound to this exact browser session."""
+    return [p for p in _db["projects"].values()
+            if (p.get("conexion") or {}).get("sesion") == sid]
 
 
 def get_project(project_id: str) -> dict | None:
@@ -166,3 +187,51 @@ async def mutate(project_id: str, fn) -> Any:
         _save()
         _copiar(_db["projects"][project_id])
         return result
+
+class EliminacionOcupada(Exception):
+    pass
+
+
+async def eliminar_proyecto(pid: str, sid: str, despliegues_activos: set[str] | None = None) -> None:
+    """Delete persistent record and managed artifacts; serialize against writers."""
+    from . import workspace
+    workspace._id(pid)
+    async with _lock:
+        p = _db["projects"].get(pid)
+        if not p or (p.get("conexion") or {}).get("sesion") != sid:
+            raise KeyError(pid)
+        if p.get("status") in ("trabajando", "eliminando") or (despliegues_activos is not None and pid in despliegues_activos):
+            raise EliminacionOcupada("El proyecto está en proceso. Actualiza el historial cuando termine.")
+        anterior = p.get("status")
+        p["status"] = "eliminando"
+        slugs = {k:v for k,v in _db["slugs"].items() if v == pid}
+        try:
+            from . import runtime_local
+            await asyncio.to_thread(runtime_local.detener,pid)
+            from . import runtime_multiservicio,runtime_docker
+            await asyncio.to_thread(runtime_multiservicio.detener,pid,eliminar=True)
+            await asyncio.to_thread(runtime_docker.detener,pid,True)
+            # Drain pending copies before deleting the row, otherwise a delayed
+            # upsert could recreate the project. Foreign keys cascade its events.
+            if usa_supabase():
+                if _pendientes:
+                    await asyncio.gather(*list(_pendientes), return_exceptions=True)
+                async with httpx.AsyncClient(timeout=20) as c:
+                    r = await c.delete(f"{SUPABASE_URL}/rest/v1/projects",
+                                       params={"id": f"eq.{pid}"}, headers=_cabeceras({"Prefer":"return=minimal"}))
+                    r.raise_for_status()
+                    r = await c.get(f"{SUPABASE_URL}/rest/v1/projects",
+                                    params={"id":f"eq.{pid}","select":"id"}, headers=_cabeceras())
+                    r.raise_for_status()
+                    if r.json():
+                        raise OSError("No se confirmó el borrado de la copia remota.")
+            await asyncio.to_thread(workspace.eliminar, pid)
+            _db["projects"].pop(pid)
+            for slug in slugs:
+                _db["slugs"].pop(slug, None)
+            _save()
+        except BaseException:
+            p["status"] = anterior
+            _db["projects"][pid] = p
+            _db["slugs"].update(slugs)
+            raise

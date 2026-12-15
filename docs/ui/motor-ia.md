@@ -1,0 +1,7 @@
+# Selector y ficha del motor de IA
+
+El botón de motor del composer abre una ficha con el estado actual y permite elegir cuentas ya conectadas, además de Prueba. Configurar IA mantiene el catálogo completo. Las claves API muestran el modelo y tipo de guardado, nunca la clave. Las CLI muestran correo, workspace y plan solo cuando los informa el proveedor. No se asume que la cuenta de OpenMeld es la cuenta habitual de Windows. Cambiar cuenta solicita confirmación y desconecta exclusivamente la sesión de OpenMeld antes de autorizar otra.
+
+Codex local: consulta bajo demanda mediante app-server `account/read` (sin forzar renovación) y `accountSession/list` opcional si la versión lo soporta. Se devuelve exclusivamente metadata de identidad, sin IDs de sesiones, tokens ni ruta privada. El directorio se describe como carpeta aislada; la ruta completa no se devuelve porque contiene el identificador de sesión. El endpoint se limita a modo local y exige X-Sesion. No se inicia sesión automáticamente ni se ejecuta una inferencia para consultar datos. Versiones incompatibles y otros adaptadores pueden no devolver información de identidad. La sesión se verifica mediante el mecanismo existente. Para servicios comerciales/hosted se requiere una integración de autenticación apropiada, no reutilizar este flujo local de Codex.
+
+Referencia: https://learn.chatgpt.com/docs/app-server y https://github.com/openai/codex/blob/main/codex-rs/app-server/README.md.

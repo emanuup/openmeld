@@ -31,16 +31,17 @@ def _get_client():
     return _client
 
 
-async def estructurado(system: str, prompt: str, schema: type[T], max_tokens: int):
+async def estructurado(system: str, prompt: str, schema: type[T], max_tokens: int, *, clave: str | None = None, modelo: str | None = None):
     """Devuelve (objeto, tokens_entrada, tokens_salida). Lanza RuntimeError si no hay respuesta útil."""
     import anthropic
 
     extra = {}
-    if os.getenv("OPENFORGE_RESPALDO_SERVIDOR", "1") == "1":
+    if clave is None and os.getenv("OPENFORGE_RESPALDO_SERVIDOR", "1") == "1":
         extra = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
     try:
-        r = await _get_client().beta.messages.parse(
-            model=MODELO,
+        client = anthropic.AsyncAnthropic(api_key=clave, auth_token=None, timeout=30, max_retries=0) if clave else _get_client()
+        r = await client.beta.messages.parse(
+            model=modelo or MODELO,
             max_tokens=max_tokens,
             system=system,
             messages=[{"role": "user", "content": prompt}],

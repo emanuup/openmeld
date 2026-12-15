@@ -14,9 +14,12 @@ extraResources:
   - from: ../backend
     to: backend
     filter:
-      - "**/*"
+      # Include only runtime source and dependency declarations.
+      - "app/**/*.py"
+      - "app/categorias/*.json"
+      - "requirements.txt"
+      - "mcp_server.py"
       - "!**/__pycache__/**"
-      - "!**/.venv/**"
       - "!**/data/**"
   - from: ../frontend/dist
     to: frontend-dist
@@ -43,5 +46,5 @@ linux:
     - AppImage
     - deb
   category: Development
-  maintainer: OpenMeld <emersonrodriguez1455@gmail.com>
+  maintainer: OpenMeld <107573150+felipevillamil200@users.noreply.github.com>
   artifactName: OpenMeld-${version}-linux.${ext}
