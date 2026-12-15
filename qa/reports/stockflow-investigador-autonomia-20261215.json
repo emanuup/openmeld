@@ -1,0 +1,59 @@
+{
+  "fecha": "2026-12-15",
+  "alcance": "Diagnóstico de etapa 2, corrección de autonomía SPARI y reproducción aislada. No es un piloto autónomo completo.",
+  "caso": "StockFlow — inventario y ventas",
+  "motor": "antigravity / gemini-4-hydrogen-medium",
+  "requisitos_confirmados": 6,
+  "perfil": {
+    "spari": true,
+    "trasplante": true
+  },
+  "incidente": {
+    "estado": "investigación detenida por el usuario",
+    "respuestas_validas_ia": 7,
+    "operaciones_registradas": 34,
+    "segundos_ia_y_adaptador": 220.188,
+    "tokens_entrada_registrados": 117562,
+    "tokens_salida_registrados": 33683,
+    "tokens_totales_registrados": 151245,
+    "consultas_github_ejecutadas": 0,
+    "peticiones_http": 0,
+    "repositorios": 0,
+    "archivos_inspeccionados": 0
+  },
+  "causa": "La validación de búsqueda exigía capacidad literal confirmada, pregunta de decisión y condición de cierre aunque el esquema de respuesta admitía campos opcionales. Se registró una capacidad vacía. Las solicitudes quedaron rechazadas antes de consultar GitHub.",
+  "correccion": {
+    "busqueda": "Las notas SPARI son opcionales; la IA decide las consultas, pertinencia y cierre.",
+    "cobertura": "Las etiquetas de capacidad no confirmadas se omiten; no acreditan cobertura.",
+    "bucle": "Una oportunidad de corrección; dos turnos consecutivos íntegramente rechazados sin progreso detienen la repetición, conservando el checkpoint.",
+    "seguridad": "Se conservan comprobación de referencias, alcance autorizado y controles posteriores."
+  },
+  "regresion": {
+    "tipo": "respuestas IA controladas, herramientas según cada prueba",
+    "ejecuciones_superadas": 9,
+    "ejecuciones_totales": 9,
+    "consultas_antes_rechazadas_reproducidas": 6,
+    "archivos": [
+      "backend/tests/test_investigador_libertad_spari.py",
+      "backend/tests/test_investigador_autonomo.py",
+      "backend/tests/test_investigador_lotes.py",
+      "backend/tests/test_investigador_v3.py",
+      "backend/tests/test_investigation_alternatives.py",
+      "backend/tests/test_spari.py",
+      "backend/tests/test_spari.py --trasplante",
+      "backend/tests/test_antigravity_esquemas_etapas.py",
+      "backend/tests/test_rutas_ia_aisladas.py"
+    ]
+  },
+  "reproduccion_github": {
+    "tipo": "decisión guardada reproducida con GitHub real; sin nueva inferencia",
+    "consulta": "punto de venta inventario",
+    "peticiones_http": 1,
+    "operaciones_github": 1,
+    "consultas_ejecutadas": 1,
+    "consultas_fallidas": 0,
+    "candidatos": 10,
+    "evaluados": 0
+  },
+  "limites": "No se ha reanudado el proyecto para completar la investigación autónoma. Los diez candidatos no son fuentes aprobadas. No se certifica la compatibilidad universal ni una entrega StockFlow. No se consumió nueva cuota de IA durante la reproducción."
+}

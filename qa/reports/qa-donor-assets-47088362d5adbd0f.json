@@ -1,0 +1,182 @@
+{
+  "scope": "real_local_selected_fixture_assets",
+  "no_paid_ai": true,
+  "security_scanners": "real",
+  "source_archives": "synthetic fixtures",
+  "assets": [
+    {
+      "ruta": "assets/tile.png",
+      "sha256": "97a3a410c9bca540512251c37ce63982edccbed54c6f2e1d06ec717b9f753e29",
+      "bytes": 73,
+      "formato": "png",
+      "ancho": 2,
+      "alto": 2,
+      "repo": "fixture/donor",
+      "destino": "assets/tile.png",
+      "commit": "2222222222222222222222222222222222222222",
+      "archivo_sha256": "5a2c20e7e114805fe30c1a0ad3720d2f54a9fcca3eb9a502c1de92088dd36ed7",
+      "licencia": "MIT",
+      "avisos": {
+        "LICENSE": "c456fe96d86be9c097080604ee63b4355aa09ca822dd1771e85a9128a5b8cff6"
+      }
+    },
+    {
+      "ruta": "assets/tone.wav",
+      "sha256": "c726d333dd159a31423f3480dbb1c5c4a9dfcd30efe1f7e12ade390dc92e8908",
+      "bytes": 1644,
+      "formato": "wav",
+      "canales": 1,
+      "muestras": 800,
+      "frecuencia": 8000,
+      "repo": "fixture/donor",
+      "destino": "assets/tone.wav",
+      "commit": "2222222222222222222222222222222222222222",
+      "archivo_sha256": "5a2c20e7e114805fe30c1a0ad3720d2f54a9fcca3eb9a502c1de92088dd36ed7",
+      "licencia": "MIT",
+      "avisos": {
+        "LICENSE": "c456fe96d86be9c097080604ee63b4355aa09ca822dd1771e85a9128a5b8cff6"
+      }
+    },
+    {
+      "ruta": "assets/scene.glb",
+      "sha256": "3522cd64f98b150c43db6174f5fa1ae5ca148bfc802ad33d4d41d0233a478706",
+      "bytes": 72,
+      "formato": "glb",
+      "version": "2.0",
+      "repo": "fixture/donor",
+      "destino": "assets/scene.glb",
+      "commit": "2222222222222222222222222222222222222222",
+      "archivo_sha256": "5a2c20e7e114805fe30c1a0ad3720d2f54a9fcca3eb9a502c1de92088dd36ed7",
+      "licencia": "MIT",
+      "avisos": {
+        "LICENSE": "c456fe96d86be9c097080604ee63b4355aa09ca822dd1771e85a9128a5b8cff6"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "licencia",
+      "nombre": "Aviso de licencia conservado",
+      "categoria": "Licencias",
+      "herramienta": "OpenMeld",
+      "estado": "ok",
+      "detalle": "LICENSE",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_0",
+      "nombre": "Manifiesto de fuente",
+      "categoria": "Seguridad",
+      "herramienta": "Manifiesto de fuente",
+      "estado": "ok",
+      "detalle": "0 declaraciones de dependencias detectadas; se contrastan con Trivy y OSV. No presupone un constructor.",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_1",
+      "nombre": "Antivirus",
+      "categoria": "Seguridad",
+      "herramienta": "Antivirus",
+      "estado": "ok",
+      "detalle": "Defender: sin amenazas detectadas en el an\u00e1lisis.",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_2",
+      "nombre": "Semgrep",
+      "categoria": "Seguridad",
+      "herramienta": "Semgrep",
+      "estado": "ok",
+      "detalle": "0 hallazgos de c\u00f3digo potencialmente inseguro; no equivalen a malware confirmado.",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_3",
+      "nombre": "Trivy",
+      "categoria": "Seguridad",
+      "herramienta": "Trivy",
+      "estado": "ok",
+      "detalle": "fuente: 0 paquetes inventariados; 0 hallazgos de vulnerabilidad altos/cr\u00edticos y 0 posibles secretos (pueden repetirse entre an\u00e1lisis).",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_4",
+      "nombre": "OpenSSF Malicious Packages",
+      "categoria": "Seguridad",
+      "herramienta": "OpenSSF Malicious Packages",
+      "estado": "ok",
+      "detalle": "0 identidades de dependencias declaradas contrastadas con OSV; 0 avisos MAL. La auditor\u00eda de im\u00e1genes es independiente.",
+      "segundos": 0
+    },
+    {
+      "id": "instalacion",
+      "nombre": "Im\u00e1genes Docker preparadas",
+      "categoria": "Construcci\u00f3n",
+      "herramienta": "Docker + Trivy",
+      "estado": "ok",
+      "detalle": "Im\u00e1genes fijadas y comprobadas; no se descargaron paquetes arbitrarios.",
+      "segundos": 0
+    },
+    {
+      "id": "build",
+      "nombre": "Preparaci\u00f3n del artefacto",
+      "categoria": "Construcci\u00f3n",
+      "herramienta": "Docker",
+      "estado": "ok",
+      "detalle": "0 comandos de construcci\u00f3n completados; 0 significa ejecuci\u00f3n directa de fuente.",
+      "segundos": 0
+    },
+    {
+      "id": "av_runtime",
+      "nombre": "Antivirus del artefacto",
+      "categoria": "Seguridad",
+      "herramienta": "Antivirus",
+      "estado": "ok",
+      "detalle": "Defender: sin amenazas detectadas en el an\u00e1lisis.",
+      "segundos": 0
+    },
+    {
+      "id": "artefacto_audit",
+      "nombre": "Auditor\u00eda del artefacto",
+      "categoria": "Seguridad",
+      "herramienta": "Trivy + OSV",
+      "estado": "ok",
+      "detalle": "fuente: 0 paquetes inventariados; 0 hallazgos de vulnerabilidad altos/cr\u00edticos y 0 posibles secretos (pueden repetirse entre an\u00e1lisis).",
+      "segundos": 0
+    },
+    {
+      "id": "runtime_multi",
+      "nombre": "Ejecucion de comandos",
+      "categoria": "Pruebas",
+      "herramienta": "Docker Compose",
+      "estado": "ok",
+      "detalle": "Comandos de entrada ejecutados en contenedores aislados.",
+      "segundos": 0
+    },
+    {
+      "id": "humo",
+      "nombre": "Resultado de consola",
+      "categoria": "Pruebas",
+      "herramienta": "Docker",
+      "estado": "ok",
+      "detalle": "1/1 casos exactos de consola.",
+      "segundos": 0
+    }
+  ],
+  "command": {
+    "argumentos": [],
+    "codigo": 0,
+    "salida": "2x2;8000;800;2.0",
+    "ok": true,
+    "truncado": false,
+    "entrada": "cli",
+    "argv": [
+      "python",
+      "main.py"
+    ]
+  },
+  "negative_cases": true,
+  "independent_zip_rebuild": true,
+  "zip": ".openmeld/qa-donor-assets/qa-donor-assets-47088362d5adbd0f/delivery.zip",
+  "zip_sha256": "23a02d3c8dfe7e54f2d539c5692745246f1ccd953b26f284b289195ad67f5832"
+}

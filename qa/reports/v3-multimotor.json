@@ -1,0 +1,60 @@
+{
+  "scope": "native account only; one real structured Antigravity decision, not a full stage",
+  "providers": {
+    "codex": {
+      "available": true,
+      "capabilities": {
+        "transporte": "cli_por_llamada",
+        "inferencia_persistente": false,
+        "catalogo_revalidado_por_turno": true,
+        "persistencia_investigacion": "registro_local_openmeld",
+        "permiso_herramientas": "politica_del_adaptador",
+        "compatible_acp_catalogo": false
+      }
+    },
+    "antigravity": {
+      "available": true,
+      "capabilities": {
+        "transporte": "cli_por_llamada",
+        "inferencia_persistente": false,
+        "catalogo_revalidado_por_turno": true,
+        "persistencia_investigacion": "registro_local_openmeld",
+        "permiso_herramientas": "politica_del_adaptador",
+        "compatible_acp_catalogo": true
+      }
+    },
+    "cursor": {
+      "available": false,
+      "capabilities": {
+        "transporte": "cli_por_llamada",
+        "inferencia_persistente": false,
+        "catalogo_revalidado_por_turno": true,
+        "persistencia_investigacion": "registro_local_openmeld",
+        "permiso_herramientas": "politica_del_adaptador",
+        "compatible_acp_catalogo": false
+      }
+    },
+    "gemini": {
+      "available": false,
+      "capabilities": {
+        "transporte": "cli_por_llamada",
+        "inferencia_persistente": false,
+        "catalogo_revalidado_por_turno": true,
+        "persistencia_investigacion": "registro_local_openmeld",
+        "permiso_herramientas": "politica_del_adaptador",
+        "compatible_acp_catalogo": false
+      }
+    }
+  },
+  "antigravity": {
+    "status": "blocked_or_failed",
+    "model": "gemini-4-hydrogen-high",
+    "error_type": "IAConexionInterrumpida",
+    "seconds": 48.078,
+    "usage": {
+      "llamadas": 0,
+      "entrada": 0,
+      "salida": 0
+    }
+  }
+}

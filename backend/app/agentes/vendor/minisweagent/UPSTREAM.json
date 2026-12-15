@@ -1,0 +1,34 @@
+{
+  "repository": "https://github.com/SWE-agent/mini-swe-agent",
+  "version": "v2.4.6",
+  "commit": "a83fcae82d2a08f0ee0c688f9d137b3566c097f8",
+  "license": "MIT",
+  "files": {
+    "default.py": {
+      "source": "src/minisweagent/agents/default.py",
+      "sha256_original": "e8ef8aa365942d739c2ec5cb0879f60f377d2dc2de8ec670aaedf3bafb45a4c2",
+      "sha256_vendored": "62ec0b5a2c939884c8ebc893942e9dcc15a8ca2e9e059e84129d60df18af6801"
+    },
+    "exceptions.py": {
+      "source": "src/minisweagent/exceptions.py",
+      "sha256_original": "0590393c56bee873c79a691dcb4f15cb39c85f1658598b84bfb295bfde56921d",
+      "sha256_vendored": "0590393c56bee873c79a691dcb4f15cb39c85f1658598b84bfb295bfde56921d"
+    },
+    "serialize.py": {
+      "source": "src/minisweagent/utils/serialize.py",
+      "sha256_original": "3035b27cfeffdf91117c72bc8131340bd9c5f67a3010baeb4ecd6b0c7406f462",
+      "sha256_vendored": "3035b27cfeffdf91117c72bc8131340bd9c5f67a3010baeb4ecd6b0c7406f462"
+    }
+  },
+  "license_sha256": "0f796e58f91d1c07bb2c1b1d0f8bf3a83017c3a5dec1bdc6fae733b2cd2e875b",
+  "adaptations": [
+    "async model/environment calls",
+    "relative imports and protocol-only init",
+    "literal task template instead of Jinja2",
+    "no message logging or external trajectory writes",
+    "exception type only"
+  ],
+  "dependencies": [
+    "pydantic (existing)"
+  ]
+}

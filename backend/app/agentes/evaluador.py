@@ -2,6 +2,8 @@
 import asyncio
 import copy
 import hashlib
+import json
+import logging
 import re
 from datetime import date
 
@@ -24,14 +26,18 @@ def _meses_desde(fecha: str) -> int | None:
 
 async def _ficha(cand: dict, categoria: dict) -> dict:
     pkg = await github.archivo_json(cand["repo"], "package.json", ref=cand["commit"]) if cand.get("commit") else await github.archivo_json(cand["repo"], "package.json")
+    return _ficha_datos(cand,categoria,pkg,inspeccionar=True)
+
+
+def _ficha_datos(cand, categoria, pkg=None, *, inspeccionar=False):
     pkg = pkg if isinstance(pkg, dict) else {}
     deps = {k: v for group in ("dependencies", "devDependencies") if isinstance(pkg.get(group), dict)
             for k, v in pkg[group].items()}
     scripts = pkg.get("scripts") if isinstance(pkg.get("scripts"), dict) else {}
-    lic = licencias.revisar({"licencia": cand["licencia"]})
+    lic = licencias.revisar({"licencia": cand.get("licencia")})
     constructor = next((n for k, n in CONSTRUCTORES.items() if k in deps), "Node/npm" if "build" in scripts else "Docker")
     riesgos = sorted({motivo for dep, motivo in categoria.get("riesgos_dependencias", {}).items() if dep in deps})
-    meses = _meses_desde(cand["ultimo_cambio"])
+    meses = _meses_desde(cand.get("ultimo_cambio"))
 
     criterios = [
         {"nombre": "Licencia", "ok": lic["veredicto"] != "excluida", "detalle": lic["razon"]},
@@ -39,32 +45,58 @@ async def _ficha(cand: dict, categoria: dict) -> dict:
          "detalle": "Script npm build declarado; ejecución no verificada" if pkg and "build" in scripts else "La estrategia de construcción se definirá en Docker; no verificada"},
         {"nombre": "Mantenimiento (referencia)", "ok": meses is not None,
          "detalle": f"Último cambio hace {meses} meses" if meses is not None else "Sin fecha comprobada"},
-        {"nombre": "Tamaño (referencia)", "ok": True, "detalle": f"{cand['tamano_kb']} KB según GitHub"},
+        {"nombre": "Tamaño (referencia)", "ok": cand.get("tamano_kb") is not None, "detalle": f"{cand.get('tamano_kb', 'Sin dato')} KB según GitHub"},
         {"nombre": "Dependencias externas (indicios)", "ok": not riesgos,
          "detalle": "; ".join(riesgos) if riesgos else "Sin indicios en las reglas conocidas; no demuestra independencia"},
     ]
+    if not pkg:
+        for criterio in (criterios[1], criterios[4]):
+            criterio.update(ok=None, detalle="Pendiente de inspeccion del manifiesto en commit fijado.")
     excluido = not criterios[0]["ok"]
-    return {**cand, "licencia_veredicto": lic["veredicto"], "constructor": constructor, "riesgos": riesgos,
+    return {**cand, "licencia_veredicto": lic["veredicto"], "constructor": constructor, "riesgos": riesgos, "manifiesto_inspeccionado": bool(inspeccionar and pkg),
             "criterios": criterios, "puntos": 0, "excluido": excluido,
             "razon_exclusion": next((c["detalle"] for c in criterios[:1] if not c["ok"]), None)}
 
 
-async def evaluar(candidatos: list[dict], requisitos: dict, categoria: dict, progreso=None, usar_modelo=True, estado_calificacion=None, progreso_calificacion=None, *, spari=False, trasplante=False) -> dict:
-    # Bound simultaneous requests, not the number of candidates.
-    sem = asyncio.Semaphore(3)
+def _objetivo_diagnostico(f, modelo_finalizado):
+    """Technical scope, independent of the license and priority flags."""
+    v=f.get("calificacion") or {}
+    return bool((v.get("estado")=="evaluada" and (f.get("pertinente") or v.get("priorizar"))) if modelo_finalizado else f.get("pertinente"))
+
+
+def diagnostico_repetible(proyecto):
+    """Allow a fresh scan of assessed sources before the user approves a plan.
+    A completed assessment is required so this action never invokes the model.
+    """
+    if (proyecto.get("status")!="esperando_aprobacion"
+            or (proyecto.get("plan_integracion") or {}).get("aprobado")
+            or not proyecto.get("proteccion_fuentes")
+            or not (proyecto.get("estado_calificacion") or {}).get("finalizada")):
+        return False
+    return any(_objetivo_diagnostico(f,True) for f in proyecto.get("candidatos",[]))
+
+
+def diagnostico_pendiente(proyecto):
+    """Also expose a retry for old completed assessments that skipped the scan."""
+    if (proyecto.get("status")!="esperando_aprobacion"
+            or (proyecto.get("plan_integracion") or {}).get("aprobado")
+            or not proyecto.get("proteccion_fuentes")):
+        return False
+    finalizada=bool((proyecto.get("estado_calificacion") or {}).get("finalizada"))
+    return any(_objetivo_diagnostico(f,finalizada)
+               and (f.get("seguridad") or {}).get("estado")=="pendiente"
+               and not (f.get("seguridad") or {}).get("pruebas")
+               for f in proyecto.get("candidatos",[]))
+
+
+async def evaluar(candidatos: list[dict], requisitos: dict, categoria: dict, progreso=None, usar_modelo=True, estado_calificacion=None, progreso_calificacion=None, *, spari=False, trasplante=False, contexto_investigacion=None) -> dict:
     estado = estado_calificacion
-    async def ficha(c):
-        async with sem:
-            return await _ficha(c, categoria)
-    fichas = list(await asyncio.gather(*(ficha({**c, "commit": (estado or {}).get("commits", {}).get(c["repo"], c.get("commit"))}) for c in candidatos)))
+    # Do not spend GitHub requests on candidates that the model may not assess.
+    # Metadata is a preliminary fact sheet, never a manifest/stack verification.
+    fichas = [_ficha_datos({**c, "commit": (estado or {}).get("commits", {}).get(c["repo"], c.get("commit"))}, categoria) for c in candidatos]
     if usar_modelo or (estado and estado.get("finalizada")):
-        estado = await calificacion.calificar(fichas, requisitos, estado, progreso_calificacion,spari=spari)
-    # If the evaluator pinned a previously uninspected candidate, refresh its facts
-    # at that exact revision before passing it to the security gate.
-    for i, f in enumerate(fichas):
-        sha = (estado or {}).get("commits", {}).get(f["repo"])
-        if sha and sha != f.get("commit"):
-            fichas[i] = await ficha({**f, "commit": sha})
+        estado = await calificacion.calificar(fichas, requisitos, estado, progreso_calificacion,
+                                             spari=spari, contexto_investigacion=contexto_investigacion)
     con_modelo = bool(estado and estado.get("finalizada") and estado.get("valoraciones"))
     for f in fichas:
         v = (estado or {}).get("valoraciones", {}).get(f["repo"])
@@ -82,13 +114,17 @@ async def evaluar(candidatos: list[dict], requisitos: dict, categoria: dict, pro
         f.update(sugerida=False, stack=[], stack_compatibilidad={"estado":"pendiente","faltantes":[]}, seguridad={"estado":"pendiente","pruebas":[]},
                  autenticacion={"sso":"pendiente","api":"pendiente","evidencia_sso":[],"evidencia_api":[]})
     fichas.sort(key=lambda f: -f["puntos"])
-    # The model chooses the scope; objective eligibility and evidence remain mandatory.
-    # Legacy scanner-only calls have no model rating and inspect all pertinent eligible rows.
-    shortlist = [f for f in fichas if not f["excluido"] and f["constructor"]
-                 and (f["calificacion"].get("priorizar") and bool(f["calificacion"].get("referencias")) if estado and estado.get("finalizada") else f.get("pertinente"))
-                 and (not f.get("investigacion_autonoma") or bool(f.get("evidencia_inspeccion")))]
+    # Diagnosis is read-only in quarantine, not permission to reuse. The
+    # model's priority and the preliminary license verdict cannot hide a
+    # relevant assessed candidate from security inspection. Ungraded and
+    # unrelated discoveries remain visible without being auto-recommended.
+    modelo_finalizado=bool(estado and estado.get("finalizada"))
+    shortlist = [f for f in fichas if _objetivo_diagnostico(f,modelo_finalizado)]
     resumen={"estado":"analizando","total":len(fichas),"repositorios":[
-        {"repo":f["repo"],"estado":"espera","controles":[{"id":id,"nombre":nombre,"estado":"espera","detalle":""}
+        {"repo":f["repo"],"estado":"espera",
+         "detalle":("Licencia no admitida para reutilización; el diagnóstico no cambia esa restricción." if f["excluido"] else
+                    "Diagnóstico de una fuente pertinente, aunque el Evaluador no la priorizó." if modelo_finalizado and not f["calificacion"].get("priorizar") else ""),
+         "controles":[{"id":id,"nombre":nombre,"estado":"espera","detalle":""}
         for id,nombre in preflight.CONTROLES]} for f in shortlist]}
     async def publicar():
         if progreso is not None:await progreso(copy.deepcopy(resumen))
@@ -108,6 +144,19 @@ async def evaluar(candidatos: list[dict], requisitos: dict, categoria: dict, pro
             f["commit"] = sha
             fila["commit"]=sha
             await publicar()
+            # Only inspect manifests for sources actually entering protection,
+            # at the same immutable commit as the archive. Never treat an
+            # unavailable manifest as proof of compatibility.
+            cached=calificacion._fragmentos_cache(estado or {},contexto_investigacion,f["repo"],sha,"package.json")
+            pkg=None
+            if cached:
+                lines,total,possible=cached
+                if total is not None and len(lines)==total and all(n in lines and not lines[n][1] for n in range(1,total+1)):
+                    try:pkg=json.loads("\n".join(lines[n][0] for n in range(1,total+1)))
+                    except (ValueError,TypeError):pass
+            tecnico=_ficha_datos(f,categoria,pkg,inspeccionar=True) if isinstance(pkg,dict) else await _ficha(f,categoria)
+            for k in ("constructor","riesgos","criterios","manifiesto_inspeccionado"):
+                if k in tecnico:f[k]=tecnico[k]
             archivo=await github.descargar(f["repo"],sha)
             report = await preflight.archivo(archivo,progreso=control) if progreso is not None else await preflight.archivo(archivo)
             f["seguridad"] = {"estado":report["estado"], "pruebas":report["pruebas"], "sha256_fuente":hashlib.sha256(archivo).hexdigest()}
@@ -117,22 +166,33 @@ async def evaluar(candidatos: list[dict], requisitos: dict, categoria: dict, pro
             if report["estado"] == "bloqueado":
                 controles = ", ".join(p["nombre"] for p in report["pruebas"] if p["estado"]=="bloqueado")
                 f.update(excluido=True, razon_exclusion="Instalación bloqueada por la revisión de " + (controles or "seguridad") + ". Consulta los hallazgos; no implican necesariamente malware.")
-            f["sugerida"] = preflight.apta(report["estado"]) and f["stack_compatibilidad"]["estado"]=="compatible"
-            if trasplante and preflight.apta(report["estado"]):
+            # A suggestion needs an admissible license, actual security
+            # results, compatible stack and pinned code evidence. The
+            # Evaluator's priority is a ranking preference, not authorization.
+            evidencia_ok=(not f.get("investigacion_autonoma") or any(
+                calificacion._valida_evidencia(e,f["repo"],sha)
+                for e in f.get("evidencia_inspeccion",[])))
+            f["sugerida"] = bool(not f["excluido"] and evidencia_ok and preflight.apta(report["estado"]) and f["stack_compatibilidad"]["estado"]=="compatible")
+            if not evidencia_ok:
+                fila["detalle"]=(fila.get("detalle","")+" Sin evidencia de código fijada: no se sugiere para reutilización.").strip()
+            if trasplante and not f["excluido"] and preflight.apta(report["estado"]):
                 from .. import trasplante as tr
                 from pathlib import Path
-                semillas=list(dict.fromkeys(e["ruta"] for e in f.get("evidencia_inspeccion",[]) if e.get("commit")==sha and tr._safe(e["ruta"]) and Path(e["ruta"]).suffix.lower() in tr.EXT))
+                semillas=list(dict.fromkeys(e["ruta"] for e in f.get("evidencia_inspeccion",[]) if e.get("commit")==sha and tr._safe(e["ruta"]) ))
                 try:
                     mapa=await asyncio.to_thread(tr.desde_zip,archivo,semillas)
                     f["analisis_trasplante"]={**tr.resumen(mapa),"semillas":semillas,"commit":sha,"estado":tr.resumen(mapa)["estado"] if semillas else "pendiente"}
                 except (ValueError,OSError):
                     f["analisis_trasplante"]={"estado":"pendiente","commit":sha,"motivo":"No se completo el analisis estatico."}
             fila["estado"]=report["estado"]
-        except Exception:
-            f["seguridad"] = {"estado":"pendiente","pruebas":[{"nombre":"Revisión de fuente","estado":"pendiente","detalle":"No se pudo completar la inspección del commit."}]}
+        except Exception as exc:
+            # Fail closed, but never hide the cause: the type goes to the UI, the traceback to the log.
+            logging.getLogger(__name__).warning("Revisión de %s sin completar.", f.get("repo"), exc_info=True)
+            motivo=f"No se pudo completar la inspección del commit ({type(exc).__name__})."
+            f["seguridad"] = {"estado":"pendiente","pruebas":[{"nombre":"Revisión de fuente","estado":"pendiente","detalle":motivo}]}
             f["sugerida"]=False
             fila["estado"]="pendiente"
-            fila["detalle"]="No se pudo completar la inspección del commit."
+            fila["detalle"]=(fila.get("detalle","")+" "+motivo).strip()
         for item in fila["controles"]:
             if item["estado"] in ("espera","analizando"):
                 item["estado"]="no_analizado"
@@ -146,14 +206,17 @@ async def evaluar(candidatos: list[dict], requisitos: dict, categoria: dict, pro
             for d in f.get("calificacion",{}).get("decisiones_reuso",[]):
                 d["estado_fuentes"]=[{"repo":repo,"estado":"bloqueado" if por_repo[repo]["excluido"] else por_repo[repo]["seguridad"]["estado"]} for repo in d["repos"]]
     aptos = [f for f in fichas if f["sugerida"] and not f["excluido"]]
-    aptos.sort(key=lambda f: (f["seguridad"]["estado"]=="con_avisos", -f["puntos"]))
+    aptos.sort(key=lambda f: (f["seguridad"]["estado"]=="con_avisos", not f["calificacion"].get("priorizar",False), -f["puntos"]))
     recomendado = aptos[0]["repo"] if aptos else None
     if aptos and con_modelo:
         por_que = aptos[0]["calificacion"]["cobertura"] + " " + aptos[0]["calificacion"]["esfuerzo_adaptacion"]
+        if not aptos[0]["calificacion"].get("priorizar"):
+            por_que = "Alternativa pertinente con controles previos completados; el Evaluador no la priorizó. " + por_que
     elif aptos:
         por_que = "Opción con controles previos completados; valoración IA pendiente."
     else:
-        por_que = "Ninguna base priorizada completó todos los controles de sugerencia. Consulta Todos; no se omitirá la seguridad al construir."
+        por_que = ("Se diagnosticaron fuentes, pero ninguna reúne todavía licencia admitida, evidencia y controles obligatorios completos. Consulta sus resultados o busca alternativas."
+                   if shortlist else "No hay fuentes pertinentes evaluadas para diagnosticar. Consulta Todos o busca alternativas; no se inventarán sugerencias.")
     for f in fichas:
         f["recomendado"] = f["repo"] == recomendado
     resumen["estado"]="finalizada"

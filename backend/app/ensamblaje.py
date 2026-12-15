@@ -18,6 +18,7 @@ _ENTRY = re.compile(r"src/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.js")
 _LIC = {"MIT","BSD-2-Clause","BSD-3-Clause","ISC","0BSD"}
 
 def inspeccionar(raiz: Path):
+    from .validacion import fuentes_docker
     pkg = preflight._json(raiz/"package.json")
     deps = pkg.get("dependencies") or {}
     dev = pkg.get("devDependencies") or {}
@@ -60,6 +61,7 @@ def inspeccionar(raiz: Path):
     except ValueError:
         datos=None;datos_error=True
     return {"datos":datos,"datos_error":datos_error,"host_vite":host,"componente":componente,"avisos":sorted(aviso),"editables":rutas_editables(raiz),
+            "declaraciones":[r for r in fuentes_docker.declaraciones(raiz) if preflight.texto_inspeccionable(raiz/r)],
         "slots":slots,"lock_huellas":{k:__import__("hashlib").sha256(json.dumps(v,sort_keys=True).encode()).hexdigest() for k,v in lock.get("packages",{}).items() if k} if isinstance(lock.get("packages"),dict) else {},
         "dependencias_base":deps,"dev_base":dev,"lock_v":lock.get("lockfileVersion"),
         "resolucion_especial":bool(any(pkg.get(k) for k in ("overrides","workspaces","optionalDependencies","peerDependencies","bundleDependencies","bundledDependencies")))}

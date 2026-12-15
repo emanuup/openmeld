@@ -84,8 +84,22 @@ def load() -> None:
 def _save() -> None:
     DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
     tmp = DATA_FILE.with_suffix(".tmp")
-    tmp.write_text(json.dumps(_db, ensure_ascii=False, indent=1), encoding="utf-8")
-    tmp.replace(DATA_FILE)
+    with tmp.open("w",encoding="utf-8") as f:
+        json.dump(_db,f,ensure_ascii=False,indent=1)
+        f.flush()
+        os.fsync(f.fileno())
+    # Windows readers/antivirus can briefly deny an atomic replacement.
+    # Keep the previous valid JSON intact and retry only sharing/access
+    # conflicts, not arbitrary filesystem failures. Persistent denial fails.
+    import time
+    for intento in range(7):
+        try:
+            tmp.replace(DATA_FILE)
+            break
+        except PermissionError as exc:
+            if os.name != "nt" or getattr(exc, "winerror", None) not in (5, 32, 33) or intento == 6:
+                raise
+            time.sleep(min(0.05 * (2 ** intento), 0.4))
 
 
 async def _supabase(metodo: str, tabla: str, cuerpo: dict, preferir: str) -> None:
@@ -111,6 +125,7 @@ def _documento_publico(project: dict) -> dict:
     doc.pop("estado_investigacion",None) # Local checkpoint with remote excerpts.
     doc.pop("estado_calificacion",None)
     doc.pop("estado_planificacion",None)
+    doc.pop("estado_edicion",None)
     return doc
 
 
@@ -126,7 +141,7 @@ def _copiar(project: dict) -> None:
 
 
 def proyectos_interrumpidos():
-    return [p for p in _db["projects"].values() if p.get("status")=="trabajando" and p.get("etapa_orquestacion") in ("plan","construccion","proteccion","entrevista","investigacion")]
+    return [p for p in _db["projects"].values() if p.get("status")=="trabajando" and p.get("etapa_orquestacion") in ("plan","construccion","proteccion","entrevista","investigacion","recomendacion")]
 
 
 def proyectos_sesion(sid: str) -> list[dict]:

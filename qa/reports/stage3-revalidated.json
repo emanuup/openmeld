@@ -1,0 +1,127 @@
+{
+  "mode": "real_stage3_api_orchestrator",
+  "run_id": "a256f4c0409c2155",
+  "source": "stage2-v3-optimized",
+  "model": "gpt-6-sol",
+  "started": "2026-12-14T23:24:53.376726+00:00",
+  "initial_usage": {
+    "entrada": 6976,
+    "salida": 6976,
+    "llamadas": 14,
+    "tope": 60000
+  },
+  "deadline_seconds": 180,
+  "status": "product_interrupted",
+  "stage4": "recorded_boundary_not_executed",
+  "events": [
+    {
+      "step": "native_connection_verified",
+      "seconds": 8.172,
+      "candidates": 63,
+      "budget": 60000
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 8.25,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "localizar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 44,
+        "presentadas": 30,
+        "turnos_ia": 16,
+        "acciones": 90,
+        "cache_reusada": 31,
+        "segundos_ia": 349.391,
+        "segundos_herramientas": 4.361
+      },
+      "tokens": 14594
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 8.625,
+      "event_status": "error",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "localizar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 44,
+        "presentadas": 30,
+        "turnos_ia": 17,
+        "acciones": 90,
+        "cache_reusada": 31,
+        "segundos_ia": 349.391,
+        "segundos_herramientas": 4.361
+      },
+      "tokens": 14594
+    },
+    {
+      "step": "finished",
+      "seconds": 8.703,
+      "status": "product_interrupted",
+      "reason": "No queda presupuesto estimado para esta tarea.",
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 44,
+        "presentadas": 30,
+        "turnos_ia": 17,
+        "acciones": 90,
+        "cache_reusada": 31,
+        "segundos_ia": 349.391,
+        "segundos_herramientas": 4.361
+      },
+      "delta_usage": {
+        "entrada": 7297,
+        "salida": 7297,
+        "llamadas": 15
+      }
+    }
+  ],
+  "evaluation_seconds": 0.5,
+  "reason": "No queda presupuesto estimado para esta tarea.",
+  "stats": {
+    "calificados": 0,
+    "priorizados": 0,
+    "referencias": 44,
+    "presentadas": 30,
+    "turnos_ia": 17,
+    "acciones": 90,
+    "cache_reusada": 31,
+    "segundos_ia": 349.391,
+    "segundos_herramientas": 4.361
+  },
+  "usage": {
+    "entrada": 14273,
+    "salida": 14273,
+    "llamadas": 29,
+    "tope": 60000,
+    "agotado": true
+  },
+  "delta_usage": {
+    "entrada": 7297,
+    "salida": 7297,
+    "llamadas": 15
+  },
+  "source_unchanged": true,
+  "finished": "2026-12-14T23:25:02.071938+00:00"
+}

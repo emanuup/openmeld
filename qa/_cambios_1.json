@@ -1,0 +1,14 @@
+[
+ {"path": "backend/app/validacion/preflight.py",
+  "old": "import io\nimport json\nimport os",
+  "new": "import io\nimport json\nimport logging\nimport os"},
+ {"path": "backend/app/validacion/preflight.py",
+  "old": "                except Exception as exc:\n                    r=_prueba(nombre,\"pendiente\",\"El control no pudo completar el análisis.\")",
+  "new": "                except Exception as exc:\n                    # Fail closed, but keep the cause diagnosable: only the exception type is\n                    # stored (messages may carry paths); the traceback stays in the server log.\n                    logging.getLogger(__name__).warning(\"El control %s no devolvió un resultado verificable.\", nombre, exc_info=True)\n                    r=_prueba(nombre,\"pendiente\",f\"El control no pudo completar el análisis ({type(exc).__name__}).\")"},
+ {"path": "backend/app/agentes/evaluador.py",
+  "old": "import hashlib\nimport json\nimport re\nfrom datetime import date",
+  "new": "import hashlib\nimport json\nimport logging\nimport re\nfrom datetime import date"},
+ {"path": "backend/app/agentes/evaluador.py",
+  "old": "        except Exception:\n            f[\"seguridad\"] = {\"estado\":\"pendiente\",\"pruebas\":[{\"nombre\":\"Revisión de fuente\",\"estado\":\"pendiente\",\"detalle\":\"No se pudo completar la inspección del commit.\"}]}\n            f[\"sugerida\"]=False\n            fila[\"estado\"]=\"pendiente\"\n            fila[\"detalle\"]=(fila.get(\"detalle\",\"\")+\" No se pudo completar la inspección del commit.\").strip()",
+  "new": "        except Exception as exc:\n            # Fail closed, but never hide the cause: the type goes to the UI, the traceback to the log.\n            logging.getLogger(__name__).warning(\"Revisión de %s sin completar.\", f.get(\"repo\"), exc_info=True)\n            motivo=f\"No se pudo completar la inspección del commit ({type(exc).__name__}).\"\n            f[\"seguridad\"] = {\"estado\":\"pendiente\",\"pruebas\":[{\"nombre\":\"Revisión de fuente\",\"estado\":\"pendiente\",\"detalle\":motivo}]}\n            f[\"sugerida\"]=False\n            fila[\"estado\"]=\"pendiente\"\n            fila[\"detalle\"]=(fila.get(\"detalle\",\"\")+\" \"+motivo).strip()"}
+]

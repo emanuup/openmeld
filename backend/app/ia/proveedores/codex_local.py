@@ -6,14 +6,28 @@ import os
 import platform
 import shutil
 import subprocess
+from pydantic import ValidationError
 from pathlib import Path
 
 from .codex import Codex
 from .codex_seguro import revisar, LIMITES
-from .base import instruccion_esquema
+from .base import instruccion_esquema, ErrorEjecucionCLI
 from .subprocesos import ejecutar
 from .. import sesiones
 from . import vinculo_cli
+
+def extraer_final(path,schema):
+    """Validate one final answer in the private invocation directory."""
+    import re
+    if not path.is_file() or path.stat().st_size>2*1024*1024:
+        raise ValueError("Respuesta final ausente o demasiado grande.")
+    texto=path.read_text(encoding="utf-8").strip()
+    fence=re.fullmatch(r"```(?:json)?\s*(.*?)\s*```",texto,re.S|re.I)
+    if fence:texto=fence.group(1)
+    obj=schema.model_validate_json(texto)
+    tokens=max(1,len(texto)//4)
+    return obj,tokens,tokens
+
 
 class CodexLocal(Codex):
     SISTEMAS = ("nt",)
@@ -232,12 +246,19 @@ class CodexLocal(Codex):
         firma=_firma(exe)
         from .codex_protocolo import flags_restringidos
         from .base import TIMEOUT_LLAMADA,_CUPO
-        revision=await self.revision_conexion(sid)
-        if not revision:raise PermissionError("Conecta primero Codex.")
-        filas=await self.modelos(sid)
-        modelo=modelo or await self.modelo_configurado(sid)
-        if not modelo or not any(r.get("model")==modelo and not r.get("hidden") for r in filas or []):
-            raise ValueError("Selecciona un modelo del catálogo actual de Codex.")
+        from . import canal
+        turno=canal.actual(self,sid,modelo,exe)
+        if turno:
+            # Already validated by the manager *in this call*. Keep the
+            # same fresh revision and final pre-execution identity check.
+            revision=turno.revision
+        else:
+            revision=await self.revision_conexion(sid)
+            if not revision:raise PermissionError("Conecta primero Codex.")
+            filas=await self.modelos(sid)
+            modelo=modelo or await self.modelo_configurado(sid)
+            if not modelo or not any(r.get("model")==modelo and not r.get("hidden") for r in filas or []):
+                raise ValueError("Selecciona un modelo del catalogo actual de Codex.")
         env=self.entorno(sid)
         flags=flags_restringidos(env,True)
         if not self.cuenta_compartida(sid):flags.extend(["-c",'cli_auth_credentials_store="file"'])
@@ -268,7 +289,8 @@ class CodexLocal(Codex):
                     ruta=Path(d)/"schema.json"
                     ruta.write_text(json.dumps(formato),encoding="utf-8")
                     opciones=["--output-schema",str(ruta)]
-                argv=[exe,*flags,"exec","--json","--ephemeral","--skip-git-repo-check",*opciones,"--model",modelo,"-"]
+                final=Path(d)/"final.json"
+                argv=[exe,*flags,"exec","--json","--ephemeral","--skip-git-repo-check",*opciones,"--output-last-message",str(final),"--model",modelo,"-"]
                 p=await asyncio.create_subprocess_exec(*argv,env=env,cwd=d,stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE)
                 try:
                     out,err=await asyncio.wait_for(p.communicate(texto.encode("utf-8")),TIMEOUT_LLAMADA)
@@ -285,14 +307,23 @@ class CodexLocal(Codex):
                             "argumentos":("unexpected argument","invalid value","unrecognized option"),
                             "red":("connection refused","failed to connect","network error","dns","stream disconnected"),
                         }.items() if any(s in diagnostico for s in patrones)]
-                        raise RuntimeError("Codex no completó la respuesta (código "+str(p.returncode)+": "+(", ".join(causas) or "error sin clasificar")+").")
-                    return self.extraer(out.decode("utf-8","replace"),schema)
+                        raise ErrorEjecucionCLI(causas)
+                    try:
+                        # Only the CLI final answer is authoritative, never a tool event.
+                        return extraer_final(final,schema)
+                    except (ValidationError,ValueError,KeyError,RuntimeError,TypeError):
+                        # A successful CLI exit does not guarantee a usable decision.
+                        # Never expose the response or repair/accept invalid fields.
+                        raise ErrorEjecucionCLI(("esquema",)) from None
                 finally:
                     if p.returncode is None:p.kill();await p.wait()
         async with _CUPO:
+            if turno:canal.actual(self,sid,modelo,exe)
             if await self.revision_conexion(sid)!=revision or self.binario()!=exe or _firma(exe)!=firma:
                 raise PermissionError("Cambió la cuenta o versión de Codex. Actualiza el selector.")
-            return await ejecutar(invocar)
+            from ..telemetria import medir
+            with medir("proceso_inferencia"):
+                return await ejecutar(invocar)
 
     def comando(self, system, prompt, schema, max_tokens, modelo=None):
         texto = system + "\n\n" + prompt + instruccion_esquema(schema) + "\nNo uses herramientas. Responde solo JSON."

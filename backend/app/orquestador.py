@@ -15,8 +15,8 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import categorias, ia, store, workspace, orquestacion, ensamblaje, entrega_local, runtime_local
-from .agentes import adaptador, entrevistador, evaluador, investigador, tester
+from . import categorias, ia, store, workspace, orquestacion, ensamblaje, entrega_local, runtime_local, runtime_policy
+from .agentes import adaptador, entrevistador, evaluador, investigador, tester, recomendacion
 from .herramientas import github, licencias
 from .validacion import motor, sandbox, preflight, navegador
 
@@ -95,7 +95,7 @@ async def proteger(pid,fuentes,req,cat,uso,usar_modelo=False):
         mensaje=("Revisión de seguridad finalizada. GuardDog emite advertencias; los demás controles pendientes o bloqueados no se recomiendan."
                  if final else "Analizando repositorios antes de recomendarte opciones.")
         await _evento(pid,"Protección","listo" if final else "trabajando",mensaje,{"proteccion":snapshot})
-    ev=await evaluador.evaluar(fuentes,req,cat,progreso=progreso,usar_modelo=usar_modelo,estado_calificacion=estado,progreso_calificacion=avance_calificacion,spari=bool(store.get_project(pid).get("spari")),trasplante=bool(store.get_project(pid).get("trasplante")))
+    ev=await evaluador.evaluar(fuentes,req,cat,progreso=progreso,usar_modelo=usar_modelo,estado_calificacion=estado,progreso_calificacion=avance_calificacion,spari=bool(store.get_project(pid).get("spari")),trasplante=bool(store.get_project(pid).get("trasplante")),contexto_investigacion=store.get_project(pid).get("estado_investigacion"))
     if ultimo is None or ultimo["estado"]!="finalizada":
         raise ValueError("La revisión de seguridad no produjo un resultado final verificable.")
     pendiente=any(r["estado"]=="pendiente" for r in ultimo["repositorios"])
@@ -104,8 +104,42 @@ async def proteger(pid,fuentes,req,cat,uso,usar_modelo=False):
     await store.update(pid,proteccion_reintento=pendiente,uso=uso,candidatos=ev["candidatos"],
                        recomendado=ev["recomendado"],por_que=ev["por_que"],seleccion=seleccion,
                        motivo_calificacion=ev.get("motivo_calificacion",""))
+    # Initial research includes the advisory decision. Scanner-only repeats
+    # never spend IA; changed evidence makes the previous recommendation stale.
+    p=store.get_project(pid)
+    if not recomendacion.elegibles(p):
+        await store.update(pid,recomendacion_ia=recomendacion.vista(p))
+    elif usar_modelo and recomendacion.puede_generar(p):
+        await store.update(pid,etapa_orquestacion="recomendacion")
+        await _generar_recomendacion(pid,uso)
     await _evento(pid,"Tú","esperando","Elige qué proyecto adaptar")
     await store.update(pid,status="esperando_aprobacion",etapa_orquestacion=None)
+
+
+async def _generar_recomendacion(pid,uso):
+    p=store.get_project(pid)
+    firma=recomendacion.huella(p)
+    await _evento(pid,"Tú","trabajando","La IA está preparando una recomendación con los diagnósticos y requisitos confirmados.")
+    try:
+        resultado=await recomendacion.generar(p)
+    except Exception as exc:
+        # An unsuccessful advisory decision does not undo the source audit.
+        motivo=(str(exc) if isinstance(exc,ia.IAConexionInterrumpida) else
+                "La IA no devolvió una recomendación compatible con las evidencias. Puedes reintentar sin repetir la verificación.")
+        resultado={"estado":"error","huella":firma,"motivo":motivo}
+    await store.update(pid,recomendacion_ia=resultado,uso=uso)
+
+
+async def actualizar_recomendacion(pid):
+    p=store.get_project(pid)
+    uso=p["uso"]
+    try:
+        with ia.conexion(p.get("conexion")),ia.presupuesto(uso):
+            await _generar_recomendacion(pid,uso)
+    finally:
+        await _evento(pid,"Tú","esperando","Revisa la recomendación y decide qué reutilizar.")
+        await store.update(pid,status="esperando_aprobacion",etapa_orquestacion=None,uso=uso)
+
 
 async def reintentar_proteccion(pid):
     p=store.get_project(pid)
@@ -284,19 +318,32 @@ async def _pausa(pid):
     return False
 
 
-def _checkpoint(carpeta, destino):
-    # The source is copied before untrusted build scripts run.
-    preflight.arbol_seguro(carpeta)
-    if destino.exists():
-        shutil.rmtree(destino)
-    shutil.copytree(carpeta,destino)
-
-
 def _restaurar(carpeta, checkpoint):
-    preflight.arbol_seguro(checkpoint)
-    if carpeta.exists():
-        shutil.rmtree(carpeta)
-    shutil.copytree(checkpoint,carpeta)
+    # A failed copy must not destroy either the last checkpoint or the
+    # current working tree. Stage a verified complete copy before swapping.
+    import secrets
+    from . import runtime_policy
+    runtime_policy.ensure_disk(carpeta.parent,preflight.arbol_seguro(checkpoint))
+    token=secrets.token_hex(12)
+    temporal=carpeta.with_name("staging-restore-"+token)
+    anterior=carpeta.with_name("staging-old-"+token)
+    movido=False
+    publicado=False
+    try:
+        shutil.copytree(checkpoint,temporal)
+        preflight.arbol_seguro(temporal)
+        if carpeta.exists():
+            carpeta.rename(anterior)
+            movido=True
+        try:
+            temporal.rename(carpeta)
+            publicado=True
+        except OSError:
+            if movido and not carpeta.exists():anterior.rename(carpeta)
+            raise
+    finally:
+        shutil.rmtree(temporal,ignore_errors=True)
+        if publicado and movido:shutil.rmtree(anterior)
 
 
 async def construir(pid: str, repo: str, api_url: str) -> None:
@@ -330,6 +377,10 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
             await store.update(pid,ejecucion_informe=ejecucion)
             if sandbox.modo() != "docker":
                 raise ValueError("Para ejecutar repositorios de terceros necesitas Docker; no se ejecutan directamente en tu PC.")
+            # Fail before model work or source modification if the daemon is down.
+
+            from .runtime_multiservicio import _docker
+            await asyncio.to_thread(runtime_policy.host_capacity,_docker)
             from . import orquestacion_v2 as v2
             es_v2=plan.get("esquema")==2
             runtime=plan.get("runtime") if es_v2 else None
@@ -337,7 +388,8 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
             multiservicio=multi.es_multi(runtime)
             from . import runtime_docker as general
             docker_general=general.es_general(runtime)
-            inventario=(workspace.proyecto(pid)/"documentacion"/"dependencias") if (runtime and not docker_general) or any((c["evidencia"].get("componente") or {}).get("perfil")=="modulo-nativo-v1" for c in plan["componentes"][1:]) else None
+            comando_general=general.es_comando(runtime)
+            inventario=(workspace.proyecto(pid)/"documentacion"/"dependencias") if (plan.get("propuesta",{}).get("preparacion") or {}).get("perfil")=="vite-npm-verificado" or (runtime and not docker_general) or any((c["evidencia"].get("componente") or {}).get("perfil")=="modulo-nativo-v1" for c in plan["componentes"][1:]) else None
             fuentes=[]
             archivos=await v2.lecturas_independientes(plan["componentes"],lambda c:orquestacion.fuente(pid,c)) if es_v2 else None
             for i,c in enumerate(plan["componentes"]):
@@ -403,16 +455,20 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
                     raise ValueError("La base utiliza una ruta de documentación reservada.")
                 shutil.copytree(origen,destino)
                 ensamblaje.atribuir_fuentes(destino,[(c,a) for c,a in fuentes[1:] if c.get("estrategia")=="fuente"])
+                from . import trasplante_activos
+                if trasplante_activos.plan_activos(plan):
+                    adapt["cambios"].extend(await trasplante_activos.materializar(carpeta,plan,fuentes))
                 for salida in ("dist","build","out","dist-openforge"):
                     if (carpeta/salida).is_dir(): shutil.rmtree(carpeta/salida)
-                if es_v2:
-                    nombre=v2.checkpoint_nuevo(carpeta,raiz_proyecto)
-                    checkpoint=raiz_proyecto/nombre
-                    await store.update(pid,checkpoint={"version":plan["version"],"directorio":nombre,"adaptacion":adapt,"tags":tags},uso=uso)
-                else:
-                    _checkpoint(carpeta,checkpoint)
-                    await store.update(pid,checkpoint={"version":plan["version"],"adaptacion":adapt,"tags":tags},uso=uso)
+                # All plans publish a fresh immutable checkpoint pointer only
+                # after its entire copy is complete, including legacy plans.
+                nombre=v2.checkpoint_nuevo(carpeta,raiz_proyecto)
+                checkpoint=raiz_proyecto/nombre
+                await store.update(pid,checkpoint={"version":plan["version"],"directorio":nombre,"adaptacion":adapt,"tags":tags},uso=uso)
             if await _pausa(pid): return
+            from . import trasplante_activos
+            if trasplante_activos.plan_activos(plan):
+                trasplante_activos.verificar(carpeta,plan)
             if es_v2:
                 tarea=None
                 agente="Orquestador"
@@ -453,12 +509,14 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
                 if docker_general:
                     await _evento(pid,"Validación","trabajando","Preparando los servicios Docker elegidos y comprobando sus imágenes y artefactos.")
                     resultados,huella_runtime,url,datos_verificados=await general.validar(pid,plan["version"],runtime,checkpoint,
-                        req["nombre_negocio"],ruta_captura(pid,escribir=True))
+                        req["nombre_negocio"],ruta_captura(pid,escribir=True),
+                        **({"historias":plan["historias"]} if comando_general else {}))
                 else:
                     with sandbox.imagen_fijada(plan.get("imagen_build") or (runtime["imagen"] if runtime else None)):
                         resultados=await motor.validar(carpeta,"/" if runtime else base_url,dist_runtime if runtime else ruta_previa(pid,escribir=True),url,
                             req["nombre_negocio"],ruta_captura(pid,escribir=True),None if runtime else ruta_despliegue(pid,escribir=True),
                             **({"inventario_destino":inventario} if inventario else {}),
+                            **({"herramientas_vite":True} if (plan.get("propuesta",{}).get("preparacion") or {}).get("perfil")=="vite-npm-verificado" else {}),
                             **({"runtime_datos":True} if runtime else {}))
                 if multiservicio and {"instalacion","build","licencia","licencias_dependencias"}<={r["id"] for r in resultados if r["estado"]=="ok"} and not any(r["estado"]=="fallo" for r in resultados):
                     await _evento(pid,"Validación","trabajando","Aprovisionando el servidor y PostgreSQL en Docker Compose; comprobando el entorno de prueba.")
@@ -474,6 +532,7 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
                         resultados.append(motor._r("runtime_multi","Backend y PostgreSQL","Pruebas","Docker Compose","ok","Healthcheck del servidor completado con la base de datos aislada."))
                         resultados.append(await motor._humo(url))
                         if navegador.disponible():resultados.append(await navegador.probar(url,req["nombre_negocio"],ruta_captura(pid,escribir=True)))
+                    except runtime_policy.CapacityError:raise
                     except (OSError,ValueError,RuntimeError) as exc:
                         resultados.append(motor._r("runtime_multi","Backend y PostgreSQL","Pruebas","Docker Compose","fallo",motor._cola(str(exc))))
                 if runtime and not multiservicio and not docker_general and {"instalacion","build","licencia","licencias_dependencias"}<={r["id"] for r in resultados if r["estado"]=="ok"} and not any(r["estado"]=="fallo" for r in resultados):
@@ -512,19 +571,45 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
                                         await v2.guardar_historia(pid,historia,regresiones_exploratorias=[*historia.get("regresiones_exploratorias",[]),caso])
                                 ejecucion["aceptacion"]=rs
                                 await store.update(pid,ejecucion_informe=ejecucion,aceptacion=rs,uso=uso)
-                            if plan.get("metodologia_pruebas")=="tester-v3":
+                            if comando_general:
+                                from .agentes import tester_e2e
+                                aceptacion=await tester_e2e.probar_comandos(plan["historias"],datos_verificados,lambda:_pausa(pid),progreso_pruebas)
+                            elif plan.get("metodologia_pruebas")=="tester-v3":
                                 from .agentes import tester_e2e
                                 async def guardar_suite(h,suite):
                                     anterior=h.get("suite_e2e")
                                     if anterior and anterior!=suite:
                                         raise ValueError("No se permite sustituir una suite E2E protegida.")
-                                    await v2.guardar_historia(pid,h,suite_e2e=suite)
+                                    await v2.guardar_historia(pid,h,suite_e2e=suite,borrador_e2e_v4=None,
+                                        historial_e2e_v4=h.get("borrador_e2e_v4"))
+                                opciones_tester={}
+                                if (plan.get("propuesta",{}).get("constructor_workspace") in ("workspace-miniswe-v1","workspace-miniswe-v2")
+                                        and verificado_fuente is not None):
+                                    identidad_tester=tr.huella([plan["version"],plan.get("trasplante_hash"),verificado_fuente])
+                                    async def guardar_borrador_tester(h,borrador):
+                                        def persistir(p_actual):
+                                            real_plan=p_actual["plan_integracion"]
+                                            if real_plan["version"]!=plan["version"] or real_plan.get("trasplante_hash")!=plan.get("trasplante_hash"):
+                                                raise ValueError("Plan cambiado durante el Tester.")
+                                            historia=next(x for x in real_plan["historias"] if x["id"]==h["id"])
+                                            if historia.get("suite_e2e"):
+                                                raise ValueError("No se modifica una suite protegida.")
+                                            historia["borrador_e2e_v4"]=borrador
+                                            p_actual["uso"]=uso
+                                        await store.mutate(pid,persistir)
+                                    opciones_tester={"guardar_borrador":guardar_borrador_tester,"identidad_borrador":identidad_tester}
                                 from contextlib import nullcontext
                                 from .validacion import interacciones
                                 ruta_crud=(runtime["contrato"].get("crud") or {}).get("ruta") if multiservicio or docker_general else None
                                 with interacciones.api_prueba(url,ruta_crud) if ruta_crud else nullcontext():
-                                    aceptacion=await tester_e2e.probar(url,plan["historias"],datos_verificados,
-                                        lambda:_pausa(pid),progreso_pruebas,guardar_suite,raiz_proyecto/"trazas-e2e")
+                                    if not runtime and (plan.get("propuesta",{}).get("preparacion") or {}).get("perfil")=="vite-npm-verificado":
+                                        from .validacion import preview_reiniciable
+                                        async with preview_reiniciable.servir(pid,ruta_previa(pid,escribir=True),url) as prueba_url:
+                                            aceptacion=await tester_e2e.probar(prueba_url,plan["historias"],datos_verificados,
+                                                lambda:_pausa(pid),progreso_pruebas,guardar_suite,raiz_proyecto/"trazas-e2e",**opciones_tester)
+                                    else:
+                                        aceptacion=await tester_e2e.probar(url,plan["historias"],datos_verificados,
+                                            lambda:_pausa(pid),progreso_pruebas,guardar_suite,raiz_proyecto/"trazas-e2e",**opciones_tester)
                             else:
                                 aceptacion=await tester_autonomo.probar(url,plan["historias"],datos_verificados,
                                     lambda:_pausa(pid),progreso_pruebas)
@@ -559,8 +644,9 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
                 if not any(c["aplicado"] for c in cambios):
                     break
                 adapt["cambios"].extend(cambios)
-                _checkpoint(carpeta,checkpoint)
-                await store.update(pid,checkpoint={"version":plan["version"],"adaptacion":adapt,"tags":tags},
+                nombre=v2.checkpoint_nuevo(carpeta,raiz_proyecto)
+                checkpoint=raiz_proyecto/nombre
+                await store.update(pid,checkpoint={"version":plan["version"],"directorio":nombre,"adaptacion":adapt,"tags":tags},
                                    correcciones=p.get("correcciones",0)+1,uso=uso)
                 if await _pausa(pid): return
             agente="Tester"
@@ -598,6 +684,8 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
             else:
                 aceptacion=[{"criterio":c,"estado":"pendiente_revision"} for c in plan["criterios"]]
             consultadas={r["repo"] for h in plan.get("historias",[]) for r in h.get("fuentes_reutilizadas",[])}
+            if trasplante_activos.plan_activos(plan):
+                consultadas|=trasplante_activos.verificar(carpeta,plan)
             faltan_fuentes=[c["repo"] for c in plan["componentes"] if c.get("estrategia")=="fuente" and c["repo"] not in consultadas]
             ejecucion["fuentes_sin_evidencia"]=faltan_fuentes
             revision=es_v2 and (not aceptacion or any(c["estado"]!="verificada" for c in aceptacion) or bool(faltan_fuentes))
@@ -631,7 +719,7 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
             tr.documentar_entrega(destino,plan,ejecucion.get("trasplante",{}),verificado_fuente)
         version_entrega=None
         entrega_sha256=None
-        if runtime:
+        if runtime and not comando_general:
             # User data is separate from the fixture used in the acceptance checks.
             await runtime_local.iniciar(pid,plan["version"],runtime["imagen"],huella_esperada=huella_runtime)
         if not revision:
@@ -654,10 +742,14 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
         ejecucion["fin"]=_ahora()
         await store.update(pid,status="listo",ejecucion_informe=ejecucion,base=repo,adaptacion=adapt,validacion=resultados,informe=informe,version_entrega=version_entrega,entrega_sha256=entrega_sha256,
             veredicto=v,uso=uso,aislamiento=("Docker, imagen fijada "+str(plan.get("imagen_build") or runtime["imagen"]) if (plan.get("imagen_build") or runtime) else sandbox.descripcion()),aceptacion=aceptacion,
-            runtime_version=plan["version"] if runtime else None,runtime_huella=huella_runtime,
+            runtime_version=plan["version"] if runtime and not comando_general else None,runtime_huella=huella_runtime,
             vista_previa=base_url if not runtime and (ruta_previa(pid,escribir=True)/"index.html").exists() else None,
             captura=ruta_captura(pid,escribir=True).exists())
-        runtime_entregado=bool(runtime)
+        runtime_entregado=bool(runtime and not comando_general)
+    except runtime_policy.CapacityError as exc:
+        if tarea:await _tarea(pid,tarea,"error")
+        await store.update(pid,status="pausado",pausa_solicitada=False,uso=uso,error=str(exc))
+        await _evento(pid,"Orquestador","esperando",str(exc),{"tipo":"capacidad_local","solicitado":list(exc.requested),"disponible":list(exc.available),"temporal":exc.temporary})
     except Exception as exc:
         if tarea:
             await _tarea(pid,tarea,"error")
@@ -669,4 +761,5 @@ async def construir(pid: str, repo: str, api_url: str) -> None:
             import asyncio
             try:await asyncio.to_thread(runtime_local.detener,pid)
             except Exception:
+                await store.update(pid,recuperacion_pendiente=True)
                 await _evento(pid,"Validación","error","No se pudo detener el entorno local. Revisa Docker antes de eliminar o reintentar.")

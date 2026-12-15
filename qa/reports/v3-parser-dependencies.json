@@ -1,0 +1,41 @@
+{
+  "method": "official PyPI wheel SHA256 + archive metadata/license + OSV querybatch; not a full binary audit",
+  "packages": [
+    {
+      "name": "tree-sitter",
+      "version": "0.25.2",
+      "wheel": "tree_sitter-0.25.2-cp311-cp311-win_amd64.whl",
+      "sha256": "56ac6602c7d09c2c507c55e58dc7026b8988e0475bd0002f8a386cce5e8e8adc",
+      "license": "MIT",
+      "osv_ids": [],
+      "non_optional_dependencies": 0
+    },
+    {
+      "name": "tree-sitter-python",
+      "version": "0.25.0",
+      "wheel": "tree_sitter_python-0.25.0-cp310-abi3-win_amd64.whl",
+      "sha256": "9bcde33f18792de54ee579b00e1b4fe186b7926825444766f849bf7181793a76",
+      "license": "MIT",
+      "osv_ids": [],
+      "non_optional_dependencies": 0
+    },
+    {
+      "name": "tree-sitter-javascript",
+      "version": "0.25.0",
+      "wheel": "tree_sitter_javascript-0.25.0-cp310-abi3-win_amd64.whl",
+      "sha256": "e5ed840f5bd4a3f0272e441d19429b26eedc257abe5574c8546da6b556865e3c",
+      "license": "MIT",
+      "osv_ids": [],
+      "non_optional_dependencies": 0
+    },
+    {
+      "name": "tree-sitter-typescript",
+      "version": "0.23.2",
+      "wheel": "tree_sitter_typescript-0.23.2-cp39-abi3-win_amd64.whl",
+      "sha256": "3f730b66396bc3e11811e4465c41ee45d9e9edd6de355a58bbbc49fa770da8f9",
+      "license": "MIT",
+      "osv_ids": [],
+      "non_optional_dependencies": 0
+    }
+  ]
+}

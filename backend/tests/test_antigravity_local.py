@@ -35,6 +35,13 @@ async def main():
                 assert not await p.conectado(sid)
                 assert not p._permiso(sid).exists()
                 assert NuevoProyecto(descripcion="Una tienda para mi negocio",conexion="antigravity").conexion=="antigravity"
-    print("Antigravity: opt-in, isolated browser session, authorized state, restricted argv, structured response, disconnect OK")
+            denied="test_session_no_native"
+            with patch.object(p,"disponible",return_value=True),patch.object(p,"_sondear",new=AsyncMock(return_value=False)),patch("app.ia.proveedores.antigravity_local.subprocess.Popen") as login:
+                try:await p.iniciar(denied,solo_existente=True)
+                except PermissionError:pass
+                else:raise AssertionError("Native-only probe opened an authorization")
+                login.assert_not_called()
+                await p.desconectar(denied)
+    print("Antigravity: opt-in, isolated browser session, authorized state, restricted argv, structured response, disconnect, no-login probe OK")
 
 asyncio.run(main())

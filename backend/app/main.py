@@ -24,7 +24,7 @@ from . import categorias, conexiones, despliegue, ia, orquestador, store, orques
 from .herramientas import github, licencias  # noqa: E402
 from .ia import sesiones as sesiones_ia  # noqa: E402
 from .ia.proveedores import CLIS  # noqa: E402
-from .models import Despliegue, Eleccion, NuevoProyecto, Respuestas, SeleccionRepos, SolicitudPlan, ConfirmacionPlan, PresupuestoProyecto  # noqa: E402
+from .models import Despliegue, Eleccion, NuevoProyecto, Respuestas, SeleccionRepos, SolicitudPlan, ConfirmacionPlan, PresupuestoProyecto, SolicitudAlternativas  # noqa: E402
 from .validacion import sandbox  # noqa: E402
 
 
@@ -70,9 +70,13 @@ async def _al_arrancar():
     # A previous process cannot still own a local task after a normal restart.
     for p in store.proyectos_interrumpidos():
         if p.get("etapa_orquestacion")=="construccion":
-            try:await asyncio.to_thread(runtime_local.detener,p["id"])
-            except (OSError,ValueError,RuntimeError):pass
-            await store.update(p["id"],status="pausado",pausa_solicitada=False)
+            try:
+                await asyncio.to_thread(runtime_local.detener,p["id"])
+            except (OSError,ValueError,RuntimeError):
+                await store.update(p["id"],status="pausado",pausa_solicitada=False,recuperacion_pendiente=True,
+                    error="No se pudo confirmar la limpieza de Docker. Retoma cuando Docker esté disponible.")
+            else:
+                await store.update(p["id"],status="pausado",pausa_solicitada=False,recuperacion_pendiente=False)
         elif p.get("etapa_orquestacion")=="entrevista":
             await store.update(p["id"],status="error",reintento_entrevista=True,error="La entrevista se interrumpió. Tus respuestas guardadas siguen disponibles.")
             await orquestador._evento(p["id"],"Entrevistador","error","La entrevista se interrumpió. Puedes retomarla.")
@@ -86,6 +90,11 @@ async def _al_arrancar():
             estado=p.get("estado_calificacion")
             agente="Evaluador" if estado and not estado.get("finalizada") else "Protección"
             await orquestador._evento(p["id"],agente,"error","La revisión se interrumpió. Ningún resultado incompleto se considera aprobado.")
+        elif p.get("etapa_orquestacion")=="recomendacion":
+            from .agentes import recomendacion
+            await store.update(p["id"],status="esperando_aprobacion",etapa_orquestacion=None,
+                               recomendacion_ia={"estado":"error","huella":recomendacion.huella(p),"motivo":"La recomendación se interrumpió. Los diagnósticos siguen guardados; puedes reintentar."})
+            await orquestador._evento(p["id"],"Tú","esperando","Los diagnósticos siguen disponibles.")
         elif p.get("etapa_orquestacion")=="plan":
             await store.update(p["id"],status="orquestacion",error_plan="La planificación se interrumpió; puedes reintentar.")
     sesiones_ia.limpiar_viejas()
@@ -132,7 +141,18 @@ def _limitar(request: Request) -> None:
 
 @app.get("/api/health", tags=["Estado"], summary="Salud del servidor", description="""Modo de prueba o IA real, proveedores conectados, aislamiento de la construcción, hosting y categorías.""")
 def health():
-    return {"ok": True, "ia": ia.estado(), "aislamiento": sandbox.descripcion(), "hosting": despliegue.estado(),
+    # HTTP readiness is not evidence that isolated execution is available.
+    construccion={"disponible":False,"motivo":"Docker Linux obligatorio para construir proyectos."}
+    aislamiento="Construcción bloqueada: Docker Linux no disponible."
+    if sandbox.modo()=="docker":
+        from . import runtime_policy
+        from .runtime_multiservicio import _docker
+        try:
+            construccion=runtime_policy.profile(_docker,timeout=3)
+            aislamiento=sandbox.descripcion()
+        except (OSError,ValueError,RuntimeError):
+            pass
+    return {"ok": True, "ia": ia.estado(), "aislamiento": aislamiento, "construccion":construccion,"hosting": despliegue.estado(),
             "categorias": [{"id": c["id"], "nombre": c["nombre"]} for c in categorias.CATEGORIAS.values()]}
 
 
@@ -252,7 +272,15 @@ async def eliminar(pid: str, request: Request):
 @app.get("/api/projects/{pid}", tags=["Proyectos"], summary="Ver un proyecto", description="""Documento completo: `status`, `events`, `preguntas`, `requisitos`, `candidatos`, `validacion`, `informe`, `uso` de tokens…""")
 def ver(pid: str):
     p = _proyecto(pid)
-    publico = {k: v for k, v in p.items() if k not in ("events", "conexion", "planes_previos", "proteccion_fuentes","contexto_entrevista","ajuste_pendiente","ejecucion_informe","busqueda_informe","estado_investigacion","estado_calificacion","estado_planificacion")}
+    publico = {k: v for k, v in p.items() if k not in ("events", "conexion", "planes_previos", "proteccion_fuentes","contexto_entrevista","ajuste_pendiente","ejecucion_informe","busqueda_informe","estado_investigacion","estado_calificacion","estado_planificacion","investigaciones_previas","estado_edicion")}
+    from .agentes import evaluador, recomendacion
+    publico.pop("recomendacion_ia",None)
+    if p.get("status") in ("esperando_aprobacion","orquestacion") or p.get("etapa_orquestacion")=="recomendacion":
+        publico["recomendacion_ia"]=recomendacion.vista(p)
+        publico["fuentes_admisibles_recomendacion"]=list(recomendacion.elegibles(p))
+        publico["puede_generar_recomendacion"]=bool(p.get("status")=="esperando_aprobacion" and not (p.get("plan_integracion") or {}).get("aprobado") and not (p.get("uso") or {}).get("agotado") and recomendacion.puede_generar(p))
+    publico["proteccion_reintento"]=bool(p.get("proteccion_reintento") or evaluador.diagnostico_pendiente(p))
+    publico["proteccion_repetible"]=evaluador.diagnostico_repetible(p)
     if p.get("conexion"):
         publico["proveedor_ia"] = p["conexion"].get("proveedor")
         publico["roles_ia"] = {r:{"proveedor":c["proveedor"],"modelo":c["modelo"]} for r,c in p["conexion"].get("roles",{}).items()}
@@ -381,6 +409,47 @@ async def reintentar_investigacion(pid:str,request:Request,tasks:BackgroundTasks
     tasks.add_task(orquestador.reintentar_investigacion,pid)
     return {"ok":True}
 
+@app.post("/api/projects/{pid}/investigation/alternatives",tags=["Proyectos"])
+async def buscar_alternativas(pid:str,body:SolicitudAlternativas,request:Request,tasks:BackgroundTasks):
+    """Return to research without losing the confirmed brief or audit history."""
+    _dueno_orquestacion(_proyecto(pid),request)
+    def iniciar(p):
+        if p["status"] not in ("esperando_aprobacion","orquestacion") or not p.get("requisitos_confirmados") or (p.get("plan_integracion") or {}).get("aprobado"):
+            raise HTTPException(409,"No se puede iniciar otra investigacion en esta etapa.")
+        if p.get("uso",{}).get("agotado"):
+            raise HTTPException(409,"El presupuesto opcional no permite continuar.")
+        from .agentes import investigador
+        from copy import deepcopy
+        campos=("estado_investigacion","estado_calificacion","proteccion_fuentes","candidatos",
+                "busqueda_informe","cobertura_spari","motivo_calificacion","seleccion","plan_integracion","estado_planificacion","recomendacion_ia")
+        anterior={k:deepcopy(p.get(k)) for k in campos}
+        historial=p.setdefault("investigaciones_previas",[])
+        historial.append(anterior)
+        # Only status and control names from server-recorded audits, not raw
+        # findings or instructions from external repositories.
+        feedback={}
+        for revision in historial:
+            for c in revision.get("candidatos") or []:
+                seg=c.get("seguridad") or {}
+                if not seg.get("pruebas") or seg.get("estado") not in ("pendiente","bloqueado"):
+                    continue
+                if not c.get("commit"):continue
+                feedback[(c["repo"],c["commit"])]={
+                    "repo":c["repo"],"commit":c["commit"],"estado":seg["estado"],
+                    "controles":[{"nombre":x["nombre"],"estado":x["estado"]} for x in seg["pruebas"] if x.get("estado") not in ("ok","aviso")]
+                }
+        estado=investigador.nuevo_estado()
+        estado["revision_anterior"]=list(feedback.values())
+        estado["orientacion_alternativas"]=body.orientacion
+        p.update(status="trabajando",etapa_orquestacion="investigacion",estado_investigacion=estado,
+                 estado_calificacion=None,estado_planificacion=None,estado_edicion=None,proteccion_fuentes=[],candidatos=[],
+                 seleccion=[],plan_integracion=None,error_plan=None,busqueda_informe=None,cobertura_spari=None,
+                 recomendado=None,por_que=None,motivo_calificacion=None,recomendacion_ia=None,proteccion_reintento=False,
+                 investigacion_reintento=False,investigacion_detener=False,error=None)
+    await _mutar_orquestacion(pid,iniciar)
+    tasks.add_task(orquestador.reintentar_investigacion,pid)
+    return {"ok":True}
+
 @app.post("/api/projects/{pid}/investigation/stop",tags=["Proyectos"])
 async def detener_investigacion(pid:str,request:Request):
     _dueno_orquestacion(_proyecto(pid),request)
@@ -392,22 +461,56 @@ async def detener_investigacion(pid:str,request:Request):
     return {"ok":True}
 
 @app.post("/api/projects/{pid}/protection/retry",tags=["Proyectos"])
-async def reintentar_proteccion(pid:str,request:Request,tasks:BackgroundTasks):
+async def reintentar_proteccion(pid:str,request:Request,tasks:BackgroundTasks,repetir:bool=False):
     _dueno_orquestacion(_proyecto(pid),request)
     def iniciar(p):
-        if (p["status"] not in ("error","esperando_aprobacion") or (p["status"]=="error" and p.get("etapa_orquestacion")!="proteccion") or (p.get("plan_integracion") or {}).get("aprobado") or not p.get("proteccion_reintento") or not p.get("proteccion_fuentes")):
-            raise HTTPException(409,"No hay una revisión pendiente para reintentar.")
+        from .agentes import evaluador
+        pendiente=bool(p.get("proteccion_reintento") or evaluador.diagnostico_pendiente(p))
+        permitido=evaluador.diagnostico_repetible(p) if repetir else pendiente
+        if (p["status"] not in ("error","esperando_aprobacion") or (p["status"]=="error" and p.get("etapa_orquestacion")!="proteccion") or (p.get("plan_integracion") or {}).get("aprobado") or not permitido or not p.get("proteccion_fuentes")):
+            raise HTTPException(409,"No hay una verificación disponible para repetir." if repetir else "No hay una revisión pendiente para reintentar.")
         if (p.get("estado_calificacion") or {}).get("finalizada") is False and (p.get("uso") or {}).get("agotado"):
             raise HTTPException(409,"Amplía o elimina tu presupuesto opcional para continuar la calificación.")
+        if str(p.get("error") or "").startswith("GitHub ha limitado las consultas") and p.get("estado_calificacion"):
+            p["estado_calificacion"]["retomar_cache"]=True
         p.update(status="trabajando",etapa_orquestacion="proteccion",proteccion_reintento=False,error=None)
     await _mutar_orquestacion(pid,iniciar)
     tasks.add_task(orquestador.reintentar_proteccion,pid)
     return {"ok":True}
 
+@app.post("/api/projects/{pid}/recommendation",tags=["Proyectos"])
+async def recomendar_fuentes(pid:str,request:Request,tasks:BackgroundTasks):
+    _dueno_orquestacion(_proyecto(pid),request)
+    from .agentes import recomendacion
+    def iniciar(p):
+        if p["status"]!="esperando_aprobacion" or (p.get("plan_integracion") or {}).get("aprobado"):
+            raise HTTPException(409,"No se puede generar una recomendación en esta etapa.")
+        if recomendacion.vista(p)["estado"] in ("lista","alternativas"):
+            return False
+        if (p.get("uso") or {}).get("agotado"):
+            raise HTTPException(409,"El presupuesto opcional no permite generar la recomendación.")
+        if not recomendacion.puede_generar(p):
+            raise HTTPException(409,"Todavía no hay fuentes admisibles o conexión vinculada para recomendar.")
+        p.update(status="trabajando",etapa_orquestacion="recomendacion",error=None)
+        return True
+    if await _mutar_orquestacion(pid,iniciar):
+        tasks.add_task(orquestador.actualizar_recomendacion,pid)
+        return {"ok":True,"iniciada":True}
+    return {"ok":True,"iniciada":False}
+
+
 @app.put("/api/projects/{pid}/selection", tags=["Proyectos"])
 async def guardar_seleccion(pid:str,body:SeleccionRepos,request:Request):
     _dueno_orquestacion(_proyecto(pid),request)
-    await _mutar_orquestacion(pid,lambda p:_guardar_seleccion(p,body.repos))
+    def seleccionar(p):
+        if body.recomendacion_version:
+            from .agentes import recomendacion
+            if p.get("status")!="esperando_aprobacion" or (p.get("plan_integracion") or {}).get("aprobado"):
+                raise HTTPException(409,"La recomendación solo puede seleccionarse antes de planificar.")
+            try:recomendacion.seleccion(p,body.recomendacion_version,body.repos)
+            except ValueError as exc:raise HTTPException(409,str(exc)) from None
+        _guardar_seleccion(p,body.repos)
+    await _mutar_orquestacion(pid,seleccionar)
     return {"ok":True}
 
 
@@ -475,7 +578,7 @@ async def confirmar_plan(pid:str,body:ConfirmacionPlan,request:Request,tasks:Bac
                 raise HTTPException(409,"El contrato cambio. Genera un plan nuevo.")
             plan["trasplante_aprobado"]=plan["trasplante_hash"]
         plan["aprobado"]=True
-        p.update(status="trabajando",etapa_orquestacion="construccion",elegido=plan["componentes"][0]["repo"],error=None,pausa_solicitada=False,checkpoint=None,correcciones=0)
+        p.update(status="trabajando",etapa_orquestacion="construccion",elegido=plan["componentes"][0]["repo"],error=None,pausa_solicitada=False,checkpoint=None,correcciones=0,estado_edicion=None)
         return p["elegido"]
     repo=await _mutar_orquestacion(pid,confirmar)
     base=str(request.base_url).rstrip("/")
@@ -494,22 +597,40 @@ async def pausar_plan(pid:str,request:Request):
     return {"ok":True}
 
 
+_lock_retomar=asyncio.Lock()
+
+
 @app.post("/api/projects/{pid}/resume",tags=["Proyectos"])
 async def retomar_plan(pid:str,request:Request,tasks:BackgroundTasks):
-    _dueno_orquestacion(_proyecto(pid),request)
-    def retomar(p):
-        plan=p.get("plan_integracion")
-        if p["status"] not in ("pausado","error") or not plan or not plan.get("aprobado"):
+    # Serialize cleanup and transition: two resume requests must not stop
+    # the new runtime that the first one just started.
+    async with _lock_retomar:
+        original=_proyecto(pid)
+        _dueno_orquestacion(original,request)
+        plan=original.get("plan_integracion")
+        if original["status"] not in ("pausado","error") or not plan or not plan.get("aprobado"):
             raise HTTPException(409,"No hay un plan aprobado por retomar.")
-        if p["uso"].get("agotado"):
-            raise HTTPException(409,"El presupuesto de tokens está agotado.")
-        if any(h["estado"]=="bloqueada" for h in plan.get("historias",[])):
-            raise HTTPException(409,"Hay tareas bloqueadas. Revisa el plan para corregir su alcance.")
-        p.update(status="trabajando",pausa_solicitada=False,error=None)
-        return plan["componentes"][0]["repo"]
-    repo=await _mutar_orquestacion(pid,retomar)
-    tasks.add_task(orquestador.construir,pid,repo,os.getenv("API_URL") or str(request.base_url).rstrip("/") or API_URL)
-    return {"ok":True}
+        limpieza=False
+        if original.get("recuperacion_pendiente"):
+            try:await asyncio.to_thread(runtime_local.detener,pid)
+            except (OSError,ValueError,RuntimeError):
+                raise HTTPException(409,"No se pudo confirmar la limpieza de Docker. No se inició otra construcción.") from None
+            limpieza=True
+        def retomar(p):
+            plan=p.get("plan_integracion")
+            if p["status"] not in ("pausado","error") or not plan or not plan.get("aprobado"):
+                raise HTTPException(409,"No hay un plan aprobado por retomar.")
+            if p.get("recuperacion_pendiente") and not limpieza:
+                raise HTTPException(409,"Falta confirmar la limpieza de Docker.")
+            if p["uso"].get("agotado"):
+                raise HTTPException(409,"El presupuesto de tokens está agotado.")
+            if any(h["estado"]=="bloqueada" for h in plan.get("historias",[])):
+                raise HTTPException(409,"Hay tareas bloqueadas. Revisa el plan para corregir su alcance.")
+            p.update(status="trabajando",pausa_solicitada=False,error=None,recuperacion_pendiente=False)
+            return plan["componentes"][0]["repo"]
+        repo=await _mutar_orquestacion(pid,retomar)
+        tasks.add_task(orquestador.construir,pid,repo,os.getenv("API_URL") or str(request.base_url).rstrip("/") or API_URL)
+        return {"ok":True}
 
 
 @app.get("/api/projects/{pid}/events", tags=["Proyectos"], summary="Progreso en vivo (SSE)", description="""Un evento `data:` por cada paso de un agente y un evento `fin` cuando el proyecto deja de estar `trabajando`.""")
@@ -633,8 +754,9 @@ def captura(pid: str):
 
 
 @app.post("/api/projects/{pid}/deploy", tags=["Resultados"], summary="Desplegar", description="""Vercel (necesita `VERCEL_TOKEN` en el servidor: si falta, 412). Render y Netlify: 501.""")
-async def desplegar(pid: str, body: Despliegue):
+async def desplegar(pid: str, body: Despliegue, request: Request):
     p = _proyecto(pid)
+    _dueno_orquestacion(p, request)
     prov = despliegue.PROVEEDORES[body.proveedor]
     if not prov.implementado:
         raise HTTPException(501, f"El conector de {prov.nombre} está en camino.")
@@ -662,8 +784,10 @@ async def desplegar(pid: str, body: Despliegue):
 
 
 @app.get("/api/projects/{pid}/deploy", tags=["Resultados"], summary="Estado del despliegue", description="""Consulta al proveedor y devuelve `estado` y `url`.""")
-async def estado_despliegue(pid: str):
-    d = _proyecto(pid).get("despliegue")
+async def estado_despliegue(pid: str, request: Request):
+    p = _proyecto(pid)
+    _dueno_orquestacion(p, request)
+    d = p.get("despliegue")
     if not d:
         raise HTTPException(404, "Sin despliegue")
     if pid in _despliegues_activos:

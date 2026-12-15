@@ -1,0 +1,90 @@
+{
+  "kind": "controlled_regressions",
+  "suite": "fixes",
+  "started": "2026-12-14T21:50:10.249812+00:00",
+  "cases": [
+    {
+      "stage": "0",
+      "test": "test_origen_escritorio.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 3.59
+    },
+    {
+      "stage": "8",
+      "test": "test_autorizacion_despliegue.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 1.31
+    },
+    {
+      "stage": "7",
+      "test": "test_sandbox_interrupcion.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 16.52
+    },
+    {
+      "stage": "0-8",
+      "test": "frontend/proyecto_carga_smoke.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 3.58
+    },
+    {
+      "stage": "4",
+      "test": "test_sugerencias_seguras.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 9.58
+    },
+    {
+      "stage": "4",
+      "test": "test_gate_controles_completos.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 0.39
+    },
+    {
+      "stage": "4",
+      "test": "test_fuentes_docker.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 1.84
+    },
+    {
+      "stage": "2",
+      "test": "test_diagnostico_error_cli.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 0.66
+    },
+    {
+      "stage": "7",
+      "test": "test_construccion_autonoma.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 1.81
+    },
+    {
+      "stage": "8",
+      "test": "test_informe_ejecucion.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 6.61
+    }
+  ],
+  "finished": "2026-12-14T21:50:56.145611+00:00",
+  "passed": 10,
+  "total": 10
+}

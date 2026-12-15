@@ -1,0 +1,2702 @@
+{
+  "mode": "real_stage3_api_orchestrator",
+  "run_id": "a256f4c0409c2155",
+  "source": "stage2-v3-optimized",
+  "model": "gpt-6-sol",
+  "started": "2026-12-14T23:18:37.767634+00:00",
+  "initial_usage": {
+    "entrada": 6976,
+    "salida": 6976,
+    "llamadas": 14,
+    "tope": 60000
+  },
+  "deadline_seconds": 360,
+  "status": "experiment_deadline",
+  "stage4": "recorded_boundary_not_executed",
+  "events": [
+    {
+      "step": "native_connection_verified",
+      "seconds": 8.093,
+      "candidates": 63,
+      "budget": 60000
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 8.25,
+      "event_status": "trabajando",
+      "last_action": null,
+      "batch_actions": [],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 0,
+        "presentadas": 0,
+        "turnos_ia": 0,
+        "acciones": 0,
+        "cache_reusada": 0,
+        "segundos_ia": 0.0,
+        "segundos_herramientas": 0.0
+      },
+      "tokens": 0
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 29.172,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 13,
+        "presentadas": 0,
+        "turnos_ia": 1,
+        "acciones": 1,
+        "cache_reusada": 0,
+        "segundos_ia": 20.578,
+        "segundos_herramientas": 0.0
+      },
+      "tokens": 862
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 29.234,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 13,
+        "presentadas": 0,
+        "turnos_ia": 1,
+        "acciones": 2,
+        "cache_reusada": 1,
+        "segundos_ia": 20.578,
+        "segundos_herramientas": 0.0
+      },
+      "tokens": 862
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 29.328,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 13,
+        "presentadas": 0,
+        "turnos_ia": 1,
+        "acciones": 3,
+        "cache_reusada": 2,
+        "segundos_ia": 20.578,
+        "segundos_herramientas": 0.0
+      },
+      "tokens": 862
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 29.422,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 13,
+        "presentadas": 0,
+        "turnos_ia": 1,
+        "acciones": 4,
+        "cache_reusada": 3,
+        "segundos_ia": 20.578,
+        "segundos_herramientas": 0.0
+      },
+      "tokens": 862
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 29.531,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 13,
+        "presentadas": 0,
+        "turnos_ia": 1,
+        "acciones": 5,
+        "cache_reusada": 4,
+        "segundos_ia": 20.578,
+        "segundos_herramientas": 0.0
+      },
+      "tokens": 862
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 29.64,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 13,
+        "presentadas": 0,
+        "turnos_ia": 1,
+        "acciones": 6,
+        "cache_reusada": 5,
+        "segundos_ia": 20.578,
+        "segundos_herramientas": 0.0
+      },
+      "tokens": 862
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 29.75,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 13,
+        "presentadas": 0,
+        "turnos_ia": 1,
+        "acciones": 6,
+        "cache_reusada": 5,
+        "segundos_ia": 20.578,
+        "segundos_herramientas": 0.0
+      },
+      "tokens": 862
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 49.734,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 14,
+        "presentadas": 0,
+        "turnos_ia": 2,
+        "acciones": 7,
+        "cache_reusada": 5,
+        "segundos_ia": 40.078,
+        "segundos_herramientas": 0.438
+      },
+      "tokens": 1718
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 49.781,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 15,
+        "presentadas": 0,
+        "turnos_ia": 2,
+        "acciones": 8,
+        "cache_reusada": 5,
+        "segundos_ia": 40.078,
+        "segundos_herramientas": 0.438
+      },
+      "tokens": 1718
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 49.984,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 16,
+        "presentadas": 0,
+        "turnos_ia": 2,
+        "acciones": 9,
+        "cache_reusada": 5,
+        "segundos_ia": 40.078,
+        "segundos_herramientas": 0.594
+      },
+      "tokens": 1718
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 50.187,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 17,
+        "presentadas": 0,
+        "turnos_ia": 2,
+        "acciones": 10,
+        "cache_reusada": 5,
+        "segundos_ia": 40.078,
+        "segundos_herramientas": 0.75
+      },
+      "tokens": 1718
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 50.562,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 18,
+        "presentadas": 0,
+        "turnos_ia": 2,
+        "acciones": 11,
+        "cache_reusada": 5,
+        "segundos_ia": 40.078,
+        "segundos_herramientas": 1.078
+      },
+      "tokens": 1718
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 50.781,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 19,
+        "presentadas": 0,
+        "turnos_ia": 2,
+        "acciones": 12,
+        "cache_reusada": 5,
+        "segundos_ia": 40.078,
+        "segundos_herramientas": 1.25
+      },
+      "tokens": 1718
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 50.828,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 19,
+        "presentadas": 0,
+        "turnos_ia": 2,
+        "acciones": 12,
+        "cache_reusada": 5,
+        "segundos_ia": 40.078,
+        "segundos_herramientas": 1.25
+      },
+      "tokens": 1718
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 72.765,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 19,
+        "presentadas": 5,
+        "turnos_ia": 3,
+        "acciones": 13,
+        "cache_reusada": 5,
+        "segundos_ia": 61.968,
+        "segundos_herramientas": 1.25
+      },
+      "tokens": 2800
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 72.828,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 20,
+        "presentadas": 5,
+        "turnos_ia": 3,
+        "acciones": 14,
+        "cache_reusada": 5,
+        "segundos_ia": 61.968,
+        "segundos_herramientas": 1.25
+      },
+      "tokens": 2800
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 72.89,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 21,
+        "presentadas": 5,
+        "turnos_ia": 3,
+        "acciones": 15,
+        "cache_reusada": 5,
+        "segundos_ia": 61.968,
+        "segundos_herramientas": 1.25
+      },
+      "tokens": 2800
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 73.281,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 22,
+        "presentadas": 5,
+        "turnos_ia": 3,
+        "acciones": 16,
+        "cache_reusada": 5,
+        "segundos_ia": 61.968,
+        "segundos_herramientas": 1.578
+      },
+      "tokens": 2800
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 73.5,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 1,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 22,
+        "presentadas": 5,
+        "turnos_ia": 3,
+        "acciones": 17,
+        "cache_reusada": 5,
+        "segundos_ia": 61.968,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 2800
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 73.562,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 1,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 23,
+        "presentadas": 5,
+        "turnos_ia": 3,
+        "acciones": 18,
+        "cache_reusada": 5,
+        "segundos_ia": 61.968,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 2800
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 73.625,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 1,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 23,
+        "presentadas": 5,
+        "turnos_ia": 3,
+        "acciones": 18,
+        "cache_reusada": 5,
+        "segundos_ia": 61.968,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 2800
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 95.734,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 23,
+        "presentadas": 5,
+        "turnos_ia": 4,
+        "acciones": 19,
+        "cache_reusada": 6,
+        "segundos_ia": 84.0,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 3792
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 95.812,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 23,
+        "presentadas": 5,
+        "turnos_ia": 4,
+        "acciones": 20,
+        "cache_reusada": 7,
+        "segundos_ia": 84.0,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 3792
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 95.89,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 23,
+        "presentadas": 5,
+        "turnos_ia": 4,
+        "acciones": 21,
+        "cache_reusada": 8,
+        "segundos_ia": 84.0,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 3792
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 95.937,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 23,
+        "presentadas": 5,
+        "turnos_ia": 4,
+        "acciones": 22,
+        "cache_reusada": 9,
+        "segundos_ia": 84.0,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 3792
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 96.0,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 23,
+        "presentadas": 5,
+        "turnos_ia": 4,
+        "acciones": 23,
+        "cache_reusada": 10,
+        "segundos_ia": 84.0,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 3792
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 96.047,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 23,
+        "presentadas": 5,
+        "turnos_ia": 4,
+        "acciones": 24,
+        "cache_reusada": 11,
+        "segundos_ia": 84.0,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 3792
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 96.109,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 23,
+        "presentadas": 5,
+        "turnos_ia": 4,
+        "acciones": 24,
+        "cache_reusada": 11,
+        "segundos_ia": 84.0,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 3792
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 118.797,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 23,
+        "presentadas": 8,
+        "turnos_ia": 5,
+        "acciones": 25,
+        "cache_reusada": 11,
+        "segundos_ia": 106.641,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 4730
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 118.859,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 23,
+        "presentadas": 8,
+        "turnos_ia": 5,
+        "acciones": 26,
+        "cache_reusada": 11,
+        "segundos_ia": 106.641,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 4730
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 118.922,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 24,
+        "presentadas": 8,
+        "turnos_ia": 5,
+        "acciones": 27,
+        "cache_reusada": 11,
+        "segundos_ia": 106.641,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 4730
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 118.984,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 25,
+        "presentadas": 8,
+        "turnos_ia": 5,
+        "acciones": 28,
+        "cache_reusada": 11,
+        "segundos_ia": 106.641,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 4730
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 119.031,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 25,
+        "presentadas": 8,
+        "turnos_ia": 5,
+        "acciones": 29,
+        "cache_reusada": 11,
+        "segundos_ia": 106.641,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 4730
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 119.172,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 25,
+        "presentadas": 8,
+        "turnos_ia": 5,
+        "acciones": 30,
+        "cache_reusada": 11,
+        "segundos_ia": 106.641,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 4730
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 119.234,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 25,
+        "presentadas": 8,
+        "turnos_ia": 5,
+        "acciones": 30,
+        "cache_reusada": 11,
+        "segundos_ia": 106.641,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 4730
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 139.406,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 25,
+        "presentadas": 8,
+        "turnos_ia": 6,
+        "acciones": 31,
+        "cache_reusada": 12,
+        "segundos_ia": 126.75,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 5592
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 139.453,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 25,
+        "presentadas": 8,
+        "turnos_ia": 6,
+        "acciones": 32,
+        "cache_reusada": 13,
+        "segundos_ia": 126.75,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 5592
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 139.5,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 25,
+        "presentadas": 8,
+        "turnos_ia": 6,
+        "acciones": 33,
+        "cache_reusada": 14,
+        "segundos_ia": 126.75,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 5592
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 139.547,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 25,
+        "presentadas": 8,
+        "turnos_ia": 6,
+        "acciones": 34,
+        "cache_reusada": 15,
+        "segundos_ia": 126.75,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 5592
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 139.593,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 25,
+        "presentadas": 8,
+        "turnos_ia": 6,
+        "acciones": 35,
+        "cache_reusada": 16,
+        "segundos_ia": 126.75,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 5592
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 139.64,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 25,
+        "presentadas": 8,
+        "turnos_ia": 6,
+        "acciones": 36,
+        "cache_reusada": 17,
+        "segundos_ia": 126.75,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 5592
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 139.687,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 25,
+        "presentadas": 8,
+        "turnos_ia": 6,
+        "acciones": 36,
+        "cache_reusada": 17,
+        "segundos_ia": 126.75,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 5592
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 161.437,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 25,
+        "presentadas": 12,
+        "turnos_ia": 7,
+        "acciones": 37,
+        "cache_reusada": 17,
+        "segundos_ia": 148.453,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 6580
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 161.515,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 25,
+        "presentadas": 12,
+        "turnos_ia": 7,
+        "acciones": 38,
+        "cache_reusada": 17,
+        "segundos_ia": 148.453,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 6580
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 161.578,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 25,
+        "presentadas": 12,
+        "turnos_ia": 7,
+        "acciones": 39,
+        "cache_reusada": 17,
+        "segundos_ia": 148.453,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 6580
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 161.656,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 26,
+        "presentadas": 12,
+        "turnos_ia": 7,
+        "acciones": 40,
+        "cache_reusada": 17,
+        "segundos_ia": 148.453,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 6580
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 161.718,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 26,
+        "presentadas": 12,
+        "turnos_ia": 7,
+        "acciones": 41,
+        "cache_reusada": 17,
+        "segundos_ia": 148.453,
+        "segundos_herramientas": 1.75
+      },
+      "tokens": 6580
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 162.172,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 27,
+        "presentadas": 12,
+        "turnos_ia": 7,
+        "acciones": 42,
+        "cache_reusada": 17,
+        "segundos_ia": 148.453,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 6580
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 162.234,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 27,
+        "presentadas": 12,
+        "turnos_ia": 7,
+        "acciones": 42,
+        "cache_reusada": 17,
+        "segundos_ia": 148.453,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 6580
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 181.89,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 27,
+        "presentadas": 12,
+        "turnos_ia": 8,
+        "acciones": 43,
+        "cache_reusada": 18,
+        "segundos_ia": 168.046,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 7564
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 181.937,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 27,
+        "presentadas": 12,
+        "turnos_ia": 8,
+        "acciones": 44,
+        "cache_reusada": 19,
+        "segundos_ia": 168.046,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 7564
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 181.984,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 27,
+        "presentadas": 12,
+        "turnos_ia": 8,
+        "acciones": 45,
+        "cache_reusada": 20,
+        "segundos_ia": 168.046,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 7564
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 182.031,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 27,
+        "presentadas": 12,
+        "turnos_ia": 8,
+        "acciones": 46,
+        "cache_reusada": 21,
+        "segundos_ia": 168.046,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 7564
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 182.062,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 27,
+        "presentadas": 12,
+        "turnos_ia": 8,
+        "acciones": 47,
+        "cache_reusada": 22,
+        "segundos_ia": 168.046,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 7564
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 182.125,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 27,
+        "presentadas": 12,
+        "turnos_ia": 8,
+        "acciones": 48,
+        "cache_reusada": 23,
+        "segundos_ia": 168.046,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 7564
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 182.156,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 27,
+        "presentadas": 12,
+        "turnos_ia": 8,
+        "acciones": 48,
+        "cache_reusada": 23,
+        "segundos_ia": 168.046,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 7564
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 206.906,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 28,
+        "presentadas": 13,
+        "turnos_ia": 9,
+        "acciones": 49,
+        "cache_reusada": 23,
+        "segundos_ia": 192.733,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 8590
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 206.937,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 29,
+        "presentadas": 13,
+        "turnos_ia": 9,
+        "acciones": 50,
+        "cache_reusada": 23,
+        "segundos_ia": 192.733,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 8590
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 206.984,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 30,
+        "presentadas": 13,
+        "turnos_ia": 9,
+        "acciones": 51,
+        "cache_reusada": 23,
+        "segundos_ia": 192.733,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 8590
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 207.031,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 31,
+        "presentadas": 13,
+        "turnos_ia": 9,
+        "acciones": 52,
+        "cache_reusada": 23,
+        "segundos_ia": 192.733,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 8590
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 207.078,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 32,
+        "presentadas": 13,
+        "turnos_ia": 9,
+        "acciones": 53,
+        "cache_reusada": 23,
+        "segundos_ia": 192.733,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 8590
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 207.125,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 32,
+        "presentadas": 13,
+        "turnos_ia": 9,
+        "acciones": 54,
+        "cache_reusada": 23,
+        "segundos_ia": 192.733,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 8590
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 207.156,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 32,
+        "presentadas": 13,
+        "turnos_ia": 9,
+        "acciones": 54,
+        "cache_reusada": 23,
+        "segundos_ia": 192.733,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 8590
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 229.718,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 32,
+        "presentadas": 19,
+        "turnos_ia": 10,
+        "acciones": 55,
+        "cache_reusada": 23,
+        "segundos_ia": 215.233,
+        "segundos_herramientas": 2.141
+      },
+      "tokens": 9582
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 230.156,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 33,
+        "presentadas": 19,
+        "turnos_ia": 10,
+        "acciones": 56,
+        "cache_reusada": 23,
+        "segundos_ia": 215.233,
+        "segundos_herramientas": 2.532
+      },
+      "tokens": 9582
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 230.218,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 34,
+        "presentadas": 19,
+        "turnos_ia": 10,
+        "acciones": 57,
+        "cache_reusada": 23,
+        "segundos_ia": 215.233,
+        "segundos_herramientas": 2.532
+      },
+      "tokens": 9582
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 230.437,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 35,
+        "presentadas": 19,
+        "turnos_ia": 10,
+        "acciones": 58,
+        "cache_reusada": 23,
+        "segundos_ia": 215.233,
+        "segundos_herramientas": 2.72
+      },
+      "tokens": 9582
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 230.656,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "listar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 35,
+        "presentadas": 19,
+        "turnos_ia": 10,
+        "acciones": 59,
+        "cache_reusada": 23,
+        "segundos_ia": 215.233,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 9582
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 230.703,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "listar",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 36,
+        "presentadas": 19,
+        "turnos_ia": 10,
+        "acciones": 60,
+        "cache_reusada": 23,
+        "segundos_ia": 215.233,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 9582
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 230.765,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "listar",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 36,
+        "presentadas": 19,
+        "turnos_ia": 10,
+        "acciones": 60,
+        "cache_reusada": 23,
+        "segundos_ia": 215.233,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 9582
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 254.843,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 36,
+        "presentadas": 22,
+        "turnos_ia": 11,
+        "acciones": 61,
+        "cache_reusada": 23,
+        "segundos_ia": 239.265,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 10616
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 254.906,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 36,
+        "presentadas": 22,
+        "turnos_ia": 11,
+        "acciones": 62,
+        "cache_reusada": 23,
+        "segundos_ia": 239.265,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 10616
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 254.953,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 36,
+        "presentadas": 22,
+        "turnos_ia": 11,
+        "acciones": 63,
+        "cache_reusada": 23,
+        "segundos_ia": 239.265,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 10616
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 255.0,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 37,
+        "presentadas": 22,
+        "turnos_ia": 11,
+        "acciones": 64,
+        "cache_reusada": 23,
+        "segundos_ia": 239.265,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 10616
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 255.047,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 38,
+        "presentadas": 22,
+        "turnos_ia": 11,
+        "acciones": 65,
+        "cache_reusada": 23,
+        "segundos_ia": 239.265,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 10616
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 255.109,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "catalogo"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 38,
+        "presentadas": 22,
+        "turnos_ia": 11,
+        "acciones": 66,
+        "cache_reusada": 23,
+        "segundos_ia": 239.265,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 10616
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 255.172,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "catalogo"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 38,
+        "presentadas": 22,
+        "turnos_ia": 11,
+        "acciones": 66,
+        "cache_reusada": 23,
+        "segundos_ia": 239.265,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 10616
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 277.609,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 38,
+        "presentadas": 22,
+        "turnos_ia": 12,
+        "acciones": 67,
+        "cache_reusada": 23,
+        "segundos_ia": 261.656,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 11640
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 277.656,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 38,
+        "presentadas": 22,
+        "turnos_ia": 12,
+        "acciones": 68,
+        "cache_reusada": 23,
+        "segundos_ia": 261.656,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 11640
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 277.703,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 38,
+        "presentadas": 22,
+        "turnos_ia": 12,
+        "acciones": 69,
+        "cache_reusada": 23,
+        "segundos_ia": 261.656,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 11640
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 277.75,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 38,
+        "presentadas": 22,
+        "turnos_ia": 12,
+        "acciones": 70,
+        "cache_reusada": 23,
+        "segundos_ia": 261.656,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 11640
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 277.797,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 38,
+        "presentadas": 22,
+        "turnos_ia": 12,
+        "acciones": 71,
+        "cache_reusada": 23,
+        "segundos_ia": 261.656,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 11640
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 277.843,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 38,
+        "presentadas": 22,
+        "turnos_ia": 12,
+        "acciones": 72,
+        "cache_reusada": 24,
+        "segundos_ia": 261.656,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 11640
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 277.89,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 38,
+        "presentadas": 22,
+        "turnos_ia": 12,
+        "acciones": 72,
+        "cache_reusada": 24,
+        "segundos_ia": 261.656,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 11640
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 301.281,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 38,
+        "presentadas": 25,
+        "turnos_ia": 13,
+        "acciones": 73,
+        "cache_reusada": 24,
+        "segundos_ia": 284.984,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 12686
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 301.328,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 38,
+        "presentadas": 25,
+        "turnos_ia": 13,
+        "acciones": 74,
+        "cache_reusada": 25,
+        "segundos_ia": 284.984,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 12686
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 301.375,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 38,
+        "presentadas": 25,
+        "turnos_ia": 13,
+        "acciones": 75,
+        "cache_reusada": 26,
+        "segundos_ia": 284.984,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 12686
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 301.422,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 38,
+        "presentadas": 25,
+        "turnos_ia": 13,
+        "acciones": 76,
+        "cache_reusada": 27,
+        "segundos_ia": 284.984,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 12686
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 301.468,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 39,
+        "presentadas": 25,
+        "turnos_ia": 13,
+        "acciones": 77,
+        "cache_reusada": 27,
+        "segundos_ia": 284.984,
+        "segundos_herramientas": 2.876
+      },
+      "tokens": 12686
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 301.922,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "leer",
+        "localizar"
+      ],
+      "batch_errors": 1,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 39,
+        "presentadas": 25,
+        "turnos_ia": 13,
+        "acciones": 78,
+        "cache_reusada": 27,
+        "segundos_ia": 284.984,
+        "segundos_herramientas": 3.283
+      },
+      "tokens": 12686
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 301.984,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "leer",
+        "localizar"
+      ],
+      "batch_errors": 1,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 39,
+        "presentadas": 25,
+        "turnos_ia": 13,
+        "acciones": 78,
+        "cache_reusada": 27,
+        "segundos_ia": 284.984,
+        "segundos_herramientas": 3.283
+      },
+      "tokens": 12686
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 326.468,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 40,
+        "presentadas": 26,
+        "turnos_ia": 14,
+        "acciones": 79,
+        "cache_reusada": 27,
+        "segundos_ia": 309.422,
+        "segundos_herramientas": 3.283
+      },
+      "tokens": 13700
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 326.515,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 41,
+        "presentadas": 26,
+        "turnos_ia": 14,
+        "acciones": 80,
+        "cache_reusada": 27,
+        "segundos_ia": 309.422,
+        "segundos_herramientas": 3.283
+      },
+      "tokens": 13700
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 326.859,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 1,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 41,
+        "presentadas": 26,
+        "turnos_ia": 14,
+        "acciones": 81,
+        "cache_reusada": 27,
+        "segundos_ia": 309.422,
+        "segundos_herramientas": 3.58
+      },
+      "tokens": 13700
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 327.062,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 1,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 42,
+        "presentadas": 26,
+        "turnos_ia": 14,
+        "acciones": 82,
+        "cache_reusada": 27,
+        "segundos_ia": 309.422,
+        "segundos_herramientas": 3.736
+      },
+      "tokens": 13700
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 327.547,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "mapa"
+      ],
+      "batch_errors": 1,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 42,
+        "presentadas": 26,
+        "turnos_ia": 14,
+        "acciones": 83,
+        "cache_reusada": 27,
+        "segundos_ia": 309.422,
+        "segundos_herramientas": 4.174
+      },
+      "tokens": 13700
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 327.75,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "mapa",
+        "leer"
+      ],
+      "batch_errors": 1,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 43,
+        "presentadas": 26,
+        "turnos_ia": 14,
+        "acciones": 84,
+        "cache_reusada": 27,
+        "segundos_ia": 309.422,
+        "segundos_herramientas": 4.345
+      },
+      "tokens": 13700
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 327.797,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "mapa",
+        "leer"
+      ],
+      "batch_errors": 1,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 43,
+        "presentadas": 26,
+        "turnos_ia": 14,
+        "acciones": 84,
+        "cache_reusada": 27,
+        "segundos_ia": 309.422,
+        "segundos_herramientas": 4.345
+      },
+      "tokens": 13700
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 349.64,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 43,
+        "presentadas": 30,
+        "turnos_ia": 15,
+        "acciones": 85,
+        "cache_reusada": 27,
+        "segundos_ia": 331.203,
+        "segundos_herramientas": 4.345
+      },
+      "tokens": 14594
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 349.718,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 43,
+        "presentadas": 30,
+        "turnos_ia": 15,
+        "acciones": 86,
+        "cache_reusada": 28,
+        "segundos_ia": 331.203,
+        "segundos_herramientas": 4.345
+      },
+      "tokens": 14594
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 349.781,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 43,
+        "presentadas": 30,
+        "turnos_ia": 15,
+        "acciones": 87,
+        "cache_reusada": 29,
+        "segundos_ia": 331.203,
+        "segundos_herramientas": 4.345
+      },
+      "tokens": 14594
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 349.843,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "recuperar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 43,
+        "presentadas": 30,
+        "turnos_ia": 15,
+        "acciones": 88,
+        "cache_reusada": 30,
+        "segundos_ia": 331.203,
+        "segundos_herramientas": 4.345
+      },
+      "tokens": 14594
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 349.906,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "localizar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 44,
+        "presentadas": 30,
+        "turnos_ia": 15,
+        "acciones": 89,
+        "cache_reusada": 30,
+        "segundos_ia": 331.203,
+        "segundos_herramientas": 4.361
+      },
+      "tokens": 14594
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 349.984,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "localizar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 44,
+        "presentadas": 30,
+        "turnos_ia": 15,
+        "acciones": 90,
+        "cache_reusada": 31,
+        "segundos_ia": 331.203,
+        "segundos_herramientas": 4.361
+      },
+      "tokens": 14594
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 350.047,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "localizar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 44,
+        "presentadas": 30,
+        "turnos_ia": 15,
+        "acciones": 90,
+        "cache_reusada": 31,
+        "segundos_ia": 331.203,
+        "segundos_herramientas": 4.361
+      },
+      "tokens": 14594
+    },
+    {
+      "step": "finished",
+      "seconds": 368.297,
+      "status": "experiment_deadline",
+      "reason": null,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 44,
+        "presentadas": 30,
+        "turnos_ia": 16,
+        "acciones": 90,
+        "cache_reusada": 31,
+        "segundos_ia": 349.391,
+        "segundos_herramientas": 4.361
+      },
+      "delta_usage": {
+        "entrada": 7297,
+        "salida": 7297,
+        "llamadas": 15
+      }
+    }
+  ],
+  "evaluation_seconds": 360.05,
+  "stats": {
+    "calificados": 0,
+    "priorizados": 0,
+    "referencias": 44,
+    "presentadas": 30,
+    "turnos_ia": 16,
+    "acciones": 90,
+    "cache_reusada": 31,
+    "segundos_ia": 349.391,
+    "segundos_herramientas": 4.361
+  },
+  "usage": {
+    "entrada": 14273,
+    "salida": 14273,
+    "llamadas": 29,
+    "tope": 60000,
+    "agotado": false
+  },
+  "delta_usage": {
+    "entrada": 7297,
+    "salida": 7297,
+    "llamadas": 15
+  },
+  "source_unchanged": true,
+  "finished": "2026-12-14T23:24:46.057304+00:00"
+}

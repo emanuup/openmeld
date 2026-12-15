@@ -1,0 +1,93 @@
+{
+  "mode": "real_stage2_only",
+  "model": "gpt-6-sol",
+  "deadline_seconds": 150,
+  "budget_estimated": 12000,
+  "started": "2026-12-14T22:05:55.796293+00:00",
+  "baseline": "level1-real.json, same recorded requirements and model",
+  "events": [
+    {
+      "step": "same_model_verified",
+      "seconds": 7.36,
+      "model": "gpt-6-sol"
+    },
+    {
+      "step": "research_progress",
+      "seconds": 7.39,
+      "last_action": null,
+      "classified": 0,
+      "pinned": 0,
+      "stats": {
+        "total": 0,
+        "consultas": 0,
+        "fallidas": 0,
+        "consultas_distintas": 0,
+        "archivos_inspeccionados": 0,
+        "lecturas": 0,
+        "acciones": 0,
+        "turnos_ia": 1,
+        "lotes_ia": 0,
+        "cache_aciertos": 0,
+        "operaciones_github": 0,
+        "segundos_ia": 0.0,
+        "segundos_herramientas": 0.0
+      },
+      "tokens_estimated": 0
+    },
+    {
+      "step": "finished",
+      "seconds": 7.39,
+      "status": "model_interrupted",
+      "stats": {
+        "total": 0,
+        "consultas": 0,
+        "fallidas": 0,
+        "consultas_distintas": 0,
+        "archivos_inspeccionados": 0,
+        "lecturas": 0,
+        "acciones": 0,
+        "turnos_ia": 1,
+        "lotes_ia": 0,
+        "cache_aciertos": 0,
+        "operaciones_github": 0,
+        "segundos_ia": 0.0,
+        "segundos_herramientas": 0.0
+      },
+      "usage": {
+        "entrada": 0,
+        "salida": 0,
+        "llamadas": 0,
+        "tope": 12000,
+        "agotado": true
+      }
+    }
+  ],
+  "status": "model_interrupted",
+  "reason": "No queda presupuesto estimado para esta tarea.",
+  "research_seconds": 0.0,
+  "stats": {
+    "total": 0,
+    "consultas": 0,
+    "fallidas": 0,
+    "consultas_distintas": 0,
+    "archivos_inspeccionados": 0,
+    "lecturas": 0,
+    "acciones": 0,
+    "turnos_ia": 1,
+    "lotes_ia": 0,
+    "cache_aciertos": 0,
+    "operaciones_github": 0,
+    "segundos_ia": 0.0,
+    "segundos_herramientas": 0.0
+  },
+  "classified": 0,
+  "pinned": 0,
+  "usage": {
+    "entrada": 0,
+    "salida": 0,
+    "llamadas": 0,
+    "tope": 12000,
+    "agotado": true
+  },
+  "finished": "2026-12-14T22:06:03.189915+00:00"
+}

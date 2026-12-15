@@ -7,21 +7,41 @@ import secrets
 import shutil
 from pathlib import Path
 from typing import Literal
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, model_validator, model_serializer
 from .validacion.interacciones import Paso, validar_recorrido
 from . import ia, store
 from .agentes import adaptador
-from .validacion import preflight
+from .validacion import preflight, artefactos
 
 class Comprobacion(BaseModel):
-    tipo: Literal["texto_visible", "boton_y_texto", "dato_persistente", "recorrido", "crud_api"]
-    texto: str = Field(default="", max_length=200)
+    tipo: Literal["texto_visible", "boton_y_texto", "dato_persistente", "recorrido", "crud_api", "comando"]
+    texto: str = ""
     boton: str = Field(default="", max_length=150)
     coleccion: str = Field(default="",max_length=40)
     pasos: list[Paso] = Field(default_factory=list)
+    argumentos:list[str]=Field(default_factory=list)
+    archivos:list[artefactos.ArchivoEsperado]=Field(default_factory=list,max_length=64)
+
+    @model_serializer(mode="wrap")
+    def serializar(self,handler):
+        d=handler(self)
+        if self.tipo!="comando":d.pop("argumentos",None)
+        if not self.archivos:d.pop("archivos",None)
+        return d
 
     @model_validator(mode="after")
     def validar(self):
+        if self.tipo=="comando":
+            from .runtime_docker import _text
+            if self.pasos or self.boton or self.coleccion:raise ValueError("Una prueba de comando no incluye pasos web.")
+            for a in self.argumentos:_text(a)
+            artefactos.validar_expectativas(self.archivos)
+            if len(self.texto.encode("utf-8"))>65536:raise ValueError("Salida esperada superior a la captura verificable.")
+            from .herramientas.github_investigacion import _ocultar_secretos
+            if any(x for _,x in _ocultar_secretos(self.texto)):raise ValueError("Salida esperada con posibles secretos.")
+            return self
+        if self.argumentos or self.archivos:raise ValueError("Argumentos y artefactos solo para comando.")
+        if len(self.texto)>200:raise ValueError("Texto de prueba web demasiado largo.")
         if self.tipo=="recorrido":validar_recorrido(self.pasos)
         elif not self.texto.strip():raise ValueError("Se requiere texto esperado.")
         elif self.pasos:raise ValueError("Los pasos requieren tipo recorrido.")
@@ -31,37 +51,53 @@ class Revision(BaseModel):
     decision: Literal["aprobar","solicitar_cambios","bloquear"]
     evidencia: str = Field(min_length=1,max_length=1000)
 
-def rutas_editables(raiz):
+def rutas_editables(raiz, declaraciones=()):
     from .herramientas.github_investigacion import _ruta
     rutas=[]
     for p in raiz.rglob("*"):
         rel=p.relative_to(raiz).as_posix()
-        if not p.is_file() or not ruta_valida(rel):
+        if not p.is_file() or not ruta_valida(rel,declaraciones):
             continue
         try:
             _ruta(rel)
-        except ValueError:
+            if not preflight.texto_inspeccionable(p):continue
+        except (OSError,ValueError):
             continue
         rutas.append(rel)
     return sorted(rutas)
 
-def ruta_valida(r):
+def ruta_valida(r,declaraciones=()):
     if not isinstance(r,str):return False
     if r in ("index.html","README.md"):return True
     if not re.fullmatch(r"(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+",r):return False
     partes=r.split("/")
     if any(p.casefold() in (".","..","node_modules","__pycache__","dist","build","out","openmeld-docs","tests","__tests__","vendor") or p.startswith(".") for p in partes):return False
-    if r.casefold().startswith("src/openmeld-components/") or re.search(r"(\.test\.|\.spec\.|__tests__)",r):return False
-    if partes[-1].casefold().startswith(("license","licence","copying","notice","credentials","secrets")):return False
-    return Path(r).suffix.lower() in {".js",".jsx",".ts",".tsx",".css",".html",".vue",".svelte",".mjs",".cjs",".py",".sql",".prisma",".go",".rs",".java",".kt",".cs",".rb",".php",".scss",".sass",".less",".md"}
+    if r.casefold().startswith("src/openmeld-components/") or re.search(r"(^|/)(tests?|__tests__)/|(^|/)test_|[._](test|spec)\.",r,re.I):return False
+    if partes[-1].casefold().startswith(("license","licence","unlicense","copying","notice","copyright","authors","credentials","secrets")):return False
+    from .validacion import fuentes_docker
+    from .herramientas.github_investigacion import _ruta
+    try:_ruta(r)
+    except ValueError:return False
+    nombre=partes[-1].casefold()
+    # Protection is by purpose, not language. Dependency/infra declarations
+    # remain owned by the approved provisioning contract.
+    if r in declaraciones:
+        from .runtime_deps import declaracion_valida
+        try:declaracion_valida(r)
+        except ValueError:return False
+    return not (fuentes_docker.es_declaracion(r) and r not in declaraciones or
+        nombre in {"dockerfile","containerfile","compose.yaml","compose.yml","docker-compose.yml","docker-compose.yaml",
+                   "openmeld-component.json","openmeld-data.json","openmeld-project.json","openmeld.json"} or
+        nombre.startswith(("dockerfile.","containerfile.","openmeld-")) or
+        Path(r).suffix.casefold() in fuentes_docker._ARCHIVOS | {".bin",".png",".jpg",".jpeg",".gif",".webp",".ico",".pdf",".mp3",".mp4",".wav",".ttf",".woff",".woff2",".db",".sqlite",".sqlite3",".kdbx"})
 
 
-def validar_rutas_nuevas(rutas, existentes):
+def validar_rutas_nuevas(rutas, existentes, declaraciones=()):
     from .herramientas.github_investigacion import _ruta
     ocupadas={r.casefold() for r in existentes}
     nuevas=set()
     for r in rutas:
-        if not ruta_valida(r) or r=="index.html":
+        if not ruta_valida(r,declaraciones) or r=="index.html":
             raise ValueError("Ruta nueva fuera del codigo fuente permitido.")
         _ruta(r)
         partes=r.split("/")
@@ -73,9 +109,11 @@ def validar_rutas_nuevas(rutas, existentes):
         nuevas.add(clave)
 
 
-def construir_historias(criterios, cobertura, componentes, roles, dependencias=None):
+def construir_historias(criterios, cobertura, componentes, roles, dependencias=None, *, infraestructura=None):
     """Generate stable IDs from confirmed criteria, never execute model-supplied paths."""
-    permitidos=set(componentes[0]["evidencia"].get("editables",[]))
+    from .runtime_deps import declaradas
+    declaraciones=declaradas(infraestructura)
+    permitidos=set(componentes[0]["evidencia"].get("editables",[]))|(declaraciones & set(componentes[0]["evidencia"].get("declaraciones",[])))
     ids={c["repo"] for c in componentes}
     por_criterio={}
     nuevas=[]
@@ -85,7 +123,7 @@ def construir_historias(criterios, cobertura, componentes, roles, dependencias=N
         if set(c.get("repos",[]))-ids:
             raise ValueError("Repositorio fuera de selección.")
         rutas=c.get("archivos",[])
-        if len(rutas)!=len(set(rutas)) or any(not ruta_valida(r) or r not in permitidos for r in rutas):
+        if len(rutas)!=len(set(rutas)) or any(not ruta_valida(r,declaraciones) or r not in permitidos for r in rutas):
             raise ValueError("La propuesta incluye archivos fuera del alcance inspeccionado.")
         subtareas=c.get("subtareas") or []
         if subtareas:
@@ -93,7 +131,7 @@ def construir_historias(criterios, cobertura, componentes, roles, dependencias=N
             for t in subtareas:
                 fs=t.get("fragmentos",[])
                 if not fs or len({f["archivo"] for f in fs})!=len(fs) or any(
-                    not ruta_valida(f["archivo"]) or f["archivo"] not in permitidos or
+                    not ruta_valida(f["archivo"],declaraciones) or f["archivo"] not in permitidos or
                     type(f["desde"]) is not int or type(f["hasta"]) is not int or
                     not 0<=f["desde"]<f["hasta"] or f["hasta"]-f["desde"]>12000 for f in fs
                 ) or sum(f["hasta"]-f["desde"] for f in fs)>40000:
@@ -101,10 +139,10 @@ def construir_historias(criterios, cobertura, componentes, roles, dependencias=N
                 rutas_sub.extend(f["archivo"] for f in fs)
             if set(rutas_sub)!=set(rutas):
                 raise ValueError("Archivos de subtareas no coinciden con el alcance.")
-        validar_rutas_nuevas(c.get("nuevos",[]),permitidos|set(nuevas))
+        validar_rutas_nuevas(c.get("nuevos",[]),permitidos|set(nuevas),declaraciones)
         nuevas.extend(c.get("nuevos",[]))
         por_criterio[c["requisito"]]=c
-    validar_rutas_nuevas(nuevas,permitidos)
+    validar_rutas_nuevas(nuevas,permitidos,declaraciones)
     criterios=list(dict.fromkeys(criterios))
     ids_hist={c:f"H{i:03}" for i,c in enumerate(criterios,1)}
     if dependencias is not None:
@@ -147,6 +185,8 @@ def construir_historias(criterios, cobertura, componentes, roles, dependencias=N
             ordenadas.extend(disponibles)
             hechos.update(h["id"] for h in disponibles)
         historias=ordenadas
+    from . import trasplante_activos
+    trasplante_activos.plan_activos({"historias":historias})
     return historias
 
 def capacidades():
@@ -171,10 +211,10 @@ async def lecturas_independientes(items, leer, limite=2):
         if isinstance(r,BaseException): raise r
     return resultados
 
-def leer_completo(carpeta,rutas):
+def leer_completo(carpeta,rutas,declaraciones=()):
     from .herramientas.github_investigacion import _ocultar_secretos
     preflight.arbol_seguro(carpeta)
-    actuales=set(rutas_editables(carpeta))
+    actuales=set(rutas_editables(carpeta,declaraciones))
     if any(r not in actuales for r in rutas):raise ValueError("El archivo autorizado cambió o ya no es editable.")
     textos={r:(carpeta/r).read_text(encoding="utf-8") for r in rutas}
     if any("\x00" in t or any(oculta for _,oculta in _ocultar_secretos(t)) for t in textos.values()):
@@ -182,8 +222,8 @@ def leer_completo(carpeta,rutas):
     return textos
 
 
-def leer_archivos(carpeta,rutas):
-    textos=leer_completo(carpeta,rutas)
+def leer_archivos(carpeta,rutas,declaraciones=()):
+    textos=leer_completo(carpeta,rutas,declaraciones)
     if sum(len(v) for v in textos.values())>40000:raise ValueError("La tarea supera el contexto permitido.")
     return textos
 
@@ -201,16 +241,18 @@ def aplicar_propuesta(antes,cambios):
 
 def entrada_historia(carpeta,h):
     completos=h.get("subtareas") or h.get("metodologia")=="skills-v1"
-    textos=(leer_completo if completos else leer_archivos)(carpeta,h["archivos"])
+    from .runtime_deps import declaradas
+    declaraciones=declaradas(h.get("infraestructura"))
+    textos=(leer_completo if completos else leer_archivos)(carpeta,h["archivos"],declaraciones)
     nuevos=h.get("nuevos",[])
     if not nuevos:return textos
     creados=set(h.get("creados",[]))
     existentes={p.relative_to(carpeta).as_posix():p for p in carpeta.rglob("*")}
-    validar_rutas_nuevas([r for r in nuevos if r not in creados],existentes)
+    validar_rutas_nuevas([r for r in nuevos if r not in creados],existentes,declaraciones)
     for r in nuevos:
-        validar_rutas_nuevas([r],[])
+        validar_rutas_nuevas([r],[],declaraciones)
         if r in creados:
-            textos.update(leer_completo(carpeta,[r]))
+            textos.update(leer_completo(carpeta,[r],declaraciones))
             continue
         # Reject aliases and file-as-directory conflicts on all platforms.
         for padre in Path(r).parents:
@@ -278,6 +320,8 @@ async def guardar_historia(pid,h,**campos):
     def actualizar(p):
         real=next(x for x in p["plan_integracion"]["historias"] if x["id"]==h["id"])
         real.update(campos)
+        if campos.get("estado") in ("bloqueada","en_revision") and (p.get("estado_edicion") or {}).get("historia")==h["id"]:
+            p["estado_edicion"]=None
     await store.mutate(pid,actualizar)
 
 async def ejecutar_historias(pid,plan,carpeta,adapt,checkpoint,pausa,fuentes=()):
@@ -288,6 +332,11 @@ async def ejecutar_historias(pid,plan,carpeta,adapt,checkpoint,pausa,fuentes=())
     """
     from . import trasplante as tr
     tr.verificar_plan(plan)
+    from .agentes import constructor_universal
+    universal=constructor_universal.habilitado(plan)
+    if plan.get("propuesta",{}).get("constructor_workspace") and not universal:
+        raise ValueError("El constructor aprobado cambio: requiere un nuevo plan y aprobacion.")
+    if universal:constructor_universal.comprobar_plan(plan)
     for h in plan["historias"]:
         if h["estado"] in ("revisada","verificada","pendiente_revision"):continue
         if h["estado"]=="bloqueada":raise ValueError("La tarea está bloqueada. Revisa el plan antes de continuar.")
@@ -307,8 +356,14 @@ async def ejecutar_historias(pid,plan,carpeta,adapt,checkpoint,pausa,fuentes=())
                    "revision_anterior":h["revision"],"prueba":h["comprobacion"]}
             if h.get("metodologia")=="skills-v1":
                 from .agentes import construccion_autonoma
+                pendiente=(store.get_project(pid).get("estado_edicion") or {})
+                borrador=pendiente.get("borrador") if pendiente.get("version")==plan["version"] and pendiente.get("historia")==h["id"] else None
+                async def guardar_borrador(b):
+                    # Private local state, no file writes or approval. Its input
+                    # hash and exact story/plan version must still match on retry.
+                    await store.update(pid,estado_edicion={"version":plan["version"],"historia":h["id"],"borrador":b})
                 with ia.alcance_tarea(h["id"]):
-                    despues,rev,firma=await construccion_autonoma.ejecutar(h,antes,lambda:pausa(pid),fuentes)
+                    despues,rev,firma=await construccion_autonoma.ejecutar(h,antes,lambda:pausa(pid),fuentes,lote=bool(plan.get("propuesta",{}).get("orquestacion_v3")),borrador=borrador,guardar=guardar_borrador,**({"workspace":carpeta,"plan":plan} if universal else {}))
                 if rev is None:return False
                 if firma in h["firmas"] or (despues==antes and (h.get("revision") or {}).get("decision")=="solicitar_cambios"):
                     await guardar_historia(pid,h,estado="bloqueada")
@@ -379,6 +434,7 @@ async def ejecutar_historias(pid,plan,carpeta,adapt,checkpoint,pausa,fuentes=())
                             uso=p["uso"].get("por_tarea",{}).get(h["id"],{}))
                 if inventario_previo is not None:real.setdefault("auditoria_trasplante",[]).append(auditoria)
                 p["checkpoint"]={**p["checkpoint"],"directorio":nuevo,"adaptacion":adapt_nueva}
+                p["estado_edicion"]=None
             await store.mutate(pid,confirmar)
             adapt.update(adapt_nueva)
             break
@@ -388,11 +444,19 @@ async def ejecutar_historias(pid,plan,carpeta,adapt,checkpoint,pausa,fuentes=())
     return not await pausa(pid)
 
 def checkpoint_nuevo(carpeta,raiz):
-    preflight.arbol_seguro(carpeta)
+    from . import runtime_policy
+    runtime_policy.ensure_disk(raiz,preflight.arbol_seguro(carpeta))
     nombre="checkpoint-"+secrets.token_hex(12)
     destino=raiz/nombre
-    # Directory is new and invisible to the persisted pointer until complete.
-    shutil.copytree(carpeta,destino)
+    # Stage the whole copy. Never replace a previously published checkpoint.
+    temporal=raiz/("staging-"+nombre)
+    try:
+        shutil.copytree(carpeta,temporal)
+        preflight.arbol_seguro(temporal)
+        temporal.rename(destino)
+    except BaseException:
+        shutil.rmtree(temporal,ignore_errors=True)
+        raise
     return nombre
 
 def ruta_checkpoint(raiz,guardado):

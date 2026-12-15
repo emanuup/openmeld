@@ -1,0 +1,681 @@
+{
+  "mode": "real_stage2_api_orchestrator",
+  "run_id": "17e4db82dfdd8140",
+  "model": "gpt-6-sol",
+  "started": "2026-12-14T22:30:31.644469+00:00",
+  "budget_estimated": 60000,
+  "deadline_seconds": 150,
+  "stage3": "recorded_boundary_not_executed",
+  "requirements_count": 8,
+  "events": [
+    {
+      "step": "native_connection_verified",
+      "seconds": 11.718,
+      "model": "gpt-6-sol",
+      "resumed": true
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 11.937,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "leer",
+        "buscar",
+        "buscar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 158,
+        "consultas": 11,
+        "fallidas": 0,
+        "consultas_distintas": 11,
+        "archivos_inspeccionados": 22,
+        "lecturas": 68,
+        "acciones": 157,
+        "turnos_ia": 30,
+        "lotes_ia": 29,
+        "cache_aciertos": 59,
+        "operaciones_github": 89,
+        "segundos_ia": 683.425,
+        "segundos_herramientas": 37.515
+      },
+      "classified": 4,
+      "pinned": 9,
+      "pertinent": 4,
+      "tokens": 30614
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 33.422,
+      "event_status": "trabajando",
+      "last_action": "listar",
+      "batch_actions": [],
+      "batch_errors": 0,
+      "stats": {
+        "total": 158,
+        "consultas": 11,
+        "fallidas": 0,
+        "consultas_distintas": 11,
+        "archivos_inspeccionados": 22,
+        "lecturas": 68,
+        "acciones": 158,
+        "turnos_ia": 31,
+        "lotes_ia": 29,
+        "cache_aciertos": 59,
+        "operaciones_github": 91,
+        "segundos_ia": 703.331,
+        "segundos_herramientas": 39.015
+      },
+      "classified": 4,
+      "pinned": 10,
+      "pertinent": 4,
+      "tokens": 31276
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 52.328,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "listar",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 158,
+        "consultas": 11,
+        "fallidas": 0,
+        "consultas_distintas": 11,
+        "archivos_inspeccionados": 24,
+        "lecturas": 70,
+        "acciones": 161,
+        "turnos_ia": 32,
+        "lotes_ia": 30,
+        "cache_aciertos": 59,
+        "operaciones_github": 94,
+        "segundos_ia": 720.909,
+        "segundos_herramientas": 40.249
+      },
+      "classified": 4,
+      "pinned": 10,
+      "pertinent": 4,
+      "tokens": 32018
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 73.125,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 158,
+        "consultas": 11,
+        "fallidas": 0,
+        "consultas_distintas": 11,
+        "archivos_inspeccionados": 24,
+        "lecturas": 70,
+        "acciones": 162,
+        "turnos_ia": 33,
+        "lotes_ia": 31,
+        "cache_aciertos": 60,
+        "operaciones_github": 94,
+        "segundos_ia": 741.612,
+        "segundos_herramientas": 40.249
+      },
+      "classified": 4,
+      "pinned": 10,
+      "pertinent": 4,
+      "tokens": 32992
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 74.359,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "recuperar",
+        "leer",
+        "listar",
+        "listar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 158,
+        "consultas": 11,
+        "fallidas": 0,
+        "consultas_distintas": 11,
+        "archivos_inspeccionados": 25,
+        "lecturas": 71,
+        "acciones": 165,
+        "turnos_ia": 33,
+        "lotes_ia": 31,
+        "cache_aciertos": 60,
+        "operaciones_github": 97,
+        "segundos_ia": 741.612,
+        "segundos_herramientas": 41.358
+      },
+      "classified": 4,
+      "pinned": 10,
+      "pertinent": 4,
+      "tokens": 32992
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 97.453,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 158,
+        "consultas": 11,
+        "fallidas": 0,
+        "consultas_distintas": 11,
+        "archivos_inspeccionados": 25,
+        "lecturas": 74,
+        "acciones": 168,
+        "turnos_ia": 34,
+        "lotes_ia": 32,
+        "cache_aciertos": 63,
+        "operaciones_github": 97,
+        "segundos_ia": 764.596,
+        "segundos_herramientas": 41.358
+      },
+      "classified": 4,
+      "pinned": 10,
+      "pertinent": 4,
+      "tokens": 33866
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 98.156,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "listar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 158,
+        "consultas": 11,
+        "fallidas": 0,
+        "consultas_distintas": 11,
+        "archivos_inspeccionados": 25,
+        "lecturas": 74,
+        "acciones": 169,
+        "turnos_ia": 34,
+        "lotes_ia": 32,
+        "cache_aciertos": 63,
+        "operaciones_github": 98,
+        "segundos_ia": 764.596,
+        "segundos_herramientas": 41.967
+      },
+      "classified": 4,
+      "pinned": 10,
+      "pertinent": 4,
+      "tokens": 33866
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 119.515,
+      "event_status": "trabajando",
+      "last_action": "clasificar",
+      "batch_actions": [],
+      "batch_errors": 0,
+      "stats": {
+        "total": 158,
+        "consultas": 11,
+        "fallidas": 0,
+        "consultas_distintas": 11,
+        "archivos_inspeccionados": 25,
+        "lecturas": 74,
+        "acciones": 170,
+        "turnos_ia": 35,
+        "lotes_ia": 32,
+        "cache_aciertos": 63,
+        "operaciones_github": 98,
+        "segundos_ia": 785.862,
+        "segundos_herramientas": 41.967
+      },
+      "classified": 5,
+      "pinned": 10,
+      "pertinent": 5,
+      "tokens": 34580
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 138.468,
+      "event_status": "trabajando",
+      "last_action": "finalizar",
+      "batch_actions": [],
+      "batch_errors": 0,
+      "stats": {
+        "total": 158,
+        "consultas": 11,
+        "fallidas": 0,
+        "consultas_distintas": 11,
+        "archivos_inspeccionados": 25,
+        "lecturas": 74,
+        "acciones": 171,
+        "turnos_ia": 36,
+        "lotes_ia": 32,
+        "cache_aciertos": 63,
+        "operaciones_github": 98,
+        "segundos_ia": 804.722,
+        "segundos_herramientas": 41.967
+      },
+      "classified": 5,
+      "pinned": 10,
+      "pertinent": 5,
+      "tokens": 35174
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 138.547,
+      "event_status": "listo",
+      "last_action": "finalizar",
+      "batch_actions": [],
+      "batch_errors": 0,
+      "stats": {
+        "total": 158,
+        "consultas": 11,
+        "fallidas": 0,
+        "consultas_distintas": 11,
+        "archivos_inspeccionados": 25,
+        "lecturas": 74,
+        "acciones": 171,
+        "turnos_ia": 36,
+        "lotes_ia": 32,
+        "cache_aciertos": 63,
+        "operaciones_github": 98,
+        "segundos_ia": 804.722,
+        "segundos_herramientas": 41.967
+      },
+      "classified": 5,
+      "pinned": 10,
+      "pertinent": 5,
+      "tokens": 35174
+    },
+    {
+      "step": "stage3_boundary",
+      "seconds": 138.609,
+      "candidates": 158
+    },
+    {
+      "step": "stage2_acceptance",
+      "seconds": 139.187,
+      "sources": 5,
+      "independent_read": {
+        "repo": "Rahulbabar222/Donezo-LocalStorage",
+        "commit": "d8f2a54279c76889ec68fcde7a969f89395ab771",
+        "path": "src/App.jsx",
+        "range": [
+          21,
+          34
+        ],
+        "same_cached_excerpt": true
+      }
+    },
+    {
+      "step": "finished",
+      "seconds": 139.234,
+      "status": "stage2_completed_with_evidence",
+      "reason": null,
+      "stats": {
+        "total": 158,
+        "consultas": 11,
+        "fallidas": 0,
+        "consultas_distintas": 11,
+        "archivos_inspeccionados": 25,
+        "lecturas": 74,
+        "acciones": 171,
+        "turnos_ia": 36,
+        "lotes_ia": 32,
+        "cache_aciertos": 63,
+        "operaciones_github": 98,
+        "segundos_ia": 804.722,
+        "segundos_herramientas": 41.967
+      },
+      "usage": {
+        "entrada": 17587,
+        "salida": 17587,
+        "llamadas": 35,
+        "tope": 60000,
+        "agotado": false
+      }
+    }
+  ],
+  "status": "stage2_completed_with_evidence",
+  "research_seconds": 126.89,
+  "stage2_finished": true,
+  "handoff": {
+    "count": 158,
+    "model_enabled": true
+  },
+  "coverage": [
+    {
+      "capacidad": "Se puede crear una tarea con título y, opcionalmente, descripción; no se crea sin título",
+      "candidatos": [],
+      "con_indicios": []
+    },
+    {
+      "capacidad": "Se puede editar el título de una tarea existente",
+      "candidatos": [
+        "Rahulbabar222/Donezo-LocalStorage"
+      ],
+      "con_indicios": [
+        "Rahulbabar222/Donezo-LocalStorage"
+      ]
+    },
+    {
+      "capacidad": "Se puede cambiar una tarea entre pendiente y completada",
+      "candidatos": [],
+      "con_indicios": []
+    },
+    {
+      "capacidad": "Se puede eliminar una tarea",
+      "candidatos": [
+        "max-programming/max-todos"
+      ],
+      "con_indicios": [
+        "max-programming/max-todos"
+      ]
+    },
+    {
+      "capacidad": "Los filtros muestran correctamente todas las tareas, solo las pendientes o solo las completadas",
+      "candidatos": [
+        "Rahulbabar222/Donezo-LocalStorage"
+      ],
+      "con_indicios": [
+        "Rahulbabar222/Donezo-LocalStorage"
+      ]
+    },
+    {
+      "capacidad": "Las tareas y sus estados se conservan tras recargar y reiniciar la aplicación local",
+      "candidatos": [],
+      "con_indicios": []
+    },
+    {
+      "capacidad": "La interfaz se puede usar en una pantalla móvil",
+      "candidatos": [
+        "ariyan-emi/ToDo"
+      ],
+      "con_indicios": [
+        "ariyan-emi/ToDo"
+      ]
+    },
+    {
+      "capacidad": "La interfaz está en español",
+      "candidatos": [
+        "CiroMirkin/Capo"
+      ],
+      "con_indicios": [
+        "CiroMirkin/Capo"
+      ]
+    },
+    {
+      "capacidad": "Crear tareas con título obligatorio y descripción opcional",
+      "candidatos": [],
+      "con_indicios": []
+    },
+    {
+      "capacidad": "Editar el título de una tarea",
+      "candidatos": [],
+      "con_indicios": []
+    },
+    {
+      "capacidad": "Marcar tareas como pendientes o completadas",
+      "candidatos": [
+        "X1-Il/ToDo-app",
+        "ariyan-emi/ToDo"
+      ],
+      "con_indicios": [
+        "X1-Il/ToDo-app",
+        "ariyan-emi/ToDo"
+      ]
+    },
+    {
+      "capacidad": "Eliminar tareas",
+      "candidatos": [],
+      "con_indicios": []
+    },
+    {
+      "capacidad": "Filtrar tareas: todas, pendientes o completadas",
+      "candidatos": [
+        "ariyan-emi/ToDo"
+      ],
+      "con_indicios": [
+        "ariyan-emi/ToDo"
+      ]
+    },
+    {
+      "capacidad": "Guardar los datos localmente para conservarlos al recargar y reiniciar la aplicación",
+      "candidatos": [
+        "Rahulbabar222/Donezo-LocalStorage",
+        "max-programming/max-todos",
+        "CiroMirkin/Capo"
+      ],
+      "con_indicios": [
+        "Rahulbabar222/Donezo-LocalStorage",
+        "max-programming/max-todos",
+        "CiroMirkin/Capo"
+      ]
+    }
+  ],
+  "final_reason": "Hay cinco fuentes públicas pertinentes para que el Evaluador compare: Rahulbabar222/Donezo-LocalStorage, X1-Il/ToDo-app, max-programming/max-todos, ariyan-emi/ToDo y CiroMirkin/Capo. Sus referencias completas aportan indicios estáticos de operaciones de tareas, filtros, persistencia local, interfaz móvil o español según la fuente. Capo añade indicios de texto MIT, uso sin cuenta, localStorage, español y un script npm build. Ninguna fuente tiene aún evidencia suficiente de que reúna todos los requisitos: faltan especialmente la descripción opcional con título obligatorio, la verificación de los cambios de estado y la conservación tras reiniciar. Tampoco se han ejecutado la aplicación ni la compilación, ni se han aprobado licencia o seguridad. La cobertura y estas carencias bastan para pasar a la comparación detallada sin clasificar todo el catálogo.",
+  "relevant_sources": [
+    {
+      "repo": "Rahulbabar222/Donezo-LocalStorage",
+      "commit": "d8f2a54279c76889ec68fcde7a969f89395ab771",
+      "license_metadata": "MIT",
+      "reason": "La inspección estática muestra filtros por estado, edición del texto y guardado en localStorage. La creación observada admite un texto y no muestra una descripción separada ni validación del título; la interfaz visible contiene textos en inglés. Requiere adaptación para cubrir los requisitos completos. La licencia y el script de compilación deben valorarse con sus archivos inspeccionados, sin afirmar que la construcción se ejecutó.",
+      "capabilities": [
+        "Se puede editar el título de una tarea existente",
+        "Los filtros muestran correctamente todas las tareas, solo las pendientes o solo las completadas",
+        "Guardar los datos localmente para conservarlos al recargar y reiniciar la aplicación"
+      ],
+      "references": [
+        {
+          "id": "Ebbaf65562709ad54a76f",
+          "ruta": "src/App.jsx",
+          "desde": 21,
+          "hasta": 34,
+          "commit": "d8f2a54279c76889ec68fcde7a969f89395ab771"
+        },
+        {
+          "id": "Edf67d615148278d34219",
+          "ruta": "src/App.jsx",
+          "desde": 35,
+          "hasta": 48,
+          "commit": "d8f2a54279c76889ec68fcde7a969f89395ab771"
+        },
+        {
+          "id": "Ec84e8de01ac8afa2da74",
+          "ruta": "src/App.jsx",
+          "desde": 71,
+          "hasta": 84,
+          "commit": "d8f2a54279c76889ec68fcde7a969f89395ab771"
+        },
+        {
+          "id": "Ec79a2086602e03d7a38f",
+          "ruta": "LICENSE",
+          "desde": 1,
+          "hasta": 9,
+          "commit": "d8f2a54279c76889ec68fcde7a969f89395ab771"
+        },
+        {
+          "id": "E8f87af9ea2ff60a74219",
+          "ruta": "package.json",
+          "desde": 1,
+          "hasta": 11,
+          "commit": "d8f2a54279c76889ec68fcde7a969f89395ab771"
+        }
+      ]
+    },
+    {
+      "repo": "X1-Il/ToDo-app",
+      "commit": "893c0566152f645e7be44b9f5ad494014228e779",
+      "license_metadata": "MIT",
+      "reason": "El código observado contiene tareas con descripción y estado, y una operación que invierte el estado de completada. Es una fuente pertinente para adaptar; la inspección estática no acredita funcionamiento, licencia ni compilación.",
+      "capabilities": [
+        "Marcar tareas como pendientes o completadas"
+      ],
+      "references": [
+        {
+          "id": "Ebc0ce342e42a6c502c18",
+          "ruta": "src/store/Tasks.store.tsx",
+          "desde": 1,
+          "hasta": 30,
+          "commit": "893c0566152f645e7be44b9f5ad494014228e779"
+        },
+        {
+          "id": "E61066067b552ac062f01",
+          "ruta": "src/store/Tasks.store.tsx",
+          "desde": 110,
+          "hasta": 145,
+          "commit": "893c0566152f645e7be44b9f5ad494014228e779"
+        }
+      ]
+    },
+    {
+      "repo": "max-programming/max-todos",
+      "commit": "74b591078e5acee4968fc349dc959751bdc27661",
+      "license_metadata": "MIT",
+      "reason": "El código observado impide añadir títulos vacíos, guarda las tareas en localStorage y contiene una operación para eliminarlas. Es una base pertinente para adaptar; falta comprobar descripción opcional, licencia, compilación y funcionamiento.",
+      "capabilities": [
+        "Se puede eliminar una tarea",
+        "Guardar los datos localmente para conservarlos al recargar y reiniciar la aplicación"
+      ],
+      "references": [
+        {
+          "id": "E826d8f8d316f33be7888",
+          "ruta": "src/context/MainContext.tsx",
+          "desde": 20,
+          "hasta": 42,
+          "commit": "74b591078e5acee4968fc349dc959751bdc27661"
+        },
+        {
+          "id": "E4f0518cb4b522b500bf2",
+          "ruta": "src/context/MainContext.tsx",
+          "desde": 68,
+          "hasta": 90,
+          "commit": "74b591078e5acee4968fc349dc959751bdc27661"
+        }
+      ]
+    },
+    {
+      "repo": "ariyan-emi/ToDo",
+      "commit": "00bc635f41d2598c76c4f2364fed1e99f332fe52",
+      "license_metadata": "MIT",
+      "reason": "Las rutas observadas separan todas las tareas, las completadas y las pendientes; el componente incluye clases de diseño adaptables y un botón que despacha el cambio de estado. Son indicios estáticos de pertinencia. Quedan por comprobar persistencia local, licencia, compilación y funcionamiento.",
+      "capabilities": [
+        "Filtrar tareas: todas, pendientes o completadas",
+        "Marcar tareas como pendientes o completadas",
+        "La interfaz se puede usar en una pantalla móvil"
+      ],
+      "references": [
+        {
+          "id": "E1692be0b1fcf01e5110e",
+          "ruta": "src/components/TasksSection/TasksSection.tsx",
+          "desde": 1,
+          "hasta": 39,
+          "commit": "00bc635f41d2598c76c4f2364fed1e99f332fe52"
+        },
+        {
+          "id": "E5bb5ff143b21fbd4e494",
+          "ruta": "src/components/TasksSection/TaskItem/BtnToggleCompleted.tsx",
+          "desde": 12,
+          "hasta": 25,
+          "commit": "00bc635f41d2598c76c4f2364fed1e99f332fe52"
+        }
+      ]
+    },
+    {
+      "repo": "CiroMirkin/Capo",
+      "commit": "d751fed0d7fda64130389bc881b1123bdd786f30",
+      "license_metadata": "MIT",
+      "reason": "El README describe una aplicación individual de tareas, uso sin cuenta, persistencia en localStorage e interfaz en español. El archivo LICENSE contiene el texto MIT y web-app/package.json declara un script build de Next.js. Son indicios estáticos; quedan por comprobar las operaciones concretas, la adaptación móvil y la compilación.",
+      "capabilities": [
+        "Guardar los datos localmente para conservarlos al recargar y reiniciar la aplicación",
+        "La interfaz está en español"
+      ],
+      "references": [
+        {
+          "id": "Ee7f5035f30a2fb066560",
+          "ruta": "LICENSE",
+          "desde": 1,
+          "hasta": 21,
+          "commit": "d751fed0d7fda64130389bc881b1123bdd786f30"
+        },
+        {
+          "id": "E0b4cf289cc22861be0c8",
+          "ruta": "README.md",
+          "desde": 17,
+          "hasta": 27,
+          "commit": "d751fed0d7fda64130389bc881b1123bdd786f30"
+        },
+        {
+          "id": "E02e6dede9c387300cf93",
+          "ruta": "README.md",
+          "desde": 29,
+          "hasta": 55,
+          "commit": "d751fed0d7fda64130389bc881b1123bdd786f30"
+        },
+        {
+          "id": "E60b00c15f8b1efd3f748",
+          "ruta": "web-app/package.json",
+          "desde": 1,
+          "hasta": 23,
+          "commit": "d751fed0d7fda64130389bc881b1123bdd786f30"
+        }
+      ]
+    }
+  ],
+  "independent_read": {
+    "repo": "Rahulbabar222/Donezo-LocalStorage",
+    "commit": "d8f2a54279c76889ec68fcde7a969f89395ab771",
+    "path": "src/App.jsx",
+    "range": [
+      21,
+      34
+    ],
+    "same_cached_excerpt": true
+  },
+  "stats": {
+    "total": 158,
+    "consultas": 11,
+    "fallidas": 0,
+    "consultas_distintas": 11,
+    "archivos_inspeccionados": 25,
+    "lecturas": 74,
+    "acciones": 171,
+    "turnos_ia": 36,
+    "lotes_ia": 32,
+    "cache_aciertos": 63,
+    "operaciones_github": 98,
+    "segundos_ia": 804.722,
+    "segundos_herramientas": 41.967
+  },
+  "classified": 5,
+  "usage": {
+    "entrada": 17587,
+    "salida": 17587,
+    "llamadas": 35,
+    "tope": 60000,
+    "agotado": false
+  },
+  "finished": "2026-12-14T22:32:50.875122+00:00"
+}

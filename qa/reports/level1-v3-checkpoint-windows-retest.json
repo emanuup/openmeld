@@ -1,0 +1,146 @@
+{
+  "scope": "reviewed_checkpoint_probe",
+  "source": "ahmed62001/react-todo-app",
+  "commit": "4a42a6171c522ca949a5ac70dd6d01875bebb8c8",
+  "image": "sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070",
+  "criteria": [
+    {
+      "id": "H001",
+      "state": "failed",
+      "detail": "AssertionError: Locator expected to have count '0'\nActual value: 1 \nCall log:\n  - Expect \"to_have_count\" get_by_text(\"No debe guardarse\", exact=True) with timeout 5000ms\n  - waiting for get_by_text(\"No debe guardarse"
+    },
+    {
+      "id": "H002",
+      "state": "ok",
+      "detail": ""
+    },
+    {
+      "id": "H003",
+      "state": "ok",
+      "detail": ""
+    },
+    {
+      "id": "H004",
+      "state": "ok",
+      "detail": ""
+    }
+  ],
+  "no_ai": true,
+  "status": "running",
+  "checkpoint": "checkpoint-ccb378e008374185498b9bd9",
+  "source_sha256": "d0a98e50f1a0be681c8735e537ffc3cf8d255fbc2cf4f9059261ab60cfb1e9dc",
+  "build_controls": [
+    {
+      "id": "licencia",
+      "nombre": "Aviso de licencia conservado",
+      "categoria": "Licencias",
+      "herramienta": "OpenForge",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_0",
+      "nombre": "Manifiesto npm",
+      "categoria": "Seguridad",
+      "herramienta": "Manifiesto npm",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_1",
+      "nombre": "Antivirus",
+      "categoria": "Seguridad",
+      "herramienta": "Antivirus",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_2",
+      "nombre": "Semgrep",
+      "categoria": "Seguridad",
+      "herramienta": "Semgrep",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_3",
+      "nombre": "Trivy",
+      "categoria": "Seguridad",
+      "herramienta": "Trivy",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_4",
+      "nombre": "OpenSSF Malicious Packages",
+      "categoria": "Seguridad",
+      "herramienta": "OpenSSF Malicious Packages",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "instalacion",
+      "nombre": "Instalación de dependencias",
+      "categoria": "Construcción",
+      "herramienta": "npm ci --ignore-scripts",
+      "estado": "ok",
+      "segundos": 11
+    },
+    {
+      "id": "av_deps",
+      "nombre": "Antivirus de dependencias",
+      "categoria": "Seguridad",
+      "herramienta": "Antivirus",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "npm_audit",
+      "nombre": "Vulnerabilidades conocidas",
+      "categoria": "Seguridad",
+      "herramienta": "npm audit",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "licencias_dependencias",
+      "nombre": "Licencias de dependencias instaladas",
+      "categoria": "Licencias",
+      "herramienta": "Inventario npm",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "eslint",
+      "nombre": "Calidad del código",
+      "categoria": "Calidad",
+      "herramienta": "ESLint",
+      "estado": "omitida",
+      "segundos": 0
+    },
+    {
+      "id": "build",
+      "nombre": "Construcción",
+      "categoria": "Construcción",
+      "herramienta": "npm run build",
+      "estado": "ok",
+      "segundos": 8
+    },
+    {
+      "id": "pruebas",
+      "nombre": "Pruebas del proyecto",
+      "categoria": "Pruebas",
+      "herramienta": "npm test",
+      "estado": "omitida",
+      "segundos": 0
+    },
+    {
+      "id": "av_dist",
+      "nombre": "Antivirus de resultado",
+      "categoria": "Seguridad",
+      "herramienta": "Antivirus",
+      "estado": "ok",
+      "segundos": 0
+    }
+  ]
+}

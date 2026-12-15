@@ -1,0 +1,140 @@
+{
+  "scope": "actual_pip_full_gates_portable_zip",
+  "model": "none",
+  "scanners": "real",
+  "no_paid_ai": true,
+  "image": {
+    "id": "sha256:bc21b0346f531d55bcf3759f1f03df668fa0f0ba6bb1f5fa50f395f9dd680ea7",
+    "digest": "python@sha256:bc21b0346f531d55bcf3759f1f03df668fa0f0ba6bb1f5fa50f395f9dd680ea7"
+  },
+  "purls": [
+    "pkg:pypi/colorama@0.4.6"
+  ],
+  "volume_bytes": 77868,
+  "files": 19,
+  "reuse_without_download": true,
+  "standalone_compose_rebuild": true,
+  "runtime_read_only_mount": true,
+  "controls": [
+    {
+      "id": "licencia",
+      "nombre": "Aviso de licencia conservado",
+      "categoria": "Licencias",
+      "herramienta": "OpenMeld",
+      "estado": "ok",
+      "detalle": "LICENSE",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_0",
+      "nombre": "Manifiesto de fuente",
+      "categoria": "Seguridad",
+      "herramienta": "Manifiesto de fuente",
+      "estado": "ok",
+      "detalle": "1 declaraciones de dependencias detectadas; se contrastan con Trivy y OSV. No presupone un constructor.",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_1",
+      "nombre": "Antivirus",
+      "categoria": "Seguridad",
+      "herramienta": "Antivirus",
+      "estado": "ok",
+      "detalle": "Defender: sin amenazas detectadas en el an\u00e1lisis.",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_2",
+      "nombre": "Semgrep",
+      "categoria": "Seguridad",
+      "herramienta": "Semgrep",
+      "estado": "ok",
+      "detalle": "0 hallazgos de c\u00f3digo potencialmente inseguro; no equivalen a malware confirmado.",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_3",
+      "nombre": "Trivy",
+      "categoria": "Seguridad",
+      "herramienta": "Trivy",
+      "estado": "ok",
+      "detalle": "1 paquetes inventariados; 0 vulnerabilidades altas/cr\u00edticas y 0 posibles secretos.",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_4",
+      "nombre": "OpenSSF Malicious Packages",
+      "categoria": "Seguridad",
+      "herramienta": "OpenSSF Malicious Packages",
+      "estado": "ok",
+      "detalle": "1 identidades de dependencias declaradas contrastadas con OSV; 0 avisos MAL. La auditor\u00eda de im\u00e1genes es independiente.",
+      "segundos": 0
+    },
+    {
+      "id": "instalacion",
+      "nombre": "Im\u00e1genes Docker preparadas",
+      "categoria": "Construcci\u00f3n",
+      "herramienta": "Docker + Trivy",
+      "estado": "ok",
+      "detalle": "Im\u00e1genes fijadas y comprobadas; no se descargaron paquetes arbitrarios.",
+      "segundos": 0
+    },
+    {
+      "id": "build",
+      "nombre": "Preparaci\u00f3n del artefacto",
+      "categoria": "Construcci\u00f3n",
+      "herramienta": "Docker",
+      "estado": "ok",
+      "detalle": "0 comandos de construcci\u00f3n completados; 0 significa ejecuci\u00f3n directa de fuente.",
+      "segundos": 0
+    },
+    {
+      "id": "dependencias_docker",
+      "nombre": "Dependencias persistentes",
+      "categoria": "Construccion",
+      "herramienta": "Docker + gestores nativos",
+      "estado": "ok",
+      "detalle": "1 identidades auditadas; cache inmutable, build offline.",
+      "segundos": 0
+    },
+    {
+      "id": "av_runtime",
+      "nombre": "Antivirus del artefacto",
+      "categoria": "Seguridad",
+      "herramienta": "Antivirus",
+      "estado": "ok",
+      "detalle": "Defender: sin amenazas detectadas en el an\u00e1lisis.",
+      "segundos": 0
+    },
+    {
+      "id": "artefacto_audit",
+      "nombre": "Auditor\u00eda del artefacto",
+      "categoria": "Seguridad",
+      "herramienta": "Trivy + OSV",
+      "estado": "ok",
+      "detalle": "1 paquetes inventariados; 0 vulnerabilidades altas/cr\u00edticas y 0 posibles secretos.",
+      "segundos": 0
+    },
+    {
+      "id": "runtime_multi",
+      "nombre": "Ejecucion de comandos",
+      "categoria": "Pruebas",
+      "herramienta": "Docker Compose",
+      "estado": "ok",
+      "detalle": "Comandos de entrada ejecutados en contenedores aislados.",
+      "segundos": 0
+    },
+    {
+      "id": "humo",
+      "nombre": "Resultado de consola",
+      "categoria": "Pruebas",
+      "herramienta": "Docker",
+      "estado": "ok",
+      "detalle": "1/1 casos exactos de consola.",
+      "segundos": 0
+    }
+  ],
+  "zip": ".openmeld\\qa-docker-deps\\qa-pip-portable-b4d975561935c552\\delivery.zip",
+  "zip_bytes": 9321,
+  "zip_sha256": "4b77cf4e7320e7a60853503528c484bc4023ea1645c0817a975e45534dc0456e"
+}

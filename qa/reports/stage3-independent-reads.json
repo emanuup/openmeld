@@ -1,0 +1,284 @@
+{
+  "status": "verified",
+  "checks": [
+    {
+      "reference": "C3b5905578fb131dbeb08",
+      "repo": "Nirmalkoswatta/Todo-app",
+      "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a",
+      "ruta": "src/components/TodoFilter.tsx",
+      "desde": 25,
+      "hasta": 49,
+      "same_cached_excerpt": false,
+      "sha256_redacted_lines": "df2384de2ebb6f1a31ca0fe5b2546343afab013e251b8ff50a190192a2d179c1",
+      "static_indicators": []
+    },
+    {
+      "reference": "C539b7ada4c1cd6b4b9d2",
+      "repo": "Nirmalkoswatta/Todo-app",
+      "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a",
+      "ruta": "LICENSE",
+      "desde": 1,
+      "hasta": 12,
+      "same_cached_excerpt": false,
+      "sha256_redacted_lines": "5726449ca3da5b503037010de07d7add4d48911c68471e719a1ea32dedb12f1a",
+      "static_indicators": [
+        {
+          "linea": 1,
+          "texto": "MIT License"
+        }
+      ]
+    },
+    {
+      "reference": "C719f1ec601e8a71abbe3",
+      "repo": "Nirmalkoswatta/Todo-app",
+      "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a",
+      "ruta": "src/hooks/useLocalStorage.ts",
+      "desde": 1,
+      "hasta": 20,
+      "same_cached_excerpt": false,
+      "sha256_redacted_lines": "03cde243c3abb132d2d3720ee96e2aa16e29e5d323a9272ad1bc045506276250",
+      "static_indicators": [
+        {
+          "linea": 3,
+          "texto": "function useLocalStorage<T>(key: string, initialValue: T) {"
+        },
+        {
+          "linea": 7,
+          "texto": "      const item = window.localStorage.getItem(key);"
+        },
+        {
+          "linea": 10,
+          "texto": "      console.error(`Error reading localStorage key \"${key}\":`, error);"
+        },
+        {
+          "linea": 15,
+          "texto": "  // Return a wrapped version of useState's setter function that persists the new value to localStorage"
+        }
+      ]
+    },
+    {
+      "reference": "C8fb4dd173d883338119b",
+      "repo": "Nirmalkoswatta/Todo-app",
+      "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a",
+      "ruta": "src/components/TodoFilter.tsx",
+      "desde": 1,
+      "hasta": 24,
+      "same_cached_excerpt": false,
+      "sha256_redacted_lines": "aee2e3c8ba50af10847c33c290533610e971046377d99b8536af1ee839ee6df3",
+      "static_indicators": []
+    },
+    {
+      "reference": "Ca90828b02ff63191a6d5",
+      "repo": "Nirmalkoswatta/Todo-app",
+      "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a",
+      "ruta": "src/hooks/useLocalStorage.ts",
+      "desde": 16,
+      "hasta": 30,
+      "same_cached_excerpt": false,
+      "sha256_redacted_lines": "832ccf68af8a2e3cd7fb54537423fdd31763d3249d664b51fe60ce476cd5f358",
+      "static_indicators": [
+        {
+          "linea": 21,
+          "texto": "      window.localStorage.setItem(key, JSON.stringify(valueToStore));"
+        },
+        {
+          "linea": 23,
+          "texto": "      console.error(`Error setting localStorage key \"${key}\":`, error);"
+        },
+        {
+          "linea": 30,
+          "texto": "export default useLocalStorage;"
+        }
+      ]
+    },
+    {
+      "reference": "E109c152f3b7928f75ada",
+      "repo": "Nirmalkoswatta/Todo-app",
+      "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a",
+      "ruta": "src/components/TodoForm.tsx",
+      "desde": 1,
+      "hasta": 36,
+      "same_cached_excerpt": true,
+      "sha256_redacted_lines": "91dc6a72e0dc805154ed6dc5ef5c7158be27621424990f1072041816cc6d3cf6",
+      "static_indicators": [
+        {
+          "linea": 12,
+          "texto": "    const trimmedText = text.trim();"
+        },
+        {
+          "linea": 20,
+          "texto": "    <form onSubmit={handleSubmit} className=\"todo-form\">"
+        },
+        {
+          "linea": 24,
+          "texto": "        onChange={(e) => setText(e.target.value)}"
+        }
+      ]
+    },
+    {
+      "reference": "E45be57ce05610d7a0e02",
+      "repo": "zaidmukaddam/vif",
+      "commit": "797d51836a543516fd384a9a74795170861e90ec",
+      "ruta": "components/todo/index.tsx",
+      "desde": 417,
+      "hasta": 446,
+      "same_cached_excerpt": true,
+      "sha256_redacted_lines": "9d0b5dff872216e8b7f3bb1c5212ec14f5ef698ce9cd6e830ffbf31c121d9ece",
+      "static_indicators": [
+        {
+          "linea": 421,
+          "texto": "  const cancelEditing = () => {"
+        },
+        {
+          "linea": 422,
+          "texto": "    setEditingTodoId(null);"
+        },
+        {
+          "linea": 427,
+          "texto": "  const handleEditTodo = (updatedTodo: TodoItem) => {"
+        },
+        {
+          "linea": 428,
+          "texto": "    if (updatedTodo.text.trim()) {"
+        },
+        {
+          "linea": 429,
+          "texto": "      console.log(\"Editing todo:\", updatedTodo);"
+        }
+      ]
+    },
+    {
+      "reference": "E7ee0f92d792c9b6bfef7",
+      "repo": "Nirmalkoswatta/Todo-app",
+      "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a",
+      "ruta": "package.json",
+      "desde": 1,
+      "hasta": 33,
+      "same_cached_excerpt": true,
+      "sha256_redacted_lines": "fac16cb4eb1c3d62a589a88dcb6787225af00d63ca347b9e82ba1c00955aa9e8",
+      "static_indicators": [
+        {
+          "linea": 9,
+          "texto": "    \"build\": \"tsc -b && vite build\","
+        },
+        {
+          "linea": 12,
+          "texto": "    \"predeploy\": \"npm run build\","
+        }
+      ]
+    },
+    {
+      "reference": "E87eca87146eed2ae313e",
+      "repo": "Nirmalkoswatta/Todo-app",
+      "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a",
+      "ruta": "src/components/TodoItem.tsx",
+      "desde": 1,
+      "hasta": 33,
+      "same_cached_excerpt": true,
+      "sha256_redacted_lines": "10547889447d50ac3948acde5a623c159149fc7c9624510ab345282dca8b8571",
+      "static_indicators": [
+        {
+          "linea": 6,
+          "texto": "  onToggle: (id: number) => void;"
+        },
+        {
+          "linea": 7,
+          "texto": "  onDelete: (id: number) => void;"
+        },
+        {
+          "linea": 10,
+          "texto": "const TodoItem: React.FC<TodoItemProps> = ({ todo, onToggle, onDelete }) => {"
+        },
+        {
+          "linea": 17,
+          "texto": "          onChange={() => onToggle(todo.id)}"
+        },
+        {
+          "linea": 23,
+          "texto": "        onClick={() => onDelete(todo.id)}"
+        }
+      ]
+    },
+    {
+      "reference": "E10389e31359fb29a217d",
+      "repo": "zaidmukaddam/vif",
+      "commit": "797d51836a543516fd384a9a74795170861e90ec",
+      "ruta": "hooks/use-local-storage.ts",
+      "desde": 9,
+      "hasta": 34,
+      "same_cached_excerpt": true,
+      "sha256_redacted_lines": "ee2ad990313311ab50b826373e323704a3d2c351db8a1a8d120cf1ac801e0a90",
+      "static_indicators": [
+        {
+          "linea": 14,
+          "texto": "  // Read from localStorage and initialize the state after component is mounted"
+        },
+        {
+          "linea": 19,
+          "texto": "      const item = localStorage.getItem(key);"
+        },
+        {
+          "linea": 34,
+          "texto": "      console.error(\"Failed to parse localStorage:\", error);"
+        }
+      ]
+    },
+    {
+      "reference": "E4eab2d035262f3591fa8",
+      "repo": "zaidmukaddam/vif",
+      "commit": "797d51836a543516fd384a9a74795170861e90ec",
+      "ruta": "LICENSE",
+      "desde": 1,
+      "hasta": 21,
+      "same_cached_excerpt": true,
+      "sha256_redacted_lines": "39b27bc9fea5b5962ee00cf4dd5af31385871d0ec8cb7ff3ef8d9e8b149b6386",
+      "static_indicators": [
+        {
+          "linea": 1,
+          "texto": "MIT License"
+        }
+      ]
+    },
+    {
+      "reference": "Eda319d02724c7ef72045",
+      "repo": "zaidmukaddam/vif",
+      "commit": "797d51836a543516fd384a9a74795170861e90ec",
+      "ruta": "package.json",
+      "desde": 1,
+      "hasta": 12,
+      "same_cached_excerpt": true,
+      "sha256_redacted_lines": "f7c449c217293e01e56e9625202a35a5ad32ec4df001099aad61f5628008aca6",
+      "static_indicators": [
+        {
+          "linea": 7,
+          "texto": "    \"build\": \"next build --turbopack\","
+        }
+      ]
+    },
+    {
+      "reference": "Ef812fb96ddfc33950bea",
+      "repo": "zaidmukaddam/vif",
+      "commit": "797d51836a543516fd384a9a74795170861e90ec",
+      "ruta": "hooks/use-local-storage.ts",
+      "desde": 37,
+      "hasta": 60,
+      "same_cached_excerpt": true,
+      "sha256_redacted_lines": "29ab490ae2bb15640d078cb7bcc57732b3e4ded17ba0dd286ae46873e171d509",
+      "static_indicators": [
+        {
+          "linea": 45,
+          "texto": "      // Only update localStorage if we're on the client and component is mounted"
+        },
+        {
+          "linea": 47,
+          "texto": "        localStorage.setItem(key, JSON.stringify(valueToStore, (key, value) => {"
+        },
+        {
+          "linea": 55,
+          "texto": "      console.error(\"Failed to save to localStorage:\", error);"
+        }
+      ]
+    }
+  ],
+  "limitation": "Exact static ranges, not functional or security tests."
+}

@@ -11,7 +11,7 @@ from typing import ClassVar
 
 from pydantic import BaseModel, ValidationError
 
-from .. import sesiones
+from .. import sesiones, diagnostico
 from .subprocesos import ejecutar
 
 TIMEOUT_LLAMADA = int(os.getenv("OPENFORGE_CLI_TIMEOUT", "120"))
@@ -63,6 +63,14 @@ def _extraer_url(texto: str) -> str | None:
                 continue
             return url
     return None
+
+
+class ErrorEjecucionCLI(diagnostico.ErrorConexion):
+    """Only allowlisted diagnostic categories, never process output or credentials."""
+    CATEGORIAS = diagnostico.CATEGORIAS
+
+    def __init__(self, categorias=()):
+        super().__init__(categorias)
 
 
 class ProveedorCLI:
@@ -254,7 +262,7 @@ class ProveedorCLI:
 
     async def estructurado(self, sid: str, system: str, prompt: str, schema: type[BaseModel], max_tokens: int, modelo=None):
         if not await self.conectado(sid):
-            raise RuntimeError(f"{self.NOMBRE}: no hay sesión conectada")
+            raise ErrorEjecucionCLI(("autenticacion",))
         argv, stdin = self.comando(system, prompt, schema, max_tokens, modelo=modelo) if modelo else self.comando(system, prompt, schema, max_tokens)
         async def invocar():
             p = await asyncio.create_subprocess_exec(
@@ -262,22 +270,28 @@ class ProveedorCLI:
                 stdin=asyncio.subprocess.PIPE if stdin is not None else asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
             try:
-                out, _ = await asyncio.wait_for(p.communicate(stdin.encode("utf-8") if stdin is not None else None), TIMEOUT_LLAMADA)
-                return p.returncode, out
+                out, err = await asyncio.wait_for(p.communicate(stdin.encode("utf-8") if stdin is not None else None), TIMEOUT_LLAMADA)
+                return p.returncode, out, err
             except asyncio.TimeoutError:
-                raise RuntimeError(f"{self.NOMBRE}: tiempo agotado") from None
+                raise ErrorEjecucionCLI(("timeout",)) from None
             finally:
                 if p.returncode is None:
                     p.kill()
                     await p.wait()
         async with _CUPO:
-            codigo, out = await ejecutar(invocar)
+            from . import canal
+            await canal.confirmar(self,sid,modelo)
+            from ..telemetria import medir
+            with medir("proceso_inferencia"):
+                codigo, out, err = await ejecutar(invocar)
         if codigo != 0:
-            raise RuntimeError(f"{self.NOMBRE}: la CLI falló (código {codigo})")
+            raise ErrorEjecucionCLI(diagnostico.cli_fallo(err, out))
         try:
             return self.extraer(out.decode("utf-8", "replace"), schema)
-        except (ValidationError, ValueError, KeyError, json.JSONDecodeError) as exc:
-            raise RuntimeError(f"{self.NOMBRE}: respuesta no cumple el esquema") from exc
+        except (ValidationError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+            if isinstance(exc, ErrorEjecucionCLI):
+                raise
+            raise ErrorEjecucionCLI(("esquema",)) from None
 
     def _matar_login(self, sid: str) -> None:
         hijo = _LOGINS.pop((sid, self.ID), None)

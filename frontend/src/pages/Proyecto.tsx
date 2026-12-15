@@ -8,7 +8,7 @@ import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Message, MessageContent } from "@/components/ui/message";
 import { Input } from "@/components/ui/input";
 import { buttonVariants } from "@/components/ui/button";
-import { api, type Candidato, type EventoAgente, type Proyecto as P, type Resultado, type ProteccionResumen } from "../api";
+import { api, type Candidato, type EventoAgente, type Proyecto as P, type Resultado, type ProteccionResumen, type RecomendacionIA, type FuenteRecomendada } from "../api";
 import "./Proyecto.css";
 
 /* Recorrido de ocho pasos, identificados por su función y no por su posición. */
@@ -113,8 +113,10 @@ function narracion(eventos: EventoAgente[], status: string, activo: number, proy
     const ev = [...visibles].reverse().find(e=>e.agente==="Entrevistador" && e.estado==="pregunta");
     return { paso: pasoPor("entender"), texto: ev ? limpio(ev.mensaje) : "Aclaremos tu idea antes de buscar." };
   }
+  if(status==="trabajando"&&proyecto?.etapa_orquestacion==="recomendacion")return {paso:pasoPor("elegir"),texto:"La IA está comparando las fuentes y preparando una propuesta con los diagnósticos reales."};
   if (status === "esperando_aprobacion") {
-    return {paso:pasoPor("elegir"),texto:proyecto?.por_que||"Elige qué repositorios quieres reutilizar. No se instalará nada sin revisión y aprobación."};
+    const r=proyecto?.recomendacion_ia;
+    return {paso:pasoPor("elegir"),texto:r?.estado==="lista"?"Tu recomendación está lista. Revisa la combinación propuesta y decide si quieres seleccionarla.":r?.motivo||proyecto?.por_que||"Elige qué repositorios quieres reutilizar. No se instalará nada sin revisión y aprobación."};
   }
   if(status==="pausado")return {paso:pasoPor("adaptar"),texto:"Tu plan y los avances guardados siguen disponibles."};
   if (status === "orquestacion") return {paso:pasoPor("orquestar"),texto:proyecto?.plan_integracion?"Revisa el plan antes de construir.":"Configura cómo organizar el trabajo; no se ejecutará código todavía."};
@@ -155,26 +157,42 @@ function cifras(eventos: EventoAgente[], proyecto: P | null) {
 export default function Proyecto() {
   const { id = "" } = useParams();
   const [eventos, setEventos] = useState<EventoAgente[]>([]);
-  const [proyecto, setProyecto] = useState<P | null>(null);
+  const [proyectoCargado, setProyecto] = useState<P | null>(null);
+  const proyecto = proyectoCargado?.id === id ? proyectoCargado : null;
+  const [carga, setCarga] = useState<{id:string; mensaje:string} | null>(null);
+  const errorCarga = carga?.id === id ? carga.mensaje : "";
   const [ronda, setRonda] = useState(0);
   const streamActivo=useRef(false);
 
   useEffect(() => {
+    setCarga(null);
     const fuente = api.eventos(id);
     streamActivo.current=true;
     let vigente = true;
     let terminado = false;
+    const fallar = (e:unknown) => {
+      if (vigente) setCarga({id,mensaje:e instanceof Error ? e.message : "No se pudo consultar el proyecto."});
+    };
+    const guardar = (p:P,conEventos:boolean) => {
+      if (!vigente) return;
+      setProyecto(p);setCarga(null);
+      if(conEventos)setEventos(p.events);
+    };
     const cargar = () => {
       if (terminado) return;
       terminado = true;
       fuente.close();
       streamActivo.current=false;
-      void api.proyecto(id).then((p) => { if (vigente) { setProyecto(p); setEventos(p.events); } }).catch(() => {});
+      void api.proyecto(id).then(p=>guardar(p,true)).catch(fallar);
     };
     setEventos([]);
     // Show the pinned engine/model while the agents are still working.
-    void api.proyecto(id).then((p) => { if (vigente && !terminado) setProyecto(p); }).catch(() => {});
-    fuente.onmessage = (m) => setEventos((prev) => [...prev, JSON.parse(m.data)]);
+    void api.proyecto(id).then(p=>{if(!terminado)guardar(p,false);}).catch(e=>{if(!terminado)fallar(e);});
+    fuente.onmessage = (m) => {
+      if(!vigente||terminado)return;
+      try{const evento=JSON.parse(m.data);setEventos(prev=>[...prev,evento]);}
+      catch{cargar();}
+    };
     fuente.addEventListener("fin", cargar);
     fuente.onerror = cargar;
     return () => { vigente = false; fuente.close(); streamActivo.current=false; };
@@ -189,18 +207,18 @@ export default function Proyecto() {
 
   const seguir = () => { if (proyecto) setProyecto({ ...proyecto, status: "trabajando" }); setRonda((r) => r + 1); };
   const error = [...eventos].reverse().find((e) => e.estado === "error");
-  const status = proyecto?.status ?? "trabajando";
+  const status = proyecto?.status ?? (errorCarga ? "error" : "trabajando");
   useEffect(()=>{
     if(status!=="trabajando")return;
     let vigente=true,ocupado=false;
     const reloj=window.setInterval(async()=>{
       if(ocupado||document.visibilityState!=="visible")return;
       ocupado=true;
-      try{const p=await api.proyecto(id);if(vigente){setProyecto(p);if(!streamActivo.current||p.status!=="trabajando")setEventos(p.events);}}catch{}finally{ocupado=false;}
+      try{const p=await api.proyecto(id);if(vigente){setProyecto(p);setCarga(null);if(!streamActivo.current||p.status!=="trabajando")setEventos(p.events);}}catch(e){if(vigente)setCarga({id,mensaje:e instanceof Error?e.message:"No se pudo actualizar el proyecto."});}finally{ocupado=false;}
     },2500);
     return ()=>{vigente=false;window.clearInterval(reloj);};
   },[id,status,proyecto?.etapa_orquestacion]);
-  const activo = status==="trabajando"&&proyecto?.etapa_orquestacion==="plan"?indice("orquestar"):pasoActivo(eventos, status);
+  const activo = status==="trabajando"&&proyecto?.etapa_orquestacion==="recomendacion"?indice("elegir"):status==="trabajando"&&proyecto?.etapa_orquestacion==="plan"?indice("orquestar"):pasoActivo(eventos, status);
   const proteccion=resumenProteccion(eventos);
   const revisionProteccion=proteccion?.estado==="finalizada" && proteccion.repositorios.length>0 && proteccion.repositorios.every(r=>r.estado==="sin_hallazgos");
   const [operandoInvestigacion,setOperandoInvestigacion]=useState(false);
@@ -215,9 +233,16 @@ export default function Proyecto() {
   }
   const [reintentando,setReintentando]=useState(false);
   const [errorProteccion,setErrorProteccion]=useState("");
-  async function reintentar(){
+  async function reintentar(repetir=false){
+    if(reintentando)return;
     setReintentando(true);setErrorProteccion("");
-    try{await api.reintentarProteccion(id);seguir();}
+    try{await api.reintentarProteccion(id,repetir);seguir();}
+    catch(e){setErrorProteccion((e as Error).message);}
+    finally{setReintentando(false);}
+  }
+  async function alternativas(orientacion=""){
+    setReintentando(true);setErrorProteccion("");
+    try{await api.buscarAlternativas(id,orientacion);seguir();}
     catch(e){setErrorProteccion((e as Error).message);}
     finally{setReintentando(false);}
   }
@@ -247,8 +272,14 @@ export default function Proyecto() {
           </p>
         </header>
 
-        <h1>{status==="listo" && (proyecto?.resultado_funcional==="revision" || proyecto?.aceptacion?.some(c=>c.estado==="pendiente_revision")) ? "Tu construcción está lista para revisar" : TITULOS[status] ?? "Tu proyecto"}</h1>
+        <h1>{!proyecto && errorCarga ? "No pudimos abrir tu proyecto" : status==="listo" && (proyecto?.resultado_funcional==="revision" || proyecto?.aceptacion?.some(c=>c.estado==="pendiente_revision")) ? "Tu construcción está lista para revisar" : TITULOS[status] ?? "Tu proyecto"}</h1>
 
+        {errorCarga && <section className="om-orq-box" role="alert">
+          <p className="om-error">{proyecto ? "No se pudo actualizar el proyecto. " : ""}{errorCarga}</p>
+          {proyecto && <p className="om-nota">Mostramos el último estado conocido.</p>}
+          <button type="button" className="om-btn-suave" onClick={()=>setRonda(r=>r+1)}>Reintentar conexión</button>
+        </section>}
+        {(!errorCarga || proyecto) && <>
         <div className="om-r-track" role="group" aria-label="Pasos de tu proyecto" style={{ "--om-r-fill": String(llenado) } as CSSProperties}>
           <span className="om-r-rail" aria-hidden="true" />
           <span className="om-r-bar" aria-hidden="true" />
@@ -263,7 +294,7 @@ export default function Proyecto() {
                     {est === "listo" ? <Check className="om-r-check" strokeWidth={2.6} aria-hidden="true" /> : <Icono strokeWidth={2} aria-hidden="true" />}
                   </span>
                   <span className="om-r-nombre">{paso.etiqueta}</span>
-                  <span className="om-r-detalle">{paso.id==="proteger" && est==="revision" ? (proteccion?(proteccion.repositorios.length?"Revisión con pendientes o bloqueos":"Sin candidatos elegibles"):"Sin registro de esta revisión") : est === "tuyo" ? (status==="listo"?"Por revisar":"Te toca") : est === "activo" ? (paso.id==="proteger"?paso.detalle:"Ahora") : est === "error" ? "Se detuvo" : paso.detalle}</span>
+                  <span className="om-r-detalle">{paso.id==="proteger" && est==="revision" ? (proteccion?(proteccion.repositorios.length?"Revisión con pendientes o bloqueos":"Sin fuentes diagnosticadas"):"Sin registro de esta revisión") : est === "tuyo" ? (status==="listo"?"Por revisar":"Te toca") : est === "activo" ? (paso.id==="proteger"?paso.detalle:"Ahora") : est === "error" ? "Se detuvo" : paso.detalle}</span>
                 </li>
               );
             })}
@@ -275,13 +306,18 @@ export default function Proyecto() {
             {proyecto?.status === "entrevista" && <Entrevista key={"ronda-" + (proyecto.ronda ?? 1)} proyecto={proyecto} alResponder={seguir} />}
             {proyecto?.status === "esperando_aprobacion" && <>
               <ProteccionPanel resumen={proteccion} compacto/>
-              {proyecto.proteccion_reintento && <button type="button" className="om-btn-suave mb-3" disabled={reintentando} onClick={()=>void reintentar()}>Reintentar revisión pendiente</button>}
+
               {errorProteccion&&<p role="alert" className="om-error">{errorProteccion}</p>}
-              <Eleccion proyecto={proyecto} alElegir={seguir}/>
+              <Eleccion proyecto={proyecto} alElegir={seguir} alAlternativas={(orientacion)=>void alternativas(orientacion)} buscando={reintentando}/>
             </>}
-            {proyecto?.status === "orquestacion" && <OrquestacionProyecto proyecto={proyecto} alCambiar={seguir}/>}
+            {proyecto?.status === "orquestacion" && <>
+              {!proyecto.plan_integracion?.aprobado && !!proyecto.plan_integracion?.bloqueos.length && proyecto.requisitos_confirmados && <button type="button" className="om-btn-suave mb-3" disabled={reintentando||proyecto.uso.agotado} onClick={()=>void alternativas()}>Buscar alternativas</button>}
+              {errorProteccion&&<p role="alert" className="om-error">{errorProteccion}</p>}
+              <OrquestacionProyecto proyecto={proyecto} alCambiar={seguir}/>
+            </>}
+
             {proyecto?.status === "listo" && <Entrega proyecto={proyecto} />}
-            {status === "trabajando" && <>{PASOS[activo]?.id==="proteger"?<ProteccionPanel resumen={proteccion}/>:<EscenaTrabajo paso={activo} proyecto={proyecto} />}{proyecto?.etapa_orquestacion==="construccion" && <ControlConstruccion proyecto={proyecto} alCambiar={seguir}/>}</>}
+            {status === "trabajando" && <>{proyecto?.etapa_orquestacion==="recomendacion"?<div className="om-orq-box" role="status"><h3>Preparando la recomendación de la IA</h3><p className="om-nota">Comparando tus requisitos con la evidencia y los diagnósticos disponibles. No se seleccionará ningún repositorio automáticamente.</p></div>:PASOS[activo]?.id==="proteger"?<ProteccionPanel resumen={proteccion}/>:<EscenaTrabajo paso={activo} proyecto={proyecto} />}{proyecto?.etapa_orquestacion==="construccion" && <ControlConstruccion proyecto={proyecto} alCambiar={seguir}/>}</>}
             {proyecto && (status==="pausado" || status==="error" && proyecto.plan_integracion?.aprobado) && <ControlConstruccion proyecto={proyecto} alCambiar={seguir}/>}
             {proyecto?.plan_integracion?.esquema===2 && (status==="error" || status==="listo" && proyecto.resultado_funcional==="revision") && <RevisarPlan proyecto={proyecto} alCambiar={seguir}/> }
             {status==="error" && proyecto?.proteccion_reintento && proyecto.etapa_orquestacion==="proteccion" && <>
@@ -311,6 +347,12 @@ export default function Proyecto() {
                   <span>{c.texto}</span>
                 </div>
               ))}
+            </div>}
+            {status==="esperando_aprobacion" && proyecto && (proyecto.proteccion_repetible||proyecto.proteccion_reintento) && <div className="om-r-verificacion-accion">
+              <button type="button" className={buttonVariants({variant:"outline",size:"default"})+" w-full min-h-11 whitespace-normal"} disabled={reintentando} onClick={()=>void reintentar(!!proyecto.proteccion_repetible)}>
+                <ShieldCheck size={17} aria-hidden="true"/>{reintentando?"Iniciando verificación…":"Repetir verificación"}
+              </button>
+              <p className="text-xs text-muted-foreground">{proyecto.proteccion_repetible?"Actualiza el diagnóstico de las fuentes evaluadas sin repetir la entrevista ni consumir tokens de IA.":"Retoma la revisión que quedó pendiente."}</p>
             </div>}
             {status === "trabajando" && <p className="om-espera">Puedes dejar esta ventana abierta.</p>}
           </aside>
@@ -343,6 +385,7 @@ export default function Proyecto() {
         {proyecto?.requisitos && !proyecto.revision_requisitos && <>
           <RequisitosVista r={proyecto.requisitos}/>
           {proyecto.requisitos_confirmados&&<InformeGrill proyecto={proyecto}/>}
+        </>}
         </>}
       </div>
     </main>
@@ -663,7 +706,7 @@ function ProteccionPanel({resumen,compacto=false,interrumpida=false}:{resumen?:P
   return <section className={"om-orq-box om-proteccion"+(compacto?" is-compacta":"")} aria-label={titulo}>
     <div className="om-proteccion-cabeza"><ShieldCheck size={28} aria-hidden="true"/><div><h2>{titulo}</h2><p className="om-nota">{interrumpida?"La revisión se interrumpió. Los resultados incompletos no se aprueban.":final?"Revisión inicial finalizada. Sin hallazgos no garantiza ausencia de malware.":compacto?"Sin registro de esta revisión. Se comprobará la seguridad antes de construir.":"Analizamos el código antes de recomendarte repositorios."}</p></div></div>
     {resumen && <p role="status" className="om-nota">{completos} sin hallazgos · {avisos} con advertencias · {bloqueados} bloqueados · {pendientes} pendientes · {Math.max(0,resumen.total-filas.length)} fuera de la revisión inicial</p>}
-    {final&&!filas.length&&<p className="om-nota">Ningún candidato cumplió los filtros iniciales. No se ejecutaron escáneres.</p>}
+    {final&&!filas.length&&<p className="om-nota">No se diagnosticaron fuentes en esta revisión. Si hay una evaluación guardada pendiente, puedes ejecutar el diagnóstico sin repetir la investigación.</p>}
     {!compacto&&!resumen&&<p className="om-nota">Preparando la revisión…</p>}
     {filas.map(r=><details key={r.repo} className="om-v2-historia" open={!compacto&&(r.estado==="analizando"||filas.length===1)?true:undefined}>
       <summary><span>{r.repo}</span><span className={"om-proteccion-estado is-"+estado(r.estado)}>{PROTECCION_ESTADOS[estado(r.estado)]??"Pendiente"}</span></summary>
@@ -675,22 +718,42 @@ function ProteccionPanel({resumen,compacto=false,interrumpida=false}:{resumen?:P
   </section>;
 }
 
-function Eleccion({ proyecto, alElegir }: { proyecto: P; alElegir: () => void }) {
+function Eleccion({ proyecto, alElegir, alAlternativas, buscando }: { proyecto: P; alElegir: () => void; alAlternativas:(orientacion:string)=>void; buscando:boolean }) {
   const [enviando, setEnviando] = useState("");
   const [error, setError] = useState("");
   const [seleccion,setSeleccion]=useState<string[]>(proyecto.seleccion??[]);
   const todos = proyecto.candidatos ?? [];
+  const [diagnosticoRepo,setDiagnosticoRepo]=useState<string|null>(null);
+  const [tipoInforme,setTipoInforme]=useState<"seguridad"|"tecnica">("seguridad");
+  function abrirInforme(repo:string,tipo:"seguridad"|"tecnica"){setTipoInforme(tipo);setDiagnosticoRepo(repo);}
+  const dialogoDiagnostico=useRef<HTMLDialogElement>(null);
+  const diagnostico=todos.find(c=>c.repo===diagnosticoRepo);
+  useEffect(()=>{
+    if(diagnosticoRepo && dialogoDiagnostico.current && !dialogoDiagnostico.current.open)dialogoDiagnostico.current.showModal();
+  },[diagnosticoRepo]);
   const [vista, setVista] = useState<"sugerencias" | "todos">("sugerencias");
-  const sugeridas = todos.filter(c=>c.sugerida && !c.excluido && ["sin_hallazgos","con_avisos"].includes(c.seguridad?.estado??""));
+  const admisibles=new Set(proyecto.fuentes_admisibles_recomendacion??[]);
+  const recomendacion=proyecto.recomendacion_ia;
+  const elegibles = todos.filter(c=>admisibles.has(c.repo) && c.sugerida && !c.excluido && ["sin_hallazgos","con_avisos"].includes(c.seguridad?.estado??""));
+  const propuesta=recomendacion?.estado==="lista"&&recomendacion.origen==="ia"&&recomendacion.version&&recomendacion.base?[recomendacion.base.repo,...(recomendacion.complementos??[]).map(f=>f.repo)]:[];
+  const recomendados=propuesta.every(repo=>elegibles.some(c=>c.repo===repo))?propuesta:[];
+  const baseRecomendada=recomendados[0];
+  const sugeridas=elegibles.filter(c=>recomendados.includes(c.repo));
+  const seleccionCompleta=recomendados.length>0&&seleccion.length===recomendados.length&&recomendados.every((r,i)=>r===seleccion[i]);
   const visibles = (vista === "sugerencias" ? sugeridas : todos).slice().sort((a,b)=>
-    Number(b.repo===proyecto.recomendado && b.sugerida) - Number(a.repo===proyecto.recomendado && a.sugerida) ||
+    Number(b.repo===baseRecomendada && b.sugerida) - Number(a.repo===baseRecomendada && a.sugerida) ||
     Number(!!b.sugerida)-Number(!!a.sugerida) || a.puntos*-1+b.puntos);
 
-  async function guardar(repos:string[]) {
+  async function guardar(repos:string[],version?:string) {
     setEnviando("seleccion");setError("");
-    try {await api.seleccion(proyecto.id,repos);setSeleccion(repos);}
+    try {await api.seleccion(proyecto.id,repos,version);setSeleccion(repos);}
     catch(e){setError((e as Error).message);}
     finally{setEnviando("");}
+  }
+  async function generarRecomendacion(){
+    setEnviando("recomendacion");setError("");
+    try{await api.recomendar(proyecto.id);alElegir();}
+    catch(e){setError((e as Error).message);setEnviando("");}
   }
   async function continuar(){
     setEnviando("continuar");setError("");
@@ -707,92 +770,302 @@ function Eleccion({ proyecto, alElegir }: { proyecto: P; alElegir: () => void })
         </button>)}
       </div>
       <p className="om-nota">{vista==="sugerencias"
-        ?"Bases pertinentes con controles previos completados. Sin hallazgos no significa ausencia de malware."
+        ?"Consulta exclusivamente las fuentes recomendadas por la IA tras revisar los controles previos. Las demás opciones están en Todos. Tú conservas la decisión final."
         :"Todos los resultados, incluidos los que tienen advertencias o bloqueos. Tú eliges qué reutilizar o solicitar para revisión; ninguna elección autoriza instalar código con controles pendientes o riesgos sin resolver."}</p>
-      {!visibles.length && <p className="om-nota" role="status">No hay sugerencias con revisión completa. Puedes consultar Todos y revisar los motivos.</p>}
+      {vista==="sugerencias"&&<RecomendacionPanel r={recomendacion} proyecto={proyecto} ocupado={!!enviando||buscando} seleccionada={seleccionCompleta}
+        alGenerar={()=>void generarRecomendacion()} alSeleccionar={()=>{if(recomendacion?.version)void guardar(recomendados,recomendacion.version);}}
+        alAlternativas={()=>alAlternativas(recomendacion?.orientacion??"")} alInforme={abrirInforme}/>}
+      {vista==="sugerencias"&&visibles.length>0&&<h3 className="om-rec-catalogo">Fuentes recomendadas por la IA ({visibles.length})</h3>}
+      {vista==="todos"&&proyecto.requisitos_confirmados&&<button type="button" className="om-btn-suave" disabled={!!enviando||buscando||proyecto.uso.agotado} onClick={()=>alAlternativas(recomendacion?.orientacion??"")}>Buscar alternativas</button>}
       {proyecto.motivo_calificacion && <details className="om-r-porque"><summary>Conclusiones del Evaluador</summary><p className="om-nota">{proyecto.motivo_calificacion}</p></details>}
       <ul className="om-r-cartas">
-        {visibles.map((c, i) => (
-          <Carta key={c.repo} c={c} mejor={!!c.sugerida && c.repo===proyecto.recomendado} orden={i} enviando={enviando} elegido={seleccion.includes(c.repo)} alUsar={()=>void guardar(seleccion.includes(c.repo)?seleccion.filter(r=>r!==c.repo):[...seleccion,c.repo])}/>
+        {visibles.map(c => (
+          <Carta key={c.repo} c={c} mejor={!!c.sugerida && c.repo===baseRecomendada} enviando={enviando} elegido={seleccion.includes(c.repo)} alDiagnostico={()=>abrirInforme(c.repo,"seguridad")} alEvaluacion={()=>abrirInforme(c.repo,"tecnica")} alUsar={()=>void guardar(seleccion.includes(c.repo)?seleccion.filter(r=>r!==c.repo):[...seleccion,c.repo])}/>
         ))}
       </ul>
+      <dialog ref={dialogoDiagnostico} className={`om-diagnostico-dialog ${tipoInforme==="tecnica"?"om-evaluacion-dialog":""} bg-background text-foreground border-border`} aria-labelledby="om-diagnostico-titulo" aria-describedby="om-diagnostico-repo" onClose={()=>setDiagnosticoRepo(null)}>
+        <header className="om-diagnostico-cabeza border-border">
+          <div className="min-w-0">
+            <h2 id="om-diagnostico-titulo">{tipoInforme==="seguridad"?<ShieldCheck size={22} aria-hidden="true"/>:<Scale size={22} aria-hidden="true"/>}{tipoInforme==="seguridad"?"Diagnóstico de seguridad":"Evaluación técnica"}</h2>
+            <p id="om-diagnostico-repo" className="text-muted-foreground">{diagnosticoRepo}</p>
+          </div>
+          <button type="button" className="om-btn-suave" onClick={()=>dialogoDiagnostico.current?.close()}>Cerrar</button>
+        </header>
+        <div className="om-diagnostico-contenido">
+          {diagnostico ? (tipoInforme==="seguridad"?<DiagnosticoCandidato c={diagnostico}/>:<EvaluacionCandidato c={diagnostico}/>) : <p className="om-nota">No hay resultados disponibles para esta fuente.</p>}
+        </div>
+      </dialog>
       <div className="om-orq-box">
         <h3>{seleccion.length} {seleccion.length===1?"repositorio seleccionado":"repositorios seleccionados"}</h3>
         <ul className="om-orq-list">{seleccion.map((repo,i)=><li key={repo}><span className="break-all">{repo}</span>{i===0?<small>Base principal</small>:<button type="button" disabled={!!enviando} className="om-btn-suave" onClick={()=>void guardar([repo,...seleccion.filter(r=>r!==repo)])}>Hacer base principal</button>}</li>)}</ul>
         <p className="om-nota">No se instalará nada hasta que revises y confirmes el plan.</p>
         <button type="button" className="om-chat-send" disabled={!seleccion.length||!!enviando} onClick={()=>void continuar()}>Continuar a Orquestación <ArrowUp aria-hidden="true"/></button>
       </div>
-      {error && <p className="om-error">{error}</p>}
+      {error && <p role="alert" className="om-error">{error}</p>}
     </section>
   );
 }
 
-function Carta({ c, mejor, orden, enviando, elegido, alUsar }: { c: Candidato; mejor: boolean; orden: number; enviando: string; elegido:boolean; alUsar: () => void }) {
-  const libre = c.licencia_veredicto === "aprobada";
-  const condiciones = c.criterios.find(k=>k.nombre==="Licencia")?.detalle;
+function RecomendacionPanel({r,proyecto,ocupado,seleccionada,alGenerar,alSeleccionar,alAlternativas,alInforme}:{
+  r?:RecomendacionIA;proyecto:P;ocupado:boolean;seleccionada:boolean;
+  alGenerar:()=>void;alSeleccionar:()=>void;alAlternativas:()=>void;
+  alInforme:(repo:string,tipo:"seguridad"|"tecnica")=>void;
+}){
+  const lista=r?.estado==="lista"&&r.base&&r.version;
+  const alternativas=r?.estado==="alternativas"||r?.estado==="sin_fuentes";
+  const fuentes:FuenteRecomendada[]=lista&&r?.base?[r.base,...(r.complementos??[])]:[];
+  return <section className="om-rec-panel" aria-label="Recomendación de la IA">
+    <header className="om-rec-header">
+      <div><h2>Recomendación de la IA</h2><p>{lista?"Propuesta basada en tus requisitos y las comprobaciones realizadas.":r?.estado==="alternativas"?"La IA recomienda ampliar la búsqueda.":r?.estado==="sin_fuentes"?"Todavía no hay fuentes admisibles.":"Decisión conjunta de reutilización"}</p></div>
+      {lista&&<span className="om-rec-meta">{fuentes.length} {fuentes.length===1?"fuente":"fuentes"}</span>}
+    </header>
+    {lista?<div className="om-rec-body">
+      <p className="om-rec-motivo">{r.motivo}</p>
+      <ol className="om-rec-fuentes">
+        {fuentes.map((f,i)=><li key={f.repo}>
+          <div className="om-rec-fuente-cab">
+            <div><span className="om-rec-meta">{i===0?"Base principal":"Complemento"}</span><a className="om-rec-nombre" href={`https://github.com/${f.repo}/tree/${f.commit}`} target="_blank" rel="noreferrer">{f.repo}</a></div>
+            <span className="om-rec-meta">{f.licencia}</span>
+          </div>
+          <p>{f.aporte}</p>
+          <div className="om-rec-auth"><span>SSO: {estadoAutenticacion(f.autenticacion?.sso)}</span><span>API auth: {estadoAutenticacion(f.autenticacion?.api)}</span></div>
+          <div className="om-rec-enlaces">
+            <button type="button" onClick={()=>alInforme(f.repo,"seguridad")}><ShieldCheck size={15} aria-hidden="true"/>{f.seguridad==="con_avisos"?"Diagnóstico con advertencias":"Leer diagnóstico de seguridad"}</button>
+            <button type="button" onClick={()=>alInforme(f.repo,"tecnica")}>Evaluación técnica</button>
+          </div>
+          <details className="om-rec-evidencias"><summary>Evidencias citadas ({f.evidencias.length})</summary>{f.evidencias.map(e=><EnlaceEvidencia key={e.id} e={e}/>)}</details>
+        </li>)}
+      </ol>
+      <section className="om-rec-integracion"><h3>Cómo se integrarían</h3><p>{r.integracion}</p></section>
+      {!!r.pendientes?.length&&<section className="om-rec-integracion"><h3>Qué falta construir o comprobar</h3><ul>{r.pendientes.map((p,i)=><li key={i}>{p}</li>)}</ul></section>}
+      <p className="om-rec-meta">Los controles previos no garantizan funcionamiento ni compatibilidad entre licencias. El plan y la construcción volverán a comprobarlos.</p>
+      <button type="button" className={buttonVariants({variant:"default"})+" om-rec-accion"} disabled={ocupado||seleccionada} onClick={alSeleccionar}>{seleccionada?<><Check size={16} aria-hidden="true"/>Combinación seleccionada</>:"Seleccionar combinación recomendada"}</button>
+      <p className="om-rec-meta">Reemplaza la selección actual; no instala código ni aprueba el plan.</p>
+    </div>:<div className="om-rec-body" role="status">
+      <p className="om-rec-motivo">{proyecto.etapa_orquestacion==="recomendacion"?"La IA está analizando los diagnósticos y requisitos confirmados.":r?.motivo??"Todavía no hay una recomendación guardada."}</p>
+      {r?.estado==="sin_fuentes"&&(proyecto.proteccion_repetible||proyecto.proteccion_reintento)&&<p className="om-rec-meta">Si quedan diagnósticos pendientes, puedes usar «Repetir verificación» antes de buscar alternativas.</p>}
+      {r?.estado==="alternativas"&&r.orientacion&&<section className="om-rec-integracion"><h3>Qué buscar</h3><p>{r.orientacion}</p></section>}
+      {!!r?.pendientes?.length&&<section className="om-rec-integracion"><h3>Carencias identificadas</h3><ul>{r.pendientes.map((p,i)=><li key={i}>{p}</li>)}</ul></section>}
+      {proyecto.puede_generar_recomendacion&&<><button type="button" className={buttonVariants({variant:"default"})+" om-rec-accion"} disabled={ocupado} onClick={alGenerar}>{r?.estado==="desactualizada"?"Actualizar recomendación":r?.estado==="error"?"Reintentar recomendación":"Generar recomendación"}</button><p className="om-rec-meta">Usa el modelo y el presupuesto elegidos para este proyecto. Abrir esta sección no consume tokens.</p></>}
+      {alternativas&&proyecto.requisitos_confirmados&&<button type="button" className={buttonVariants({variant:"outline"})+" om-rec-accion"} disabled={ocupado||proyecto.uso.agotado} onClick={alAlternativas}>Buscar alternativas</button>}
+      {proyecto.uso.agotado&&<p className="om-rec-meta">El presupuesto de IA está agotado. Puedes ajustarlo para continuar.</p>}
+    </div>}
+  </section>;
+}
+
+// The diagnosis is a read-only view of the actual persisted scanner results.
+// An absent check is never displayed as a successful check.
+const HERRAMIENTAS_DIAGNOSTICO=[
+  {nombre:"Manifiesto de dependencias",alias:["Manifiesto npm","Manifiesto de fuente","Manifiesto"]},
+  {nombre:"Antivirus",alias:["Antivirus","Microsoft Defender","ClamAV"]},
+  {nombre:"Semgrep",alias:["Semgrep"]},
+  {nombre:"Trivy",alias:["Trivy"]},
+  {nombre:"GuardDog",alias:["GuardDog"]},
+  {nombre:"OpenSSF Malicious Packages",alias:["OpenSSF Malicious Packages","OpenSSF"]},
+];
+
+function estadoAutenticacion(estado?:string){
+  return estado==="indicios"?"Indicios detectados":estado==="no_detectado"?"No detectado":"Pendiente";
+}
+
+function AutenticacionFuente({c,detalle=false}:{c:Candidato;detalle?:boolean}){
+  const datos=c.autenticacion;
+  const filas=[
+    {nombre:"SSO",estado:datos?.sso,evidencia:datos?.evidencia_sso??[]},
+    {nombre:"API auth",estado:datos?.api,evidencia:datos?.evidencia_api??[]},
+  ];
+  return <div className={detalle?"om-auth-detalle":"om-auth-resumen"} aria-label="Autenticación del repositorio">
+    {filas.map(f=><div key={f.nombre} className="om-auth-campo" data-estado={f.estado??"pendiente"}>
+      <span className="om-auth-nombre">{f.nombre}</span>
+      <span className="om-auth-valor">{estadoAutenticacion(f.estado)}</span>
+      {detalle&&<p className="om-auth-evidencia">{f.evidencia.length?f.evidencia.join(" · "):f.estado==="no_detectado"?"No se encontraron indicios en los archivos inspeccionados.":"No hay evidencia registrada."}</p>}
+    </div>)}
+    {detalle&&<p className="om-nota">Inspección estática: los indicios orientan la integración, pero no prueban que la autenticación funcione ni que sea segura. No detectado no equivale a ausencia.</p>}
+  </div>;
+}
+
+function DiagnosticoCandidato({c}:{c:Candidato}){
+  const pruebas=c.seguridad?.pruebas??[];
+  const seg=c.seguridad?.estado??"pendiente";
+  const herramientas=HERRAMIENTAS_DIAGNOSTICO.map(h=>({
+    nombre:h.nombre,
+    prueba:pruebas.find(p=>h.alias.includes(p.nombre))
+  }));
+  const adicionales=pruebas.filter(p=>!HERRAMIENTAS_DIAGNOSTICO.some(h=>h.alias.includes(p.nombre)));
+  const filas=[...herramientas,...adicionales.map(prueba=>({nombre:prueba.nombre,prueba}))];
+  const licenciaNoAdmitida=c.licencia_veredicto==="excluida";
+  const impedimento=c.excluido||licenciaNoAdmitida||seg==="bloqueado";
+  const completo=seg==="sin_hallazgos"||seg==="con_avisos";
+  const titulo=impedimento?"No disponible para reutilización":!completo?"Diagnóstico pendiente":c.sugerida?"Disponible para seleccionar":"Revisión completada · no sugerida";
+  const detalle=impedimento
+    ? (c.razon_exclusion|| (licenciaNoAdmitida?"No se ha confirmado una licencia admitida.":"Hay un bloqueo de seguridad que debe resolverse."))
+    : !completo
+    ? "Todavía faltan resultados verificables. Seleccionarlo para revisión no autoriza instalar ni ejecutar su código."
+    : c.sugerida
+    ? "La fuente reúne los requisitos iniciales de sugerencia. Aún debes aprobar el plan y completar los controles de construcción."
+    : "Consulta la pertinencia, la evidencia de código y la compatibilidad. Un diagnóstico sin hallazgos no basta para recomendar una fuente.";
+  const licencia=c.criterios.find(k=>k.nombre==="Licencia")?.detalle;
+  return <>
+    <section className="om-diagnostico-resumen border-border" aria-label="Veredicto de la fuente">
+      <h3 className={"om-proteccion-estado is-"+(impedimento?"bloqueado":completo?"sin_hallazgos":"pendiente")}>{titulo}</h3>
+      <p>{detalle}</p>
+      <p><strong>Licencia:</strong> {c.licencia||"No identificada"} · {licenciaNoAdmitida?"No admitida":c.licencia_veredicto==="aprobada"?"Permisiva":c.licencia_veredicto==="con_aviso"?"Con obligaciones":"Pendiente de verificar"}</p>
+      {licencia&&<p className="text-muted-foreground">{licencia}</p>}
+      {c.commit&&<p className="text-muted-foreground">Revisión de código asociada: <code className="break-all">{c.commit.slice(0,12)}</code></p>}
+    </section>
+    <h3 className="om-diagnostico-subtitulo">Autenticación e integración</h3>
+    <AutenticacionFuente c={c} detalle/>
+    <h3 className="om-diagnostico-subtitulo">Resultados por herramienta</h3>
+    {!pruebas.length&&<p className="om-nota">Todavía no hay resultados de escáneres registrados para este repositorio. Puedes ejecutar el diagnóstico pendiente si está disponible.</p>}
+    <ul className="om-diagnostico-lista">
+      {filas.map(({nombre,prueba},i)=>{
+        const estado=prueba?.estado??"no_analizado";
+        const veredicto=estado==="ok"
+          ? (nombre==="Manifiesto de dependencias"?"Correcto":nombre==="OpenSSF Malicious Packages"?"Sin avisos registrados":"Sin hallazgos")
+          : (PROTECCION_ESTADOS[estado]??"Resultado no concluyente");
+        return <li key={nombre+"-"+i} className="border-border">
+          <div className="om-diagnostico-fila">
+            <strong>{nombre}</strong>
+            <span className={"om-proteccion-estado is-"+estado}>{veredicto}</span>
+          </div>
+          <p className="text-muted-foreground">{prueba?.detalle||"No hay resultado registrado de esta herramienta."}</p>
+        </li>;
+      })}
+    </ul>
+    <p className="om-nota">GuardDog informa indicios heurísticos; no determina el bloqueo por sí solo. Los hallazgos de vulnerabilidades no confirman malware y la ausencia de hallazgos no garantiza seguridad absoluta. Los controles obligatorios se mantienen antes de ensamblar.</p>
+  </>;
+}
+
+type EvidenciaFuente=NonNullable<Candidato["evidencia_inspeccion"]>[number];
+function EnlaceEvidencia({e,mostrarRepo=false}:{e:EvidenciaFuente;mostrarRepo?:boolean}){
+  return <a className="om-informe-evidencia" href={`https://github.com/${e.repo}/blob/${e.commit}/${e.ruta.split("/").map(encodeURIComponent).join("/")}#L${e.desde}-L${e.hasta}`} target="_blank" rel="noreferrer">
+    <span>{mostrarRepo?`${e.repo}/`:""}{e.ruta}</span>
+    <small>Líneas {e.desde}–{e.hasta} · {e.commit.slice(0,12)}</small>
+  </a>;
+}
+
+function EvaluacionCandidato({c}:{c:Candidato}){
+  const v=c.calificacion;
+  const evaluada=v?.estado==="evaluada";
+  const valoraciones=[
+    ["Cobertura de requisitos",v?.cobertura],
+    ["Reutilización",v?.reutilizacion],
+    ["Esfuerzo de adaptación",v?.esfuerzo_adaptacion],
+    ["Calidad y arquitectura",v?.calidad_arquitectura],
+    ["Compatibilidad",v?.compatibilidad],
+    ["Licencias",v?.licencias],
+    ["Posibles complementos",v?.complementos?.join(", ")],
+  ].filter(([,valor])=>!!valor);
+  const capacidades=[...new Set(c.capacidades_spari??[])];
+  const evidencias=c.evidencia_inspeccion??[];
+  const tr=c.analisis_trasplante;
+  const estadoSeguridad=c.seguridad?.estado??"pendiente";
+  const impedimento=c.excluido||estadoSeguridad==="bloqueado"||c.licencia_veredicto==="excluida";
+  return <article className="om-evaluacion-informe">
+    <section className="om-informe-intro" aria-label="Resumen de evaluación">
+      <div>
+        <h3>{impedimento?"No disponible para reutilización":c.sugerida?"Alternativa sugerida":estadoSeguridad==="pendiente"?"Revisión de seguridad pendiente":"Alternativa no sugerida"}</h3>
+        <p>{c.razon_exclusion|| (evaluada?(v.priorizar?"El Evaluador priorizó esta fuente.":"El Evaluador no priorizó esta fuente."):"El Evaluador aún no ha calificado esta fuente.")}</p>
+        {impedimento&&evaluada&&<p>{v.priorizar?"Priorizada por el Evaluador.":"No priorizada por el Evaluador."}</p>}
+      </div>
+      <div className="om-informe-score">{evaluada?<><strong>{c.puntos}<small>/100</small></strong><span>Valoración IA</span></>:<span>Sin calificar</span>}</div>
+    </section>
+    <section className="om-informe-seccion" aria-labelledby="om-eval-auth">
+      <h3 id="om-eval-auth">Autenticación para el ensamblaje</h3>
+      <p className="om-informe-ayuda">Comprueba si hay señales de inicio de sesión único (SSO) o autenticación de API que el Constructor pueda aprovechar.</p>
+      <AutenticacionFuente c={c} detalle/>
+    </section>
+    <section className="om-informe-seccion" aria-labelledby="om-eval-adecuacion">
+      <h3 id="om-eval-adecuacion">Adecuación al proyecto</h3>
+      {c.motivo_coincidencia?<p>{c.motivo_coincidencia}</p>:<p className="om-informe-ayuda">No hay una justificación de coincidencia registrada.</p>}
+      {c.pertinente===false&&<p className="om-informe-ayuda">El Investigador no clasificó esta fuente como pertinente.</p>}
+      <dl className="om-informe-fichas">
+        <div><dt>Tecnologías confirmadas</dt><dd>{c.stack?.length?c.stack.join(" · "):"Pendiente de inspección"}</dd></div>
+        {c.constructor&&<div><dt>Estrategia prevista de construcción</dt><dd>{c.constructor}</dd></div>}
+        {!!c.stack_compatibilidad?.faltantes.length&&<div><dt>Tecnologías pendientes</dt><dd>{c.stack_compatibilidad.faltantes.join(", ")}</dd></div>}
+      </dl>
+      {!!capacidades.length&&<><h4>Capacidades investigadas</h4><ul className="om-informe-capacidades">{capacidades.map(cap=><li key={cap}>{cap}</li>)}</ul></>}
+    </section>
+    <section className="om-informe-seccion" aria-labelledby="om-eval-valoracion">
+      <h3 id="om-eval-valoracion">Valoración del Evaluador</h3>
+      <p className="om-informe-ayuda">Análisis de IA basado en la información disponible; no certifica funcionamiento ni seguridad.</p>
+      {evaluada&&valoraciones.length?<dl className="om-informe-criterios">{valoraciones.map(([nombre,valor])=><div key={nombre}><dt>{nombre}</dt><dd>{valor}</dd></div>)}</dl>:<p>No hay una valoración técnica completa registrada.</p>}
+    </section>
+    {(!!v?.decisiones_reuso?.length||tr)&&<section className="om-informe-seccion" aria-labelledby="om-eval-reuso">
+      <h3 id="om-eval-reuso">Reutilización y ensamblaje</h3>
+      {v?.decisiones_reuso?.map((d,i)=><div className="om-informe-decision" key={d.capacidad+"-"+i}>
+        <h4>{d.capacidad}</h4><p className="om-informe-ayuda">{d.decision}</p><p>{d.motivo}</p>
+        {d.repos.length>0&&<p><strong>Fuentes propuestas:</strong> {d.repos.join(", ")}</p>}
+        {d.estado_fuentes?.some(f=>!["sin_hallazgos","con_avisos"].includes(f.estado))&&<p className="om-informe-ayuda">Fuentes pendientes o bloqueadas: esta propuesta no autoriza su uso.</p>}
+        {d.delta_propio&&<p><strong>Código faltante:</strong> {d.delta_propio}</p>}
+        {d.referencias.map(ref=>{const e=v.evidencias_reuso?.find(x=>x.id===ref);return e?<EnlaceEvidencia key={ref} e={e} mostrarRepo/>:null;})}
+      </div>)}
+      {tr&&<div className="om-informe-decision"><h4>Análisis de trasplante</h4><p>Estado: {tr.estado} · {tr.archivos??0} archivos rastreados · {tr.sin_resolver??0} referencias sin resolver.</p>{tr.motivo&&<p>{tr.motivo}</p>}<p className="om-informe-ayuda">Evidencia estática, no garantía funcional.</p></div>}
+    </section>}
+    <section className="om-informe-seccion" aria-labelledby="om-eval-controles">
+      <h3 id="om-eval-controles">Comprobaciones técnicas y licencia</h3>
+      <dl className="om-informe-criterios">{c.criterios.map(k=><div key={k.nombre}>
+        <dt><span>{k.nombre}</span><small className={k.ok?"om-informe-control":"om-informe-control is-revisar"}>{k.ok?"Comprobación registrada":"Requiere revisión"}</small></dt>
+        <dd>{k.detalle}</dd>
+      </div>)}</dl>
+    </section>
+    <section className="om-informe-seccion" aria-labelledby="om-eval-evidencia">
+      <h3 id="om-eval-evidencia">Evidencia en GitHub <span className="om-informe-ayuda">({evidencias.length})</span></h3>
+      <p className="om-informe-ayuda">{evidencias.length?"Archivos y líneas inspeccionados. Los enlaces apuntan a la revisión de código registrada. No son pruebas de funcionamiento.":c.coincidencia_nivel==="metadatos"?"Coincidencia por metadatos; falta inspección de código.":"No hay referencias de código registradas."}</p>
+      {evidencias.length>0&&<ul className="om-informe-evidencias">{evidencias.map(e=><li key={e.id}><EnlaceEvidencia e={e}/></li>)}</ul>}
+      {c.commit&&<p className="om-informe-ayuda">Commit: <code className="break-all">{c.commit}</code></p>}
+    </section>
+  </article>;
+}
+
+function Carta({ c, mejor, enviando, elegido, alUsar, alDiagnostico, alEvaluacion }: { c: Candidato; mejor: boolean; enviando: string; elegido:boolean; alUsar: () => void; alDiagnostico:()=>void; alEvaluacion:()=>void }) {
   const corto_ = c.repo.split("/").pop() ?? c.repo;
   const seg = c.seguridad?.estado ?? "pendiente";
-  const auth = (s?:string) => s==="indicios"?"Indicios":s==="no_detectado"?"No detectado":"Pendiente";
-  return (
-    <li className={`om-r-carta om-r-entra ${mejor ? "is-mejor" : ""}`} style={{ animationDelay: `${orden * 90}ms` }}>
-      {mejor && <span className="om-r-cinta">Recomendada</span>}
-      <div className="om-r-carta-cabeza">
-        <div>
-          <strong title={c.repo}>{corto_}</strong>
-          <a href={c.url} target="_blank" rel="noreferrer">{c.repo.split("/")[0]} · ★ {c.estrellas}</a>
-        </div>
-        {c.calificacion?.estado==="pendiente"
-          ? <span className="om-r-chip is-aviso">Sin calificar</span>
-          : <span className="om-r-anillo" title={c.calificacion?"Valoración orientativa de IA":"Puntuación histórica"} style={{ "--p": c.puntos } as CSSProperties}><b>{c.puntos}</b></span>}
-      </div>
-      <p className="om-r-carta-desc">{corto(c.descripcion || "Sin descripción", 110)}</p>
-      <div className="om-r-chips">
-        <span className={`om-r-chip ${libre ? "is-ok" : "is-aviso"}`}>{libre ? "Licencia permisiva" : c.licencia_veredicto==="excluida"?"Licencia no admitida":"Con obligaciones"} · {c.licencia}</span>
-        <span className="om-r-chip">Último cambio {c.ultimo_cambio}</span>
-        <span className="om-r-chip">{c.stack?.length ? c.stack.join(" · ") : c.constructor ?? "Stack no confirmado"}</span>
-        {!!c.stack_compatibilidad?.faltantes.length && <span className="om-r-chip is-aviso">Stack pendiente: {c.stack_compatibilidad.faltantes.join(", ")}</span>}
-        <span className={`om-r-chip ${seg==="sin_hallazgos"?"is-ok":"is-aviso"}`}>{seg==="sin_hallazgos"?"Sin hallazgos":seg==="bloqueado"?"Riesgo detectado":seg==="con_avisos"?"Advertencia de GuardDog":"Seguridad pendiente"}</span>
-        <span className="om-r-chip">SSO: {auth(c.autenticacion?.sso)}</span>
-        <span className="om-r-chip">API auth: {auth(c.autenticacion?.api)}</span>
-        {c.calificacion?.estado==="evaluada" && <span className="om-r-chip">Valoración IA · {c.calificacion.priorizar?"Prioriza revisar":"No priorizada"}</span>}
-        {c.pertinente === false && <span className="om-r-chip is-aviso">Investigador: no clasificada como pertinente</span>}
-      </div>
+  const licenciaExcluida=c.licencia_veredicto==="excluida";
+  const bloqueado=c.excluido||seg==="bloqueado"||licenciaExcluida;
+  const revisado=seg==="sin_hallazgos"||seg==="con_avisos";
 
-      {condiciones && <p className="om-nota">{condiciones}</p>}
-      {c.excluido && <p className="om-nota" role="status">Bloqueada: {c.razon_exclusion ?? "No cumple los controles."}</p>}
-      <details className="om-r-porque">
-        <summary>Por qué</summary>
-        {c.motivo_coincidencia&&<p className="om-nota">{c.motivo_coincidencia}</p>}
-        {c.analisis_trasplante&&<p className="om-nota">Trasplante: {c.analisis_trasplante.estado}; {c.analisis_trasplante.archivos??0} archivos rastreados, {c.analisis_trasplante.sin_resolver??0} referencias sin resolver. Evidencia estatica, no garantia funcional.</p>}
-        {!!c.capacidades_spari?.length&&<p className="om-nota">Capacidades investigadas: {c.capacidades_spari.join("; ")}</p>}
-        {c.calificacion?.estado==="evaluada" && <div>
-          <p className="om-nota">Valoración de IA, no certificación de funcionamiento ni seguridad.</p>
-          <ul>{([
-            ["Cobertura de requisitos", c.calificacion.cobertura],
-            ["Calidad y arquitectura", c.calificacion.calidad_arquitectura],
-            ["Reutilización", c.calificacion.reutilizacion],
-            ["Esfuerzo de adaptación", c.calificacion.esfuerzo_adaptacion],
-            ["Compatibilidad", c.calificacion.compatibilidad],
-            ["Licencias", c.calificacion.licencias],
-            ["Posibles complementos", c.calificacion.complementos?.join(", ")],
-          ]).filter(([,v])=>!!v).map(([k,v])=><li key={k}>{k}: {v}</li>)}</ul>
-          {!!c.calificacion.decisiones_reuso?.length && <section className="mt-2"><strong>Decisiones de reutilización (SPARI)</strong><ul>{c.calificacion.decisiones_reuso.map(d=><li key={d.capacidad}><strong>{d.decision}</strong> · {d.capacidad}: {d.motivo}{d.repos.length>0&&<small className="block">{d.repos.join(", ")}</small>}{d.estado_fuentes?.some(f=>!["sin_hallazgos","con_avisos"].includes(f.estado))&&<small className="block text-muted-foreground">Propuesta con fuentes pendientes o bloqueadas; no autoriza su uso.</small>}{d.delta_propio&&<small className="block">Código faltante: {d.delta_propio}</small>}{d.referencias.map(ref=>{const e=c.calificacion?.evidencias_reuso?.find(x=>x.id===ref);return e?<a key={ref} className="block" href={`https://github.com/${e.repo}/blob/${e.commit}/${e.ruta.split("/").map(encodeURIComponent).join("/")}#L${e.desde}-L${e.hasta}`} target="_blank" rel="noreferrer">{e.repo}/{e.ruta} · {e.desde}–{e.hasta}</a>:null;})}</li>)}</ul></section>}
-        </div>}
-        {c.coincidencia_nivel&&<p className="om-nota">{c.evidencia_inspeccion?.length?"Indicios en archivos inspeccionados; no son pruebas de funcionamiento.":c.coincidencia_nivel==="metadatos"?"Coincidencia por metadatos; falta inspección de código.":"No clasificado por la IA."}</p>}
-        {!!c.evidencia_inspeccion?.length&&<ul>{c.evidencia_inspeccion.map(e=><li key={e.id}><a href={`https://github.com/${e.repo}/blob/${e.commit}/${e.ruta.split("/").map(encodeURIComponent).join("/")}#L${e.desde}-L${e.hasta}`} target="_blank" rel="noreferrer">{e.ruta} · líneas {e.desde}–{e.hasta}</a></li>)}</ul>}
-        <ul>
-          {c.criterios.map((k) => <li key={k.nombre} className={k.ok ? "ok" : "mal"}><span>{k.ok ? "✓" : "!"}</span> {k.nombre}: {corto(k.detalle, 120)}</li>)}
-          {c.seguridad?.pruebas.map(k=><li key={k.nombre} className={k.estado==="ok"?"ok":k.nombre==="GuardDog"&&k.estado==="aviso"?"":"mal"}>{k.nombre}: {k.detalle}</li>)}
-          {!!c.autenticacion?.evidencia_sso.length && <li>Indicios SSO: {c.autenticacion.evidencia_sso.join(", ")}</li>}
-          {!!c.autenticacion?.evidencia_api.length && <li>Indicios API auth: {c.autenticacion.evidencia_api.join(", ")}</li>}
-          {c.commit && <li>Commit: {c.commit.slice(0,12)}</li>}
-        </ul>
-      </details>
-      <label className="om-orq-check">
-        <input type="checkbox" checked={elegido} aria-label={`Seleccionar ${c.repo}`}
-          disabled={!!enviando||c.excluido||seg==="bloqueado"} onChange={alUsar}/>
-        <span>{c.excluido||seg==="bloqueado"?"No disponible":elegido?"Seleccionado":seg==="sin_hallazgos"||seg==="con_avisos"?"Seleccionar":"Seleccionar para revisión"}</span>
-      </label>
+  const licenciaTexto=licenciaExcluida?"Licencia no admitida":c.licencia_veredicto==="aprobada"?"Licencia permisiva":c.licencia_veredicto==="con_aviso"?"Licencia con obligaciones":"Licencia por verificar";
+  const seguridadTexto=seg==="sin_hallazgos"?"Sin hallazgos de seguridad":seg==="bloqueado"?"Riesgos detectados":seg==="con_avisos"?"Seguridad con advertencias":"Seguridad pendiente";
+  return (
+    <li className={`om-r-carta ${mejor?"is-mejor":""} ${elegido?"is-selected":""}`}>
+      <div className="om-r-carta-cabeza">
+        <div className="om-r-identidad">
+          {mejor && <span className="om-r-recomendada">Recomendada</span>}
+          <a className="om-r-repo-nombre" href={c.url} target="_blank" rel="noreferrer" title={c.repo}>{corto_}</a>
+          <p className="om-r-repo-meta">{c.repo.split("/")[0]} <span aria-hidden="true">·</span> ★ {c.estrellas}{c.ultimo_cambio&&<> <span aria-hidden="true">·</span> Actualizado {c.ultimo_cambio}</>}</p>
+        </div>
+        <div className="om-r-valoracion" aria-label={c.calificacion?.estado==="pendiente"?"Sin calificar":`Valoración ${c.puntos} de 100`}>
+          {c.calificacion?.estado==="pendiente"
+            ? <span>Sin calificar</span>
+            : <><strong>{c.puntos}<small>/100</small></strong><span>{c.calificacion?.estado==="evaluada"?"Valoración IA":"Puntuación histórica"}</span></>}
+        </div>
+      </div>
+      <p className="om-r-carta-desc">{c.descripcion||"Sin descripción"}</p>
+      <div className="om-r-resumen-estados">
+        <span className={licenciaExcluida?"om-r-estado is-bloqueado":"om-r-estado"}>{licenciaTexto} · {c.licencia||"No identificada"}</span>
+        <span className={"om-r-estado is-"+seg}>{seg==="sin_hallazgos"?<Check size={15} aria-hidden="true"/>:<ShieldCheck size={15} aria-hidden="true"/>}{seguridadTexto}</span>
+      </div>
+      <section className="om-auth-card" aria-label="Integración de seguridad">
+        <h3>Autenticación para el ensamblaje</h3>
+        <AutenticacionFuente c={c}/>
+      </section>
+      {bloqueado && !licenciaExcluida && seg!=="bloqueado" && <p className="om-nota">No disponible: consulta el motivo en el diagnóstico.</p>}
+      <div className="om-r-carta-acciones">
+        <div className="om-r-lecturas">
+          <button type="button" className={buttonVariants({variant:"outline",size:"sm"})+" om-diagnostico-abrir"} aria-haspopup="dialog" onClick={alDiagnostico}>
+            <ShieldCheck size={16} aria-hidden="true"/> Leer diagnóstico de seguridad
+          </button>
+          <button type="button" className={buttonVariants({variant:"ghost",size:"sm"})+" om-evaluacion-abrir"} aria-haspopup="dialog" onClick={alEvaluacion}>
+            Ver evaluación técnica
+          </button>
+        </div>
+        <label className="om-r-seleccionar">
+          <input type="checkbox" checked={elegido} aria-label={`Seleccionar ${c.repo}`}
+            disabled={!!enviando||bloqueado} onChange={alUsar}/>
+          <span>{bloqueado?"No disponible":elegido?"Seleccionado":revisado?"Seleccionar":"Seleccionar para revisión"}</span>
+        </label>
+      </div>
     </li>
   );
 }

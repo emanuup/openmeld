@@ -1,0 +1,34 @@
+# ADR-0040 — Aprovisionamiento nativo y persistencia Docker
+
+Fecha: 2026-12-15. Implementación local autorizada por el propietario. No commit, push, publicación ni despliegue.
+
+## Decisión
+
+Reutilizar el runtime docker-general-v1 y el constructor workspace-miniswe-v2. El agente elige imagen oficial fijada, gestor nativo, comandos de resolución/descarga/verificación/build, declaraciones y avisos; OpenMeld no resuelve grafos de paquetes ni instala software globalmente en Windows. La selección de repositorios sigue siendo exclusivamente humana. El contrato y el alcance de los archivos quedan incluidos en el sello del plan.
+
+- Contrato opcional `aprovisionamiento`: servicio de código, declaraciones exactas, dominios públicos autorizados, argv nativo, verificación offline, resolución opcional, avisos PURL/SPDX y necesidad de montaje en runtime. El campo se omite en planes antiguos sin aprovisionamiento.
+- Resolución: acción `resolver_dependencias` en el mismo mini-SWE-agent V2. Ejecuta el gestor sobre copia desechable de las declaraciones; solo adopta las rutas de la historia que reciben revisión independiente. No modifica la fuente aprobada, no inventa hashes, no cambia repositorios ni criterios.
+- Adquisición: contenedor no root, sin secretos ni Docker socket, red interna aislada y relay CONNECT HTTPS para hosts autorizados. El relay tiene una red de salida dedicada, no publica puertos ni acepta destinos privados. Los gestores reciben solo las declaraciones necesarias. Los dominios adicionales requieren política local OPENMELD_REGISTROS; no hay lista de gestores/lenguajes permitidos. Un relay de dominio no equivale a un filtro de contenido TLS; no se debe montar fuente privada ni credenciales en esta fase.
+- Persistencia: volumen Docker candidato exclusivo, no árbol instalado compartido y escribible. Clave por identidad de imágenes/auxiliar, comandos, entorno y hashes de las declaraciones. Verificación nativa offline, inventario SHA-256 de nombres/modos/contenidos, antivirus, Trivy/OSV, avisos reales contrastados con clasificador SPDX. Tras cerrar el escritor se publica el índice; los consumidores reciben el volumen de solo lectura. Se rechaza una huella alterada y no se sobrescribe el volumen. Se revisan de nuevo las identidades de dependencias al reutilizar. El anfitrión solo conserva índice/evidencia ligera; la copia para escáneres es temporal. No se introdujo un gestor de paquetes ni un motor nuevo.
+- Construcción, diagnóstico y runtime offline. La caché puede montarse de solo lectura en runtime si la aplicación lo necesita. Los planes sin aprovisionamiento conservan sus mecanismos originales.
+- Exportación: ZIP con código/artefactos, avisos, hashes, contrato con imágenes por digest y receta Docker Compose `aprovisionamiento.yaml` / `RECONSTRUIR.md`. El ZIP no copia la caché; una copia portable utiliza su propio volumen Docker y comprueba las dependencias con el gestor nativo. La receta necesita acceso a los registros declarados y no sustituye un nuevo análisis completo de seguridad en OpenMeld.
+
+## Evidencia verificada
+
+| Prueba | Resultado y alcance |
+|---|---|
+| Go Modules, github.com/google/uuid v1.6.0 | Descarga real, 37 archivos y 110496 bytes, verificación nativa, antivirus/Trivy/OSV/licencia, reutilización sin descarga, compilación y CLI offline, montaje RO, reconstrucción con cache vacía y rechazo de alteración. Ejecución enfocada inicial antes de incorporar la comprobación obligatoria de imagen en todas las entradas. Reporte `qa/reports/qa-docker-deps-3fbdc3f58c532143.json`; ZIP SHA-256 `f4198f6ca013965085d2881ad85a117e95ebcdbaa841a3e3f4fa541104ed9380`. No certificación de imagen Go. |
+| pip, colorama 0.4.6 | Pipeline real completo con Defender, Semgrep, Trivy, OSV, revisión de imagen y aviso BSD-3-Clause; 13/13 controles; 19 archivos, 77868 bytes en volumen; segunda adquisición reutiliza volumen; ZIP 9324 bytes sin dependencia instalada. Reconstrucción real desde ZIP únicamente con Docker Compose y volumen nuevo, runtime RO. `qa/reports/qa-pip-portable-b67b056db8709448.json`; ZIP SHA-256 `16da8e5885f9e18f3b9a1514d3cdf18f184000a5b6fc1800f1c4aa8684f517cc`. |
+| Acción V2 de resolución nativa | pip resolvió y reportó hash real de wheel; se formateó como declaración exacta; V2 revisó/adoptó el cambio de requirements, conservó intacta la fuente original y el diagnóstico posterior ejecutó el paquete offline. Escáneres y Docker reales, revisor controlado, sin IA pagada. `qa/reports/native-lock-v2.json`. |
+| Regresiones | Constructor original y V2, alcance, reanudación, aislamiento Docker, selección humana exacta de 35 candidatos, planificación y recuperación: exit 0. Pipeline Node/PostgreSQL existente con npm/build, CRUD, aceptación, snapshot y ZIP: exit 0; fixture, no nuevo piloto público ni certificación actual de imágenes Node. |
+| Inmutabilidad | Verificados SHA-256 de ZIP/DB V1, DB Level1, ZIP V2, ZIP Go previo y los dos nuevos ZIP QA. HEAD permanece 33c94e8. git diff --check sin hallazgos. |
+
+## Límites y bloqueos reales
+
+La comprobación obligatoria de imágenes bloqueó golang:1.25-alpine por vulnerabilidades de stdlib y bloqueó golang:1.26.10-alpine / alpine3.24 y golang:1.27.3-alpine por paquetes base (libcrypto3/libssl3, busybox y ssl_client, entre ellos CVE-2026-107494, CVE-2026-124709 y CVE-2026-140044). No se ignoraron hallazgos ni se relajaron controles; las entradas directas de aprovisionamiento también requieren preflight e imagen aprobados. Go queda como prueba funcional de mecanismo, no como entrega certificada bajo imagen vulnerable. Repetir con una imagen oficial que pase revisión cuando esté disponible. No prometer Cargo/Maven/NuGet/GUI/GPU ni gestores cuyos formatos no puedan inventariarse y cuya licencia no pueda verificarse. La receta permite argv nativo sin un motor por lenguaje; algunos gestores requieren cachés privadas escribibles o fuentes/configuraciones adicionales, que deben resolverse dentro del contrato y no se certifican aquí. Una resolución que introduce PURLs nuevos fuera del plan requiere ajustar y volver a sellar su alcance (no aprobación individual de cada descarga ordinaria). No se ejecutó un nuevo piloto público ni se consumió IA pagada sin autorización específica.
+
+El plan de aprovisionamiento nativo se implementó y se ejecutó QA con pruebas positivas y negativas. El bloqueo residual es la aprobación de imágenes Go concretas, no el mecanismo de Docker. No se proclama neutralidad absoluta de todas las tecnologías.
+
+## Confirmacion final tras endurecer las entradas directas
+
+El QA pip se repitio sobre el codigo final con controles activos: exit 0, 13/13 controles, reutilizacion y reconstruccion portable. Reporte `qa/reports/qa-pip-portable-df19b247a151cf16.json`; ZIP SHA-256 `1de78f1630038c777458e1d8dd6011517419120cd41d026e772c3b139b556271`, 9324 bytes. Regresion final constructor V2 exit 0. Los resultados previos no se sobrescribieron.

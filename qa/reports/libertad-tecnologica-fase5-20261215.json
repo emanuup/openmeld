@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-15",
+  "scope": "adaptive Docker general runtime; no universal hardware certification",
+  "head": "33c94e8d17d25f5036b0915a1faa957d27c44a96",
+  "baseline_preserved": 18,
+  "phase4_zip_hashes_preserved": true,
+  "paid_ai": false,
+  "commit_push_deploy": false,
+  "simulated_profiles": [
+    {
+      "cpus": 1,
+      "memoria_mib": 1024
+    },
+    {
+      "cpus": 2,
+      "memoria_mib": 2048
+    },
+    {
+      "cpus": 4,
+      "memoria_mib": 8192
+    },
+    {
+      "cpus": 16,
+      "memoria_mib": 32768
+    },
+    {
+      "cpus": 32,
+      "memoria_mib": 65536
+    }
+  ],
+  "large_explicit_request": {
+    "cpus": 12,
+    "memoria_mib": 24576,
+    "timeout_seg": 5400,
+    "validated_on_simulated_profile": true,
+    "executed_on_large_pc": false
+  },
+  "tests_exit0": [
+    "test_capacidad_adaptativa.py --docker",
+    "test_libertad_tecnologica.py --docker",
+    "test_capacidad_operativa.py --docker",
+    "test_recuperacion_operativa.py",
+    "test_planificador_avance.py",
+    "test_constructor_workspace_v2.py",
+    "frontend npm run build"
+  ],
+  "small_profile_real_docker": {
+    "simulated_capacity": {
+      "cpus": 2,
+      "memoria_mib": 2048
+    },
+    "helper": {
+      "cpus": 0.25,
+      "memoria_mib": 384
+    },
+    "runtime": {
+      "cpus": 0.75,
+      "memoria_mib": 1024
+    },
+    "job49_exit": 1,
+    "passed_before_failure": [
+      "V2 discovery and native resolution",
+      "real dependency audit and offline CLI",
+      "immutable cache reuse and tampering rejection"
+    ],
+    "initial_failure": "Docker address pools exhausted, reproduced with stderr",
+    "removed_owned_empty_qa_networks": 20,
+    "other_projects_networks_removed": 0,
+    "same_zip_rebuild_exit": 0,
+    "output": "0.4.6",
+    "zip": ".openmeld/qa-docker-deps/qa-dynamic-deps-0a1e438a318ee44f/delivery.zip",
+    "zip_sha256": "85df681714bd8e2c306633f0d32a2e8f6d474f63658869e86a873e11ee6f794c",
+    "networks_remaining_after_own_cleanup": 0,
+    "new_portable_recipe": "--profile preparar down preserves volumes and releases networks; QA cleanup also enables profile"
+  },
+  "remaining": [
+    "No tests on other physical PCs",
+    "GPU/native GUI and bounded BuildKit not yet certified",
+    "Persistent storage quotas and multiworker production remain open",
+    "Frontend chunk-size warning remains"
+  ]
+}

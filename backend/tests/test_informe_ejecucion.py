@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory(prefix="openmeld-informe-") as tmp:
         p={"id":"fixture-informe","status":"listo","descripcion":"Panel","requisitos":req,"requisitos_confirmados":True,"resultado_funcional":"verificado",
            "events":[event("Entrevistador","pregunta",{"preguntas":[q[0]]}),event("Entrevistador","pregunta",{"preguntas":[q[1]]}),event("Entrevistador","listo",{"requisitos":req}),event("Protección","listo",{"proteccion":prot}),event("Tester","listo")],
            "preguntas_previas":q,"respuestas_previas":{"q1":"Panel","q2":"Equipo"},"conexion":motor,"uso":uso,
-           "busqueda_informe":{"total":4,"consultas":2,"fallidas":0},"candidatos":[cand("base","sin_hallazgos",sug=True),cand("blocked","bloqueado",ex=True),cand("pending","pendiente"),cand("other","pendiente")],"seleccion":["fixture/base"],"plan_integracion":plan,
+           "busqueda_informe":{"total":4,"consultas":2,"fallidas":0,"peticiones_http":6,"cache_local_aciertos":3,"mapas":2},"candidatos":[cand("base","sin_hallazgos",sug=True),cand("blocked","bloqueado",ex=True),cand("pending","pendiente"),cand("other","pendiente")],"seleccion":["fixture/base"],"plan_integracion":plan,
            "ejecucion_informe":{"version_plan":"fixtureplan","stack":stack,"fuentes_revisadas":[{"repo":"fixture/base","commit":"a"*40}],"adaptacion":{"resumen":"Montaje declarado","cambios":[{"aplicado":True}]},"validacion":tests,"aceptacion":acept,"informe":{"resumen":"Comentario registrado","problemas":[{"gravedad":"media","problema":"Lint omitido","correccion":"Añadir lint"}]},"informe_con_modelo":True}}
         await store.put_project(p)
     asyncio.run(preparar())
@@ -52,6 +52,7 @@ with tempfile.TemporaryDirectory(prefix="openmeld-informe-") as tmp:
         assert r.status_code==200 and r.headers["cache-control"]=="no-store"
         data=r.json();m=metricas(data)
         assert data["estado"]=="verificado"
+        assert [m[k] for k in ("Peticiones HTTP reales","Reutilizaciones de datos locales","Mapas estructurales")]==[6,3,2]
         assert "Escenario E2E" in json.dumps(data,ensure_ascii=False)
         assert [m[k] for k in ("Preguntas registradas","Respuestas guardadas","Criterios confirmados","Resultados recibidos por OpenMeld","GuardDog sin hallazgos","Todos los controles sin hallazgos","Bloqueados por seguridad","Opciones elegibles","Sugerencias","Seleccionados","Criterios comprobados","Pruebas omitidas","Total registrado","Llamadas sin atribución histórica")]==[2,2,2,4,2,1,1,3,1,1,2,1,172,2],m
         assert "not-used" not in r.text and sid not in r.text
@@ -97,7 +98,9 @@ with tempfile.TemporaryDirectory(prefix="openmeld-informe-") as tmp:
                 page.route("**/api/projects/fixture-informe/events",lambda r:r.fulfill(status=200,content_type="text/event-stream",body="event: fin\ndata: {}\n\n"))
                 page.set_default_timeout(7000)
                 page.on("pageerror",lambda exc:print("CHROMIUM ERROR",exc,flush=True))
-                page.goto("http://localhost:5173/proyecto/fixture-informe")
+                # Vite may take longer on a cold load; wait for the actual UI
+                # elements below rather than unrelated load-blocking resources.
+                page.goto("http://localhost:5173/proyecto/fixture-informe",wait_until="domcontentloaded",timeout=20000)
                 page.get_by_role("button",name="Ver informe final").click()
                 panel=page.get_by_role("region",name="Informe final de ejecución y entrega")
                 expect(panel).to_be_visible()

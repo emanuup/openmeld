@@ -1,0 +1,64 @@
+{
+  "scope": "controlled_fixture_real_docker_chromium_zip",
+  "run": "ae35906b2367e3ef",
+  "no_paid_ai": true,
+  "model": "controlled",
+  "scanners": "controlled",
+  "constructor_operations": 10,
+  "build_failure_repaired": true,
+  "criteria": [
+    {
+      "id": "H001",
+      "state": "verificada"
+    },
+    {
+      "id": "H002",
+      "state": "verificada"
+    }
+  ],
+  "zip": ".openmeld\\qa-constructor-v2\\ae35906b2367e3ef\\delivery.zip",
+  "zip_sha256": "7a19d4178f075d72482694704b18ee8666d2d1189cd10c124b1721f02fd11b2f",
+  "bytes": 34009,
+  "independent_rebuild": true,
+  "independent_controls": [
+    {
+      "id": "licencia",
+      "state": "ok"
+    },
+    {
+      "id": "instalacion",
+      "state": "ok"
+    },
+    {
+      "id": "build",
+      "state": "ok"
+    },
+    {
+      "id": "av_runtime",
+      "state": "ok"
+    },
+    {
+      "id": "artefacto_audit",
+      "state": "ok"
+    },
+    {
+      "id": "crud_multi",
+      "state": "ok"
+    },
+    {
+      "id": "runtime_multi",
+      "state": "ok"
+    },
+    {
+      "id": "humo",
+      "state": "ok"
+    },
+    {
+      "id": "navegador",
+      "state": "ok"
+    }
+  ],
+  "donor_provenance": "exact fixture source",
+  "runtime": "Python+Redis",
+  "public_pilot": false
+}

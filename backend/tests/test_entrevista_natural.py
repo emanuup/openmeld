@@ -26,11 +26,11 @@ with tempfile.TemporaryDirectory() as d:
         calls=[]
         results=[ent(),seg("¿Qué acciones debe tener?"),seg("¿Quién lo usará?"),
                  e.Seguimiento(suficiente=True,resumen="Claro",preguntas=[]),req(),
-                 i.Decision(accion="buscar",consulta="kanban task board react",cantidad=30),
-                 i.Decision(accion="buscar",consulta="task manager web",cantidad=50),
-                 i.Decision(accion="clasificar",repo="fake/repo",pertinente=True,motivo="no existe"),
-                 i.Decision(accion="clasificar",repo="real/kanban",pertinente=True,motivo="tablero de tareas"),
-                 i.Decision(accion="finalizar",motivo="Coincidencia inicial")]
+                 i.TurnoIA(accion="lote",operaciones=[i.Operacion(accion="buscar",consulta="kanban task board react",cantidad=30)]),
+                 i.TurnoIA(accion="lote",operaciones=[i.Operacion(accion="buscar",consulta="task manager web",cantidad=50)]),
+                 i.TurnoIA(accion="lote",operaciones=[i.Operacion(accion="clasificar",repo="fake/repo",pertinente=True,motivo="no existe")]),
+                 i.TurnoIA(accion="lote",operaciones=[i.Operacion(accion="clasificar",repo="real/kanban",pertinente=True,motivo="tablero de tareas")]),
+                 i.TurnoIA(accion="finalizar",motivo="Coincidencia inicial")]
         async def structured(etapa,system,prompt,schema,max_tokens):
             calls.append((etapa,system,prompt,schema))
             r=results.pop(0);assert isinstance(r,schema),(schema,r)

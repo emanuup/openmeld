@@ -1,0 +1,5 @@
+[
+ {"path": "backend/tests/test_fuente_no_admitida.py",
+  "old": "assert informe(zip_de({\"ok.txt\": \"x\"}, []).replace(R.encode() + b\"ok.txt\", R.encode() + b\"../txt\"))[\"estado\"] in (\"bloqueado\", \"pendiente\")",
+  "new": "r = informe(zip_de({\"ok.txt\": \"x\"}).replace(R.encode() + b\"ok.txt\", R.encode() + b\"../txt\"))  # same length: valid archive\nassert r[\"estado\"] == \"bloqueado\" and \"Ruta no admitida\" in r[\"pruebas\"][0][\"detalle\"], r"}
+]

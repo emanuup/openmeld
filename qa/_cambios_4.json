@@ -1,0 +1,8 @@
+[
+ {"path": "backend/app/agentes/recomendacion.py",
+  "old": "    pendientes = sum((c.get(\"seguridad\") or {}).get(\"estado\") in (None, \"pendiente\") for c in candidatos)",
+  "new": "    bloqueadas = pendientes = sin_revisar = no_aptas = 0\n    for c in candidatos:\n        seg = c.get(\"seguridad\") or {}\n        estado = seg.get(\"estado\")\n        if estado == \"bloqueado\":\n            bloqueadas += 1\n        elif estado in (None, \"pendiente\"):\n            if seg.get(\"pruebas\"):\n                pendientes += 1\n            else:\n                sin_revisar += 1\n        elif preflight.apta(estado) and not apta(c):\n            no_aptas += 1"},
+ {"path": "backend/app/agentes/recomendacion.py",
+  "old": "    if pendientes:\n        motivo += f\" Hay {pendientes} fuentes sin diagnóstico concluyente.\"",
+  "new": "    # Blocked is a conclusive diagnosis; pending, not-reviewed and reviewed-but-unfit are different situations.\n    resumen = [x for x in (\n        f\"{bloqueadas} bloqueada{'' if bloqueadas == 1 else 's'} por seguridad\" if bloqueadas else \"\",\n        f\"{pendientes} con revisión pendiente\" if pendientes else \"\",\n        f\"{no_aptas} con revisión completada que no cumple{'' if no_aptas == 1 else 'n'} licencia, compatibilidad o evidencia\" if no_aptas else \"\",\n        f\"{sin_revisar} sin revisar (fuera de la revisión inicial)\" if sin_revisar else \"\") if x]\n    if resumen:\n        motivo += \" Estado de las fuentes: \" + \", \".join(resumen) + \".\""}
+]

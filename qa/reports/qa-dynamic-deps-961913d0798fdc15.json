@@ -1,0 +1,143 @@
+{
+  "scope": "dynamic_policy_real_pip_fixture",
+  "reviewer": "controlled",
+  "scanners": "real",
+  "no_paid_ai": true,
+  "plan_unchanged": true,
+  "original_unchanged": true,
+  "purls": [
+    "pkg:pypi/colorama@0.4.6"
+  ],
+  "license_evidence": [
+    {
+      "purl": "pkg:pypi/colorama@0.4.6",
+      "ruta": "colorama-0.4.6.dist-info/licenses/LICENSE.txt",
+      "licencia": "BSD-3-Clause",
+      "sha256": "cac35c02686e5d04a5a7140bfb3b36e73aed496656e891102e428886d7930318"
+    }
+  ],
+  "cache_reuse": true,
+  "unowned_and_tampered_rejected": true,
+  "independent_zip_rebuild": true,
+  "controls": [
+    {
+      "id": "licencia",
+      "nombre": "Aviso de licencia conservado",
+      "categoria": "Licencias",
+      "herramienta": "OpenMeld",
+      "estado": "ok",
+      "detalle": "LICENSE",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_0",
+      "nombre": "Manifiesto de fuente",
+      "categoria": "Seguridad",
+      "herramienta": "Manifiesto de fuente",
+      "estado": "ok",
+      "detalle": "1 declaraciones de dependencias detectadas; se contrastan con Trivy y OSV. No presupone un constructor.",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_1",
+      "nombre": "Antivirus",
+      "categoria": "Seguridad",
+      "herramienta": "Antivirus",
+      "estado": "ok",
+      "detalle": "Defender: sin amenazas detectadas en el an\u00e1lisis.",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_2",
+      "nombre": "Semgrep",
+      "categoria": "Seguridad",
+      "herramienta": "Semgrep",
+      "estado": "ok",
+      "detalle": "0 hallazgos de c\u00f3digo potencialmente inseguro; no equivalen a malware confirmado.",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_3",
+      "nombre": "Trivy",
+      "categoria": "Seguridad",
+      "herramienta": "Trivy",
+      "estado": "ok",
+      "detalle": "1 paquetes inventariados; 0 vulnerabilidades altas/cr\u00edticas y 0 posibles secretos.",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_4",
+      "nombre": "OpenSSF Malicious Packages",
+      "categoria": "Seguridad",
+      "herramienta": "OpenSSF Malicious Packages",
+      "estado": "ok",
+      "detalle": "1 identidades de dependencias declaradas contrastadas con OSV; 0 avisos MAL. La auditor\u00eda de im\u00e1genes es independiente.",
+      "segundos": 0
+    },
+    {
+      "id": "instalacion",
+      "nombre": "Im\u00e1genes Docker preparadas",
+      "categoria": "Construcci\u00f3n",
+      "herramienta": "Docker + Trivy",
+      "estado": "ok",
+      "detalle": "Im\u00e1genes fijadas y comprobadas; no se descargaron paquetes arbitrarios.",
+      "segundos": 0
+    },
+    {
+      "id": "build",
+      "nombre": "Preparaci\u00f3n del artefacto",
+      "categoria": "Construcci\u00f3n",
+      "herramienta": "Docker",
+      "estado": "ok",
+      "detalle": "0 comandos de construcci\u00f3n completados; 0 significa ejecuci\u00f3n directa de fuente.",
+      "segundos": 0
+    },
+    {
+      "id": "dependencias_docker",
+      "nombre": "Dependencias persistentes",
+      "categoria": "Construccion",
+      "herramienta": "Docker + gestores nativos",
+      "estado": "ok",
+      "detalle": "1 identidades auditadas; cache inmutable, build offline.",
+      "segundos": 0
+    },
+    {
+      "id": "av_runtime",
+      "nombre": "Antivirus del artefacto",
+      "categoria": "Seguridad",
+      "herramienta": "Antivirus",
+      "estado": "ok",
+      "detalle": "Defender: sin amenazas detectadas en el an\u00e1lisis.",
+      "segundos": 0
+    },
+    {
+      "id": "artefacto_audit",
+      "nombre": "Auditor\u00eda del artefacto",
+      "categoria": "Seguridad",
+      "herramienta": "Trivy + OSV",
+      "estado": "ok",
+      "detalle": "1 paquetes inventariados; 0 vulnerabilidades altas/cr\u00edticas y 0 posibles secretos.",
+      "segundos": 0
+    },
+    {
+      "id": "runtime_multi",
+      "nombre": "Ejecucion de comandos",
+      "categoria": "Pruebas",
+      "herramienta": "Docker Compose",
+      "estado": "ok",
+      "detalle": "Comandos de entrada ejecutados en contenedores aislados.",
+      "segundos": 0
+    },
+    {
+      "id": "humo",
+      "nombre": "Resultado de consola",
+      "categoria": "Pruebas",
+      "herramienta": "Docker",
+      "estado": "ok",
+      "detalle": "1/1 casos exactos de consola.",
+      "segundos": 0
+    }
+  ],
+  "zip": ".openmeld/qa-docker-deps/qa-dynamic-deps-961913d0798fdc15/delivery.zip",
+  "zip_sha256": "ff06baca8a8ad70bee7b73faa53d1b4aa229db0d7bcfa29384d2c5b74ef5d40a"
+}

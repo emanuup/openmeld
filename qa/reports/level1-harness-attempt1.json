@@ -1,0 +1,35 @@
+{
+  "case": "QA-L1-REAL",
+  "mode": "real",
+  "expected": [
+    "Crear tarea con título",
+    "Editar título",
+    "Marcar pendiente o completada",
+    "Eliminar tarea",
+    "Filtrar todas/pendientes/completadas",
+    "Persistencia después de recarga y reinicio",
+    "Reutilización atribuible"
+  ],
+  "budget_estimated": 60000,
+  "deadline_seconds": 900,
+  "started": "2026-12-14T21:33:59.529885+00:00",
+  "events": [
+    {
+      "seconds": 8.3,
+      "step": "connection_verified",
+      "provider": "codex",
+      "model": "gpt-6-sol",
+      "catalog": "listado"
+    },
+    {
+      "seconds": 21.3,
+      "step": "pilot_finished",
+      "result": "blocked",
+      "reason": "AssertionError: Locator expected to be checked"
+    }
+  ],
+  "status": "blocked",
+  "model": "gpt-6-sol",
+  "reason": "AssertionError: Locator expected to be checked",
+  "finished": "2026-12-14T21:34:20.833052+00:00"
+}

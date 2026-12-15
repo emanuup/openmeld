@@ -1,0 +1,467 @@
+{
+  "mode": "real_stage3_api_orchestrator",
+  "run_id": "a256f4c0409c2155",
+  "source": "stage2-v3-optimized",
+  "model": "gpt-6-sol",
+  "started": "2026-12-14T23:26:22.179996+00:00",
+  "initial_usage": {
+    "entrada": 6976,
+    "salida": 6976,
+    "llamadas": 14,
+    "tope": 60000
+  },
+  "deadline_seconds": 160,
+  "status": "stage3_completed_with_evidence",
+  "stage4": "recorded_boundary_not_executed",
+  "events": [
+    {
+      "step": "native_connection_verified",
+      "seconds": 6.203,
+      "candidates": 63,
+      "budget": 60000
+    },
+    {
+      "step": "same_budget_reconfirmed",
+      "seconds": 6.25,
+      "tope": 60000,
+      "consumed": 28546
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 6.328,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "recuperar",
+        "recuperar",
+        "recuperar",
+        "localizar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 0,
+        "priorizados": 0,
+        "referencias": 44,
+        "presentadas": 30,
+        "turnos_ia": 17,
+        "acciones": 90,
+        "cache_reusada": 31,
+        "segundos_ia": 349.391,
+        "segundos_herramientas": 4.361
+      },
+      "tokens": 14594
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 61.515,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "calificar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 1,
+        "priorizados": 1,
+        "referencias": 44,
+        "presentadas": 30,
+        "turnos_ia": 18,
+        "acciones": 91,
+        "cache_reusada": 31,
+        "segundos_ia": 404.204,
+        "segundos_herramientas": 4.361
+      },
+      "tokens": 18398
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 61.562,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "calificar",
+        "calificar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 2,
+        "priorizados": 1,
+        "referencias": 44,
+        "presentadas": 30,
+        "turnos_ia": 18,
+        "acciones": 92,
+        "cache_reusada": 31,
+        "segundos_ia": 404.204,
+        "segundos_herramientas": 4.361
+      },
+      "tokens": 18398
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 61.609,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "calificar",
+        "calificar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 2,
+        "priorizados": 1,
+        "referencias": 44,
+        "presentadas": 30,
+        "turnos_ia": 18,
+        "acciones": 92,
+        "cache_reusada": 31,
+        "segundos_ia": 404.204,
+        "segundos_herramientas": 4.361
+      },
+      "tokens": 18398
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 77.562,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "calificar",
+        "calificar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 2,
+        "priorizados": 1,
+        "referencias": 44,
+        "presentadas": 30,
+        "turnos_ia": 19,
+        "acciones": 92,
+        "cache_reusada": 31,
+        "segundos_ia": 420.016,
+        "segundos_herramientas": 4.361
+      },
+      "tokens": 19018
+    },
+    {
+      "step": "evaluator_event",
+      "seconds": 77.609,
+      "event_status": "listo",
+      "last_action": "lote",
+      "batch_actions": [
+        "calificar",
+        "calificar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "calificados": 2,
+        "priorizados": 1,
+        "referencias": 44,
+        "presentadas": 30,
+        "turnos_ia": 19,
+        "acciones": 92,
+        "cache_reusada": 31,
+        "segundos_ia": 420.016,
+        "segundos_herramientas": 4.361
+      },
+      "tokens": 19018
+    },
+    {
+      "step": "stage4_boundary",
+      "seconds": 77.625,
+      "total": 63,
+      "prioritized": [
+        "Nirmalkoswatta/Todo-app"
+      ]
+    },
+    {
+      "step": "stage3_acceptance",
+      "seconds": 78.234,
+      "graded": 2,
+      "prioritized": 1,
+      "independent_reads": 1
+    },
+    {
+      "step": "finished",
+      "seconds": 78.25,
+      "status": "stage3_completed_with_evidence",
+      "reason": null,
+      "stats": {
+        "calificados": 2,
+        "priorizados": 1,
+        "referencias": 44,
+        "presentadas": 30,
+        "turnos_ia": 19,
+        "acciones": 92,
+        "cache_reusada": 31,
+        "segundos_ia": 420.016,
+        "segundos_herramientas": 4.361
+      },
+      "delta_usage": {
+        "entrada": 9509,
+        "salida": 9509,
+        "llamadas": 17
+      }
+    }
+  ],
+  "evaluation_seconds": 71.44,
+  "handoff": {
+    "estado": "analizando",
+    "total": 63,
+    "repositorios": [
+      {
+        "repo": "Nirmalkoswatta/Todo-app",
+        "estado": "espera",
+        "controles": [
+          {
+            "id": "manifiesto",
+            "nombre": "Manifiesto npm",
+            "estado": "espera",
+            "detalle": ""
+          },
+          {
+            "id": "antivirus",
+            "nombre": "Antivirus",
+            "estado": "espera",
+            "detalle": ""
+          },
+          {
+            "id": "semgrep",
+            "nombre": "Semgrep",
+            "estado": "espera",
+            "detalle": ""
+          },
+          {
+            "id": "trivy",
+            "nombre": "Trivy",
+            "estado": "espera",
+            "detalle": ""
+          },
+          {
+            "id": "guarddog",
+            "nombre": "GuardDog",
+            "estado": "espera",
+            "detalle": ""
+          },
+          {
+            "id": "openssf",
+            "nombre": "OpenSSF Malicious Packages",
+            "estado": "espera",
+            "detalle": ""
+          }
+        ]
+      }
+    ]
+  },
+  "grades": {
+    "Nirmalkoswatta/Todo-app": {
+      "puntos": 65,
+      "cobertura": "Base prioritaria. Hay indicios de creación con título no vacío, cambio de estado, eliminación, filtros y persistencia mediante localStorage. Faltan descripción opcional y edición del título. La adaptación móvil y la persistencia efectiva siguen sin comprobarse.",
+      "calidad_arquitectura": "La separación visible entre App, formulario, elemento, filtro y hook facilita cambios puntuales. No se ha evaluado la aplicación completa ni su ejecución.",
+      "reutilizacion": "Permite conservar el flujo principal de tareas y adaptar las capacidades faltantes. La edición observada en vif sirve como referencia para implementarla.",
+      "esfuerzo_adaptacion": "Medio: ampliar el modelo y formulario para la descripción, añadir edición del título, traducir la interfaz y comprobar el diseño móvil.",
+      "compatibilidad": "La compatibilidad con el requisito npm build queda pendiente de verificar. No se ha compilado ni probado la persistencia al reiniciar.",
+      "licencias": "Se observó un archivo LICENSE con texto MIT; la licencia integral y la de sus dependencias requieren revisión posterior. Esta valoración no las aprueba.",
+      "referencias": [
+        "E109c152f3b7928f75ada",
+        "E87eca87146eed2ae313e",
+        "E7ee0f92d792c9b6bfef7",
+        "C8fb4dd173d883338119b",
+        "C3b5905578fb131dbeb08",
+        "C719f1ec601e8a71abbe3",
+        "Ca90828b02ff63191a6d5",
+        "C539b7ada4c1cd6b4b9d2"
+      ],
+      "complementos": [
+        "zaidmukaddam/vif"
+      ],
+      "priorizar": true,
+      "decisiones_reuso": [
+        {
+          "capacidad": "Crear tareas con título obligatorio y descripción opcional",
+          "decision": "ADAPT",
+          "motivo": "El formulario descarta títulos vacíos; necesita un campo y modelo para la descripción opcional.",
+          "repos": [
+            "Nirmalkoswatta/Todo-app"
+          ],
+          "referencias": [
+            "E109c152f3b7928f75ada"
+          ],
+          "delta_propio": "Añadir descripción opcional y conservar la validación del título."
+        },
+        {
+          "capacidad": "Editar el título de una tarea",
+          "decision": "COMPOSE",
+          "motivo": "La base carece de edición visible; vif muestra una actualización del texto con comprobación de contenido. Su integración exige adaptar modelos y componentes; no se supone que funcione directamente.",
+          "repos": [
+            "Nirmalkoswatta/Todo-app",
+            "zaidmukaddam/vif"
+          ],
+          "referencias": [
+            "E87eca87146eed2ae313e",
+            "E45be57ce05610d7a0e02"
+          ],
+          "delta_propio": "Diseñar la edición en la base y adaptar la actualización observada en vif."
+        },
+        {
+          "capacidad": "Marcar tareas como pendientes o completadas",
+          "decision": "ADAPT",
+          "motivo": "El elemento muestra un checkbox ligado al estado y a una acción de cambio; falta comprobar el comportamiento en ejecución.",
+          "repos": [
+            "Nirmalkoswatta/Todo-app"
+          ],
+          "referencias": [
+            "E87eca87146eed2ae313e"
+          ],
+          "delta_propio": "Verificar el cambio de estado al integrar la aplicación."
+        },
+        {
+          "capacidad": "Eliminar tareas",
+          "decision": "ADAPT",
+          "motivo": "El elemento ofrece una acción de eliminación; falta comprobar el flujo completo.",
+          "repos": [
+            "Nirmalkoswatta/Todo-app"
+          ],
+          "referencias": [
+            "E87eca87146eed2ae313e"
+          ],
+          "delta_propio": "Verificar la eliminación al integrar la aplicación."
+        },
+        {
+          "capacidad": "Filtrar tareas: todas, pendientes o completadas",
+          "decision": "ADAPT",
+          "motivo": "Hay código de filtros para los tres estados; su resultado visible requiere comprobación posterior.",
+          "repos": [
+            "Nirmalkoswatta/Todo-app"
+          ],
+          "referencias": [
+            "C8fb4dd173d883338119b",
+            "C3b5905578fb131dbeb08"
+          ],
+          "delta_propio": "Comprobar que cada filtro muestra las tareas correspondientes."
+        },
+        {
+          "capacidad": "Guardar los datos localmente para conservarlos al recargar y reiniciar la aplicación",
+          "decision": "ADAPT",
+          "motivo": "El hook contiene lectura y escritura en localStorage, indicio de persistencia local. La conservación efectiva no está probada.",
+          "repos": [
+            "Nirmalkoswatta/Todo-app"
+          ],
+          "referencias": [
+            "C719f1ec601e8a71abbe3",
+            "Ca90828b02ff63191a6d5"
+          ],
+          "delta_propio": "Verificar recarga y reinicio con tareas, descripciones y estados."
+        },
+        {
+          "capacidad": "La interfaz se puede usar en una pantalla móvil",
+          "decision": "BLOCKED",
+          "motivo": "Los indicios disponibles no bastan para juzgar la usabilidad móvil.",
+          "repos": [],
+          "referencias": [],
+          "delta_propio": "Revisar estilos y comprobar la interfaz en una pantalla móvil."
+        },
+        {
+          "capacidad": "La interfaz está en español",
+          "decision": "ADAPT",
+          "motivo": "El formulario visible contiene textos en inglés.",
+          "repos": [
+            "Nirmalkoswatta/Todo-app"
+          ],
+          "referencias": [
+            "E109c152f3b7928f75ada"
+          ],
+          "delta_propio": "Traducir todos los textos visibles y comprobar la interfaz completa."
+        }
+      ]
+    },
+    "zaidmukaddam/vif": {
+      "puntos": 48,
+      "cobertura": "Alternativa y complemento para la edición del título. Hay indicios de actualización del texto y almacenamiento local; la creación con descripción opcional, los filtros y el resto de criterios no están suficientemente acreditados aquí.",
+      "calidad_arquitectura": "La edición aparece dentro de un componente de tareas extenso. La complejidad de integración parece mayor que en la base prioritaria; no se ha evaluado la aplicación completa.",
+      "reutilizacion": "Conviene usar el código de edición como referencia adaptable. Adoptar vif como base exigiría revisar más partes de su aplicación.",
+      "esfuerzo_adaptacion": "Medio a alto si se adopta como base; acotado si se toma únicamente el patrón de edición y se adapta al modelo de la base prioritaria.",
+      "compatibilidad": "package.json declara un script npm build basado en Next.js y Turbopack. La compilación, la compatibilidad de integración y el funcionamiento no se han probado.",
+      "licencias": "Se observó un archivo LICENSE con texto MIT; la licencia integral y la de sus dependencias requieren revisión posterior. Esta valoración no las aprueba.",
+      "referencias": [
+        "E4eab2d035262f3591fa8",
+        "Eda319d02724c7ef72045",
+        "E10389e31359fb29a217d",
+        "Ef812fb96ddfc33950bea",
+        "E45be57ce05610d7a0e02"
+      ],
+      "complementos": [
+        "Nirmalkoswatta/Todo-app"
+      ],
+      "priorizar": false,
+      "decisiones_reuso": [
+        {
+          "capacidad": "Editar el título de una tarea",
+          "decision": "REFERENCE",
+          "motivo": "La actualización visible comprueba que el texto editado no esté vacío y sustituye el texto de la tarea. Sirve como referencia para implementar la edición en la base elegida.",
+          "repos": [
+            "zaidmukaddam/vif"
+          ],
+          "referencias": [
+            "E45be57ce05610d7a0e02"
+          ],
+          "delta_propio": "Adaptar el patrón de edición al modelo y los componentes de Nirmalkoswatta/Todo-app."
+        },
+        {
+          "capacidad": "Guardar los datos localmente para conservarlos al recargar y reiniciar la aplicación",
+          "decision": "REFERENCE",
+          "motivo": "El hook ofrece indicios de almacenamiento local; la persistencia efectiva y su compatibilidad con la base no están demostradas.",
+          "repos": [
+            "zaidmukaddam/vif"
+          ],
+          "referencias": [
+            "E10389e31359fb29a217d",
+            "Ef812fb96ddfc33950bea"
+          ],
+          "delta_propio": "Consultar el hook si surgen problemas al adaptar o verificar la persistencia de la base."
+        }
+      ]
+    }
+  },
+  "conclusion": "Evaluación cerrada con los dos candidatos que presentan indicios de código. Priorizar Nirmalkoswatta/Todo-app (65/100) como base para adaptar: hay indicios de creación con título no vacío, cambio de estado, eliminación, filtros y almacenamiento local. Considerar zaidmukaddam/vif (48/100) como complemento de referencia para editar el título; su integración con la base está pendiente de comprobar. Las otras 61 fuentes siguen visibles sin calificar. Faltan evidencias suficientes para la descripción opcional, la interfaz íntegra en español y la usabilidad móvil de la base. También quedan pendientes la compilación con npm build, la persistencia efectiva tras reiniciar y la revisión integral de licencias. Las puntuaciones y decisiones SPARI orientan la reutilización; no prueban funcionamiento ni aprueban seguridad o licencias.",
+  "stage3_finished": true,
+  "pending_candidates": 61,
+  "independent_reads": [
+    {
+      "repo": "Nirmalkoswatta/Todo-app",
+      "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a",
+      "ruta": "src/components/TodoForm.tsx",
+      "desde": 1,
+      "hasta": 36,
+      "reference": "E109c152f3b7928f75ada",
+      "same_cached_excerpt": true,
+      "sha256_redacted_lines": "91dc6a72e0dc805154ed6dc5ef5c7158be27621424990f1072041816cc6d3cf6"
+    }
+  ],
+  "stats": {
+    "calificados": 2,
+    "priorizados": 1,
+    "referencias": 44,
+    "presentadas": 30,
+    "turnos_ia": 19,
+    "acciones": 92,
+    "cache_reusada": 31,
+    "segundos_ia": 420.016,
+    "segundos_herramientas": 4.361
+  },
+  "usage": {
+    "entrada": 16485,
+    "salida": 16485,
+    "llamadas": 31,
+    "tope": 60000,
+    "agotado": false
+  },
+  "delta_usage": {
+    "entrada": 9509,
+    "salida": 9509,
+    "llamadas": 17
+  },
+  "source_unchanged": true,
+  "finished": "2026-12-14T23:27:40.438335+00:00"
+}

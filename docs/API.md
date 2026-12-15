@@ -1,43 +1,47 @@
-# API de OpenForge AI
+# API de OpenMeld
 
-Base local: `http://localhost:8000`. En línea: la URL que dé Render, Railway u otro servicio (ver
-[DESPLIEGUE.md](DESPLIEGUE.md)). La documentación interactiva siempre está en **`/docs`** (Swagger)
-y el esquema en **`/openapi.json`**.
+Base local: `http://localhost:8000` (desarrollo) o el puerto local asignado al escritorio. La documentación interactiva está en **`/docs`** (Swagger) y el esquema en **`/openapi.json`**.
 
-No hay cuentas ni tokens. El `id` de cada proyecto es aleatorio y funciona como llave: quien lo tiene
-puede verlo. Todas las respuestas son JSON salvo el `.zip`, la captura `.png`, la vista previa y el SSE.
+Los endpoints de conexión y las operaciones del propietario requieren el header `X-Sesion` de la sesión local autorizada (identificador de 16 a 64 caracteres, no una clave del proveedor). El ID aleatorio del proyecto permite consultar determinadas vistas de lectura y eventos; no debe compartirse si el proyecto es privado. No autoriza publicar, modificar la selección, controlar el runtime ni descargar el ZIP. El modo local no es una arquitectura multiusuario de producción.
 
-## El flujo en 4 llamadas
+## Flujo de las ocho etapas
 
-Cada llamada que inicia trabajo responde al instante. Los agentes siguen en segundo plano y el campo
-`status` del proyecto dice en qué punto está:
+Conecta y verifica un motor de IA en OpenMeld, selecciona un identificador real de su catálogo y conserva el mismo `X-Sesion`. La creación comprueba la conexión y el modelo antes de iniciar el Entrevistador. Los siguientes ejemplos son plantillas: sustituye las variables por valores reales de tu sesión y de las respuestas de la API; no contienen claves ni proyectos activos.
 
-```
-trabajando ──► entrevista ──(answers)──► trabajando ──► esperando_aprobacion ──(approve)──► trabajando ──► listo
-                                                                                                        └─► error
+```text
+trabajando -> entrevista (una pregunta por turno) -> borrador confirmado
+  -> investigacion -> calificacion -> Verificador -> esperando_aprobacion
+  -> orquestacion (plan versionado) -> construccion -> pruebas -> listo
+                                               |                  |
+                                               +-> pausado/error <-+
 ```
 
 ```bash
 API=http://localhost:8000
-
-# 1. Crear: arranca el Entrevistador
-curl -s -X POST $API/api/projects -H 'Content-Type: application/json' \
-  -d '{"descripcion":"Quiero una tienda en línea para mi negocio de artículos deportivos llamado SportZone.","modo":"comercial"}'
-# → {"id":"H8jgfnXCyBgTWtfl"}
-
-# 2. Esperar status = "entrevista", leer "preguntas" y responder con sus id
-curl -s $API/api/projects/H8jgfnXCyBgTWtfl
-curl -s -X POST $API/api/projects/H8jgfnXCyBgTWtfl/answers -H 'Content-Type: application/json' \
-  -d '{"respuestas":{"nombre":"SportZone","productos":"tenis, balones","estilo":"naranja y negro","publico":"jóvenes"}}'
-
-# 3. Esperar status = "esperando_aprobacion", leer "candidatos" y "recomendado", aprobar uno
-curl -s -X POST $API/api/projects/H8jgfnXCyBgTWtfl/approve -H 'Content-Type: application/json' \
-  -d '{"repo":"alim1496/simple-react-ecommerce"}'
-
-# 4. Esperar status = "listo" (≈ 30–60 s) y usar los resultados
-curl -s $API/api/projects/H8jgfnXCyBgTWtfl/report
-curl -s -o sportzone.zip $API/api/projects/H8jgfnXCyBgTWtfl/entrega.zip
+# SESION: identificador de la sesion autorizada; MOTOR y MODELO: seleccion vigente.
+# 1. Crear; guarda el id devuelto como PID.
+curl -s -X POST "$API/api/projects" -H "X-Sesion: $SESION" -H 'Content-Type: application/json' \
+  -d "{\"descripcion\":\"Quiero un gestor de tareas local.\",\"conexion\":\"$MOTOR\",\"modelo\":\"$MODELO\",\"spari\":true,\"trasplante\":true}"
+# 2. Consulta preguntas y responde exclusivamente sus IDs actuales. Repite si procede.
+curl -s "$API/api/projects/$PID"
+# Cuando revision_requisitos=true y el borrador este completo y confirmado por el usuario:
+curl -s -X POST "$API/api/projects/$PID/answers" -H "X-Sesion: $SESION" -H 'Content-Type: application/json' \
+  -d '{"respuestas":{}}'
+# 3. Selecciona fuentes admisibles del resultado (REPO es un ID real devuelto).
+curl -s -X PUT "$API/api/projects/$PID/selection" -H "X-Sesion: $SESION" -H 'Content-Type: application/json' \
+  -d "{\"repos\":[\"$REPO\"]}"
+curl -s -X POST "$API/api/projects/$PID/orchestration" -H "X-Sesion: $SESION"
+# 4. Preparar plan; no ejecuta el codigo seleccionado.
+curl -s -X POST "$API/api/projects/$PID/plan" -H "X-Sesion: $SESION" -H 'Content-Type: application/json' -d '{}'
+# 5. Inspecciona el plan actual, sus bloqueos, historias y criterios. Solo tras autorizacion:
+curl -s -X POST "$API/api/projects/$PID/confirm-plan" -H "X-Sesion: $SESION" -H 'Content-Type: application/json' \
+  -d "{\"version\":\"$VERSION\"}"
+# 6. Consulta el informe (tambien parcial). Descarga ZIP solo con entrega verificada.
+curl -s "$API/api/projects/$PID/execution-report" -H "X-Sesion: $SESION"
+curl -f -o proyecto.zip "$API/api/projects/$PID/entrega.zip" -H "X-Sesion: $SESION"
 ```
+
+No hay una duración garantizada: la IA, GitHub, los escáneres y Docker pueden bloquear o interrumpir el flujo. Una respuesta HTTP 200 al iniciar una etapa no certifica que esta haya terminado.
 
 **Cómo esperar:** consulta `GET /api/projects/{id}` cada 2 s, o escucha `GET /api/projects/{id}/events`
 (Server-Sent Events). En el navegador:
@@ -56,22 +60,27 @@ responder o aprobar hay que volver a abrirlo.
 | Método | Ruta | Qué hace | Errores |
 |---|---|---|---|
 | GET | `/api/health` | Modo de prueba o IA real, proveedores, aislamiento, hosting, categorías | — |
-| POST | `/api/projects` | Crea un proyecto `{descripcion, modo}` → `{id}` | 422 descripción < 10 caracteres · 429 límite por hora |
+| POST | `/api/projects` | Crea un proyecto `{descripcion, conexion, modelo, presupuesto_tokens?, spari?, trasplante?}` → `{id}` | 400 sin motor/sesión · 409 modelo/conexión no confirmado · 422 entrada inválida · 429 límite por hora |
 | GET | `/api/projects/{id}` | Documento completo del proyecto | 404 |
 | POST | `/api/projects/{id}/answers` | `{respuestas: {id_pregunta: texto}}` | 409 si no está en `entrevista` |
-| POST | `/api/projects/{id}/approve` | `{repo: "dueño/nombre"}` | 409 si no está en `esperando_aprobacion` · 422 no es candidato o está excluido |
+| PUT | `/api/projects/{id}/selection` | Selección de fuentes del propietario | 404 otra sesión · 409 etapa incorrecta · 422 excluida |
+| POST | `/api/projects/{id}/orchestration` | Abre la configuración del plan | 409 sin selección |
+| POST | `/api/projects/{id}/plan` | Genera plan, roles, ciclos y ajuste | 409 operación en curso |
+| POST | `/api/projects/{id}/confirm-plan` | Aprueba la versión exacta del plan | 409 versión obsoleta · 422 bloqueos |
+| GET | `/api/projects/{id}/execution-report` | Informe del propietario, JSON o Markdown (incluye parcial) | 404 otra sesión |
+| POST | `/api/projects/{id}/approve` | `{repo: "dueño/nombre"}` (compatibilidad: prepara el plan, no lo ejecuta) | 409 etapa incorrecta · 422 excluido |
 | GET | `/api/projects/{id}/events` | Progreso en vivo (SSE) | 404 |
 | GET | `/api/projects/{id}/report` | `{veredicto, informe, validacion, adaptacion, aislamiento, base, uso}` | 404 · 409 si no está listo |
 | GET | `/api/projects/{id}/entrega.zip` | Código adaptado + `OPENFORGE_REPORTE.md` | 404 |
 | GET | `/api/projects/{id}/captura.png` | Captura que tomó Playwright | 404 |
-| POST | `/api/projects/{id}/deploy` | `{proveedor: "vercel"}` → `{id, estado, url}` | 412 sin `VERCEL_TOKEN` · 409 no listo · 501 Render/Netlify |
-| GET | `/api/projects/{id}/deploy` | Estado del despliegue | 404 |
+| POST | `/api/projects/{id}/deploy` | `{proveedor: "vercel"}` → `{id, estado, url}` (sesión propietaria) | 400/404 sin sesión propietaria · 403 origen no local · 412 sin `VERCEL_TOKEN` · 409 no listo · 501 Render/Netlify |
+| GET | `/api/projects/{id}/deploy` | Estado del despliegue (sesión propietaria) | 400/403/404 |
 | GET | `/preview/{id}/` | La aplicación construida (para un iframe) | 404 |
 | GET | `/api/github/search?q=` | Buscar repositorios en GitHub | — |
-| GET | `/api/github/repo/{dueño}/{nombre}?modo=` | Análisis y puntaje del Evaluador | 404 |
-| GET | `/api/github/license/{dueño}/{nombre}?modo=` | ¿Se puede usar esa licencia? | 404 |
+| GET | `/api/github/repo/{dueño}/{nombre}` | Análisis y puntaje del Evaluador | 404 |
+| GET | `/api/github/license/{dueño}/{nombre}` | ¿Se puede usar esa licencia? | 404 |
 
-Los errores siempre tienen la forma `{"detail": "mensaje en español"}`.
+Los errores de aplicación suelen incluir `{"detail": "mensaje en español"}`; la validación de FastAPI también puede devolver una lista de detalles.
 
 ## El documento del proyecto
 
@@ -79,7 +88,7 @@ Los errores siempre tienen la forma `{"detail": "mensaje en español"}`.
 
 | Campo | Aparece en | Contenido |
 |---|---|---|
-| `id`, `descripcion`, `modo`, `status`, `creado` | siempre | — |
+| `id`, `descripcion`, `status`, `creado` | siempre | — |
 | `events[]` | siempre | `{t, agente, estado, mensaje, datos}`; `estado` = `trabajando` · `listo` · `pregunta` · `esperando` · `error` |
 | `uso` | siempre | tokens `{entrada, salida, llamadas, tope, agotado}` (0 en modo de prueba) |
 | `preguntas[]` | `entrevista` | `{id, pregunta, ejemplo}`: las claves de `answers` son estos `id` |
@@ -111,3 +120,7 @@ recorrido de un cliente con Playwright (abre la tienda, cierra anuncios, entra a
 python backend/mcp_server.py                 # stdio
 python backend/mcp_server.py streamable-http  # HTTP en http://localhost:8001/mcp
 ```
+
+## Recuperacion de alternativas antes de aprobar
+
+`POST /api/projects/{pid}/investigation/alternatives` con cuerpo JSON `{"orientacion":"Preferir una base MIT con lock reproducible"}` (orientacion opcional, maximo 500 caracteres). Requiere propietario y origen autorizado, requisitos confirmados, estado esperando_aprobacion u orquestacion y plan no aprobado. Responde 409 si la etapa o el presupuesto no permiten continuar. Conserva requisitos y uso acumulado; archiva investigacion, evaluacion, controles y plan previos; reinicia la busqueda incluyendo como datos los commits descartados y nombres/estados de controles. La nueva fuente pasa nuevamente por calificacion, proteccion y seleccion: no autoriza instalaciones. El historial privado no se expone por GET.

@@ -1,0 +1,14 @@
+{
+  "package": "postgres",
+  "version": "3.4.7",
+  "license": "Unlicense",
+  "repository": "porsager/postgres",
+  "commit": "9b92b65da6a5121545581a6dd5de859c2a70177f",
+  "tag": "v3.4.7",
+  "tag_object": "2c9b63b44fb8516551046d615f151ce4f31afad4",
+  "tarball": "https://registry.npmjs.org/postgres/-/postgres-3.4.7.tgz",
+  "integrity": "sha512-Jtc2612XINuBjIl/QTWsV5UvE8UHuNblcO3vVADSrKsrc6RqGX6lOW1cEo3CM2v0XG4Nat8nI+YM7/f26VxXLw==",
+  "notice_url": "https://github.com/porsager/postgres/blob/9b92b65da6a5121545581a6dd5de859c2a70177f/UNLICENSE",
+  "notice_sha256": "b5065838cbac452dfc855ba6e6e031481ad2c68406f70d21ead9321374653e6c",
+  "note": "Exact release notice absent from npm tarball; preserved verbatim."
+}

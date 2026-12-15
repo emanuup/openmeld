@@ -1,6 +1,7 @@
 """Chat Completions connector for allowlisted providers; no secret in errors."""
 import httpx
 from .catalogo import COMPATIBLES
+from . import diagnostico
 from .otros import _instruccion, _validar
 
 async def estructurado(proveedor, clave, modelo, system, prompt, schema, max_tokens):
@@ -21,10 +22,10 @@ async def estructurado(proveedor, clave, modelo, system, prompt, schema, max_tok
         async with httpx.AsyncClient(timeout=120, follow_redirects=False) as client:
             r = await client.post(url, json=cuerpo, headers={"Authorization": "Bearer " + clave})
         if r.status_code != 200:
-            raise RuntimeError(f"Error del proveedor ({r.status_code})")
+            raise diagnostico.ErrorConexion(diagnostico.desde_status(r.status_code))
         d = r.json()
         texto = d["choices"][0]["message"]["content"]
         uso = d.get("usage") or {}
         return _validar(schema, texto), int(uso.get("prompt_tokens") or 0), int(uso.get("completion_tokens") or 0)
-    except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
-        raise RuntimeError("Respuesta del proveedor no utilizable") from None
+    except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
+        raise diagnostico.ErrorConexion(diagnostico.clasificar(exc)) from None

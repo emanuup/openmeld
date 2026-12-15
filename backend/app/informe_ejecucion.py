@@ -115,7 +115,16 @@ def crear(p):
         _metrica("Intentos de búsqueda" if (busqueda or {}).get("consultas_distintas") is not None else "Búsquedas realizadas",consultas),_metrica("Búsquedas fallidas",fallidas),
         _metrica("Resultados recibidos por OpenMeld",encontrados),
         _metrica("Consultas distintas",(busqueda or {}).get("consultas_distintas")),
-        _metrica("Archivos inspeccionados",(busqueda or {}).get("archivos_inspeccionados"))],
+        _metrica("Archivos inspeccionados",(busqueda or {}).get("archivos_inspeccionados")),
+        _metrica("Turnos de IA del investigador",(busqueda or {}).get("turnos_ia")),
+        _metrica("Decisiones agrupadas",(busqueda or {}).get("lotes_ia")),
+        _metrica("Reutilizaciones de caché",(busqueda or {}).get("cache_aciertos")),
+        _metrica("Operaciones de herramientas GitHub",(busqueda or {}).get("operaciones_github")),
+        _metrica("Peticiones HTTP reales",(busqueda or {}).get("peticiones_http")),
+        _metrica("Reutilizaciones de datos locales",(busqueda or {}).get("cache_local_aciertos")),
+        _metrica("Mapas estructurales",(busqueda or {}).get("mapas")),
+        _metrica("Segundos de IA (incluye adaptador)",(busqueda or {}).get("segundos_ia")),
+        _metrica("Segundos de herramientas (tiempo por grupo)",(busqueda or {}).get("segundos_herramientas"))],
         [_fila(c["capacidad"],f"{len(c['candidatos'])} candidatos; {len(c['con_indicios'])} con indicios de inspeccion (no funcionalidad probada)") for c in (p.get("cobertura_spari") or [])],"Resultados devueltos al flujo, no todos los repositorios existentes en GitHub. En proyectos antiguos el total puede no estar registrado."))
     secciones.append(_seccion("3. Calificación",[
         _metrica("Candidatos registrados",len(candidatos) if candidatos is not None else None),

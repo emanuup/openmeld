@@ -1,0 +1,507 @@
+{
+  "case": "QA-L1-REAL",
+  "mode": "real",
+  "expected": [
+    "Crear tarea con título",
+    "Editar título",
+    "Marcar pendiente o completada",
+    "Eliminar tarea",
+    "Filtrar todas/pendientes/completadas",
+    "Persistencia después de recarga y reinicio",
+    "Reutilización atribuible"
+  ],
+  "budget_estimated": 60000,
+  "deadline_seconds": 900,
+  "started": "2026-12-14T21:38:21.320277+00:00",
+  "events": [
+    {
+      "seconds": 7.1,
+      "step": "connection_verified",
+      "provider": "codex",
+      "model": "gpt-6-sol",
+      "catalog": "listado"
+    },
+    {
+      "seconds": 25.5,
+      "step": "ui_project_created",
+      "spari": true,
+      "transplant": true,
+      "budget": 60000
+    },
+    {
+      "seconds": 25.6,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "entrevista",
+      "agent": "Entrevistador",
+      "events": 1,
+      "calls": 0,
+      "tokens": 0,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 39.6,
+      "step": "project_state",
+      "status": "entrevista",
+      "stage": null,
+      "agent": "Entrevistador",
+      "events": 2,
+      "calls": 1,
+      "tokens": 198,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 41.6,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "entrevista",
+      "agent": "Entrevistador",
+      "events": 3,
+      "calls": 1,
+      "tokens": 198,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 61.8,
+      "step": "project_state",
+      "status": "entrevista",
+      "stage": null,
+      "agent": "Entrevistador",
+      "events": 4,
+      "calls": 2,
+      "tokens": 970,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 61.8,
+      "step": "requirements_confirmed",
+      "count": 8
+    },
+    {
+      "seconds": 63.7,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 6,
+      "calls": 2,
+      "tokens": 970,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 79.8,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 7,
+      "calls": 3,
+      "tokens": 1618,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 102.0,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 8,
+      "calls": 4,
+      "tokens": 2206,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 120.1,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 8,
+      "calls": 5,
+      "tokens": 2818,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 122.1,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 9,
+      "calls": 5,
+      "tokens": 2818,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 138.1,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 10,
+      "calls": 6,
+      "tokens": 3358,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 158.3,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 10,
+      "calls": 7,
+      "tokens": 3972,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 160.3,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 11,
+      "calls": 7,
+      "tokens": 3972,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 174.4,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 12,
+      "calls": 8,
+      "tokens": 4274,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 196.5,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 13,
+      "calls": 9,
+      "tokens": 5402,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 212.7,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 14,
+      "calls": 10,
+      "tokens": 6006,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 238.8,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 15,
+      "calls": 11,
+      "tokens": 6786,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 260.9,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 16,
+      "calls": 12,
+      "tokens": 7530,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 279.1,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 16,
+      "calls": 13,
+      "tokens": 8338,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 281.1,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 17,
+      "calls": 13,
+      "tokens": 8338,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 303.3,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 18,
+      "calls": 14,
+      "tokens": 9152,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 321.4,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 18,
+      "calls": 15,
+      "tokens": 9972,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 323.4,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 19,
+      "calls": 15,
+      "tokens": 9972,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 343.6,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 20,
+      "calls": 16,
+      "tokens": 10514,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 361.8,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 20,
+      "calls": 17,
+      "tokens": 11264,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 363.9,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 21,
+      "calls": 17,
+      "tokens": 11264,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 382.0,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 21,
+      "calls": 18,
+      "tokens": 12138,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 384.0,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 22,
+      "calls": 18,
+      "tokens": 12138,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 406.1,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 23,
+      "calls": 19,
+      "tokens": 13130,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 424.2,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 24,
+      "calls": 20,
+      "tokens": 13862,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 444.2,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 25,
+      "calls": 21,
+      "tokens": 14636,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 468.4,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 26,
+      "calls": 22,
+      "tokens": 15270,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 500.5,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 27,
+      "calls": 23,
+      "tokens": 16170,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 518.6,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 27,
+      "calls": 24,
+      "tokens": 17038,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 520.6,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 28,
+      "calls": 24,
+      "tokens": 17038,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 538.7,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 29,
+      "calls": 25,
+      "tokens": 17756,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 550.8,
+      "step": "project_state",
+      "status": "error",
+      "stage": "investigacion",
+      "agent": "Investigador",
+      "events": 30,
+      "calls": 25,
+      "tokens": 17756,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 551.2,
+      "step": "pilot_finished",
+      "result": "blocked",
+      "reason": "RuntimeError: Product stopped before selection"
+    }
+  ],
+  "status": "blocked",
+  "model": "gpt-6-sol",
+  "drafts": [
+    {
+      "objetivo": "Organizar tareas individuales en una aplicación web sencilla.",
+      "funcionalidades": [
+        "Crear tareas con título obligatorio y descripción opcional",
+        "Editar el título de una tarea",
+        "Marcar tareas como pendientes o completadas",
+        "Eliminar tareas",
+        "Filtrar tareas: todas, pendientes o completadas",
+        "Guardar los datos localmente para conservarlos al recargar y reiniciar la aplicación"
+      ],
+      "criterios_aceptacion": [
+        "Se puede crear una tarea con título y, opcionalmente, descripción; no se crea sin título",
+        "Se puede editar el título de una tarea existente",
+        "Se puede cambiar una tarea entre pendiente y completada",
+        "Se puede eliminar una tarea",
+        "Los filtros muestran correctamente todas las tareas, solo las pendientes o solo las completadas",
+        "Las tareas y sus estados se conservan tras recargar y reiniciar la aplicación local",
+        "La interfaz se puede usar en una pantalla móvil",
+        "La interfaz está en español"
+      ],
+      "restricciones": [
+        "Interfaz adaptable a móvil",
+        "Sin registro ni nube",
+        "Reutilizar software existente con licencia MIT",
+        "Adaptar una base web existente que permita npm build"
+      ],
+      "fuera_de_alcance": [],
+      "compatible_mvp": true
+    }
+  ],
+  "requirements": {
+    "funcionalidades": [
+      "Crear tareas con título obligatorio y descripción opcional",
+      "Editar el título de una tarea",
+      "Marcar tareas como pendientes o completadas",
+      "Eliminar tareas",
+      "Filtrar tareas: todas, pendientes o completadas",
+      "Guardar los datos localmente para conservarlos al recargar y reiniciar la aplicación"
+    ],
+    "criterios_aceptacion": [
+      "Se puede crear una tarea con título y, opcionalmente, descripción; no se crea sin título",
+      "Se puede editar el título de una tarea existente",
+      "Se puede cambiar una tarea entre pendiente y completada",
+      "Se puede eliminar una tarea",
+      "Los filtros muestran correctamente todas las tareas, solo las pendientes o solo las completadas",
+      "Las tareas y sus estados se conservan tras recargar y reiniciar la aplicación local",
+      "La interfaz se puede usar en una pantalla móvil",
+      "La interfaz está en español"
+    ],
+    "fuera_de_alcance": []
+  },
+  "terminal_error": "La CLI no pudo completar la llamada. Revisa la conexión, el modelo y sus permisos. No se cambió de motor.",
+  "usage": {
+    "entrada": 8878,
+    "salida": 8878,
+    "llamadas": 25,
+    "tope": 60000,
+    "agotado": false
+  },
+  "last_product_state": {
+    "status": "error",
+    "stage": "investigacion"
+  },
+  "reason": "RuntimeError: Product stopped before selection",
+  "finished": "2026-12-14T21:47:32.528001+00:00"
+}

@@ -2,10 +2,12 @@
 import asyncio
 import hashlib
 import json
+import os
 import re
 import secrets
 from . import ia, store, workspace, ensamblaje, orquestacion_v2, runtime_local
 from .agentes import planificador
+from . import orquestacion_v3 as v3
 from .validacion import preflight
 from .herramientas import github, licencias
 
@@ -143,7 +145,14 @@ async def preparar(pid, ajuste="", roles=None, ciclos=None):
                 await _evento(pid,"Planificador","trabajando",f"Inspeccionando {c['repo']} sin ejecutar código.")
                 sha=c.get("commit") or await github.commit(c["repo"],c["rama"])
                 if not re.fullmatch(r"[a-f0-9]{40}",sha): raise ValueError("Commit no verificable.")
-                archivo=await github.descargar(c["repo"],sha)
+                local=workspace.REPOSITORIOS/pid/(sha+".zip")
+                previo=(c.get("seguridad") or {}).get("sha256_fuente")
+                if local.is_file() and not local.is_symlink() and previo:
+                    archivo=local.read_bytes()
+                    if hashlib.sha256(archivo).hexdigest()!=previo:
+                        raise ValueError("El archivo local revisado cambio.")
+                else:
+                    archivo=await github.descargar(c["repo"],sha)
                 huella=hashlib.sha256(archivo).hexdigest()
                 guarddog_previo=guarddog_de_fuente(c,sha,huella)
 
@@ -180,6 +189,7 @@ async def preparar(pid, ajuste="", roles=None, ciclos=None):
                     if datos:runtime={"perfil":"registro-local-v1","imagen":imagen_build,"contrato":datos}
                 except (ValueError,RuntimeError):
                     bloqueos.append("La integración necesita una imagen Node local verificable y Docker operativo.")
+            estatico=bool(os.getenv("OPENMELD_CONSTRUCTOR_UNIVERSAL")=="1" and p.get("trasplante") and v3.elegible_workspace(componentes,runtime))
             pasos=tareas(componentes)
             req=p["requisitos"]
             # Do not ask a model to approve sources with incomplete scans.
@@ -195,21 +205,48 @@ async def preparar(pid, ajuste="", roles=None, ciclos=None):
                         mod["dependencias"].pop("paquetes",None)
                 clave_plan=hashlib.sha256(json.dumps({"req":req,"fuentes":[[c["repo"],c["commit"],c["sha256"]] for c in componentes],
                     "ajuste":ajuste,"config":config,"ciclos":ciclos,"metodologia":planificador.metodologias.VERSION,"spari":bool(p.get("spari")),"spari_revision":planificador.reuse.REVISION if p.get("spari") else None,"trasplante":bool(p.get("trasplante")),**({"avance":planificador.VERSION_AVANCE} if p.get("trasplante") else {})},sort_keys=True,ensure_ascii=False).encode()).hexdigest()
-                guardado=p.get("estado_planificacion") or {}
-                estado=guardado.get("estado") if guardado.get("clave")==clave_plan else None
+                guardado,origen=v3.recuperar(p,componentes,ajuste,config,ciclos,clave_plan)
+                estado=guardado.get("estado")
+                # A renewed owner connection is checked normally; this checkpoint
+                # never restores an old credential or grants execution authority.
                 async def avance(s):
-                    await store.update(pid,estado_planificacion={"clave":clave_plan,"estado":s},uso=uso)
-                prop=await planificador.proponer(req,contexto,ajuste,fuentes=lambda c:fuente(pid,c),estado=estado,progreso=avance,spari=bool(p.get("spari")),trasplante=bool(p.get("trasplante")))
+                    guardado.update(estado=s,fase="propuesta")
+                    await store.update(pid,estado_planificacion=guardado,uso=uso)
+                if estado:
+                    # The stable content key is deliberately independent of
+                    # credentials; prove current authorization before reuse.
+                    conexiones_actuales=[principal,*conexiones.values()]
+                    verificadas=set()
+                    for c in conexiones_actuales:
+                        k=(c["sesion"],c["proveedor"],c["modelo"])
+                        if k in verificadas:continue
+                        vigente=await vincular(*k)
+                        if c.get("revision")!=vigente.get("revision"):
+                            raise ValueError("La autorizacion de recuperacion cambio; reconecta el proveedor.")
+                        verificadas.add(k)
+                    await _evento(pid,"Planificador","trabajando","Recuperando borrador validado del proyecto ("+origen+").")
+                prop=await planificador.proponer(req,contexto,ajuste,fuentes=lambda c:fuente(pid,c),estado=estado,progreso=avance,spari=bool(p.get("spari")),trasplante=bool(p.get("trasplante")),**({"estatico":True} if estatico else {}))
                 ids={c["repo"] for c in componentes}
                 if any(set(x.repos)-ids for x in prop.cobertura):
                     raise ValueError("El plan mencionó repositorios no seleccionados.")
                 propuesta=prop.model_dump()
-                if prop.infraestructura:
+                guardado["estado"]=estado if estado is not None else guardado.get("estado")
+                guardado["fase"]="preparacion"
+                await store.update(pid,estado_planificacion=guardado,uso=uso)
+                preparacion=await v3.preparar_dependencias(propuesta,componentes,lambda c:fuente(pid,c),runtime,imagen_build,guardado,estatico=estatico,workspace_v2=bool(p.get("trasplante") and not estatico))
+                propuesta=preparacion["propuesta"]
+                bloqueos.extend(preparacion["bloqueos"])
+                imagen_build=preparacion["imagen_build"]
+                if preparacion["preparacion"]:propuesta["preparacion"]=preparacion["preparacion"]
+                guardado["preparacion"]=preparacion["preparacion"]
+                await store.update(pid,estado_planificacion=guardado,uso=uso)
+                if propuesta.get("infraestructura") and not bloqueos:
                     from . import runtime_multiservicio, runtime_docker
                     try:
-                        config_runtime=prop.infraestructura.model_dump()
+                        config_runtime=propuesta["infraestructura"]
                         if config_runtime["perfil"]==runtime_docker.PROFILE:
                             runtime=await asyncio.to_thread(runtime_docker.planificar,config_runtime)
+                            propuesta["infraestructura"]=runtime["contrato"]
                             imagen_build=None
                         else:
                             runtime=await asyncio.to_thread(runtime_multiservicio.planificar,config_runtime)
@@ -220,21 +257,46 @@ async def preparar(pid, ajuste="", roles=None, ciclos=None):
                                 bloqueos.append("El plan no autoriza el archivo de entrada del servidor.")
                     except (ValueError,RuntimeError) as exc:
                         bloqueos.append("Infraestructura multiservicio no disponible: "+str(exc))
+                if p.get("trasplante") and not bloqueos and runtime and runtime.get("perfil") in ("docker-general-v1","node-postgres-v1"):
+                    propuesta["constructor_workspace"]="workspace-miniswe-v2"
                 if componentes[0].get("constructor")=="Docker" and not (runtime and runtime.get("perfil")=="docker-general-v1"):
                     bloqueos.append("La fuente necesita un plan Docker general; no se supondrá un build npm.")
                 esperados=req.get("criterios_aceptacion") or req.get("funcionalidades") or []
                 cubiertos={c.requisito for c in prop.cobertura if c.repos}
                 propuesta["pendientes"].extend(f"Sin cobertura explícita: {c}" for c in esperados if c not in cubiertos)
-                coord=await planificador.coordinar(propuesta,pasos,bloqueos)
-                propuesta["coordinacion"]=coord.model_dump()
+                if set(esperados)-cubiertos:
+                    bloqueos.append("Faltan criterios confirmados por cubrir antes de aprobar.")
+                coord_key=v3.huella(v3.vista_coordinacion(propuesta,pasos,bloqueos))
+                if not bloqueos:
+                    cached=guardado.get("coordinacion") or {}
+                    if cached.get("clave")==coord_key:
+                        coord=planificador.Coordinacion.model_validate(cached["resultado"])
+                        v3.validar_coordinacion(coord,propuesta)
+                    else:
+                        for intento in range(2):
+                            coord=await planificador.coordinar(propuesta,pasos,bloqueos)
+                            try:
+                                v3.validar_coordinacion(coord,propuesta)
+                                break
+                            except ValueError:
+                                if intento:raise
+                        guardado["coordinacion"]={"clave":coord_key,"resultado":coord.model_dump()}
+                    guardado["fase"]="contrato"
+                    await store.update(pid,estado_planificacion=guardado,uso=uso)
+                    propuesta["coordinacion"]=coord.model_dump()
             roles_publicos={r:{k:v for k,v in conexiones.get(r,principal).items() if k in ("proveedor","modelo")} for r in ROLES}
             criterios=req.get("criterios_aceptacion") or req.get("funcionalidades") or []
             dependencias=(propuesta.get("coordinacion") or {}).get("dependencias")
-            historias=orquestacion_v2.construir_historias(criterios,propuesta["cobertura"],componentes,roles_publicos,dependencias=dependencias)
+            historias=orquestacion_v2.construir_historias(criterios,propuesta["cobertura"],componentes,roles_publicos,dependencias=dependencias,infraestructura=(runtime or {}).get("contrato"))
+            if any((h.get("trasplante") or {}).get("activos") for h in historias) and (
+                not runtime or runtime.get("perfil")!="docker-general-v1" or propuesta.get("constructor_workspace")!="workspace-miniswe-v2"):
+                bloqueos.append("Activos donantes requieren constructor V2 y runtime Docker general.")
             for h in historias:
                 prueba=h.get("comprobacion") or {}
                 if prueba.get("tipo")=="crud_api" and (not runtime or runtime.get("perfil") not in ("node-postgres-v1","docker-general-v1") or prueba.get("texto")!=(runtime["contrato"].get("crud") or {}).get("ruta")):
                     bloqueos.append("La prueba CRUD no corresponde al contrato aprobado.")
+                if (prueba.get("tipo")=="comando") != bool(runtime and runtime.get("perfil")=="docker-general-v1" and runtime["contrato"].get("modo")=="comando"):
+                    bloqueos.append("La prueba de comando debe corresponder a la entrada no HTTP aprobada; cada criterio requiere evidencia apropiada.")
                 h["metodologia"]=planificador.metodologias.VERSION
                 if p.get("spari"):h["spari"]=True
                 if runtime and runtime.get("perfil") in ("node-postgres-v1","docker-general-v1"):h["infraestructura"]=runtime["contrato"]
@@ -254,12 +316,15 @@ async def preparar(pid, ajuste="", roles=None, ciclos=None):
                 plan["trasplante_version"]=tr.VERSION
                 plan["trasplante_revision"]=tr.REVISION
                 plan["trasplante_hash"]=tr.sello(plan)
+            propuesta["orquestacion_v3"]={"version":v3.VERSION,"referencias":v3.REFERENCIAS,"escritura":"secuencial","coordinacion":"dependencias_validadas"}
+            if p.get("trasplante"):plan["trasplante_hash"]=tr.sello(plan)
             documentar(pid,req,plan)
             await _evento(pid,"Planificador","listo","Plan preparado para revisar." if not bloqueos else "La selección tiene incompatibilidades.")
-        await store.update(pid,status="orquestacion",plan_integracion=plan,politica_entrega="e2e",uso=uso,error_plan=None,estado_planificacion=None)
-    except Exception:
+        await store.update(pid,status="orquestacion",plan_integracion=plan,politica_entrega="e2e",uso=uso,error_plan=None)
+    except Exception as exc:
+        diagnostico=str(exc) if isinstance(exc,ia.IAConexionInterrumpida) else "Fallo interno de planificacion ("+type(exc).__name__+")."
         await store.update(pid,status="orquestacion",etapa_orquestacion="plan",proteccion_en_plan=False,plan_integracion=None,uso=uso,
-            error_plan="No se pudo completar el plan. Revisa conexión, cuota y selección; puedes reintentar.")
+            error_plan=diagnostico+" No se pudo completar el plan. Revisa conexión, cuota y selección; puedes reintentar.")
         await _evento(pid,"Planificador","esperando","La planificación no concluyó; conserva tu selección.")
 
 def fuente(pid,c):

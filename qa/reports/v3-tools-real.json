@@ -1,0 +1,27 @@
+{
+  "mode": "real_github_no_ai",
+  "repo": "Rahulbabar222/Donezo-LocalStorage",
+  "commit": "d8f2a54279c76889ec68fcde7a969f89395ab771",
+  "path": "src/App.jsx",
+  "identical_three_reads": true,
+  "separate": {
+    "http": 3,
+    "seconds": 1.547
+  },
+  "pooled": {
+    "http": 1,
+    "seconds": 0.235
+  },
+  "additional_tools": {
+    "http": 3,
+    "cache_hits": 4,
+    "tree_entries": 20,
+    "symbol_entries": 32,
+    "motor": "tree-sitter"
+  },
+  "exact_independent_fragment": true,
+  "range": [
+    5,
+    22
+  ]
+}

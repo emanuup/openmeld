@@ -1,0 +1,4767 @@
+{
+  "scope": "protected_suites_passed_exploration_pending",
+  "status": "pausado",
+  "usage": {
+    "entrada": 59307,
+    "salida": 59307,
+    "llamadas": 129,
+    "tope": 150000,
+    "agotado": false
+  },
+  "plan": "mPt-x-VTmxFE2sfp",
+  "checkpoint": "checkpoint-39591ecb73b3e0960c001fcb",
+  "suites": [
+    {
+      "id": "H001",
+      "criterio": "Al escribir un titulo y pulsar agregar, la nueva tarea aparece en la lista; un titulo vacio no crea una tarea.",
+      "suite_e2e": {
+        "id": "bb0af75e7a0fbbee9485ff6dae26d35b09f8e80ad521fe05995254dc25be66ab",
+        "criterio": "Al escribir un titulo y pulsar agregar, la nueva tarea aparece en la lista; un titulo vacio no crea una tarea.",
+        "escenarios": [
+          {
+            "id": "agregar_tarea",
+            "objetivo": "Desde un estado limpio, escribir «Comprar pan» en Task title y pulsar Add task.",
+            "resultado": "Un elemento de la lista contiene «Comprar pan» como título de la tarea creada.",
+            "modo": "flujo"
+          },
+          {
+            "id": "rechazar_titulo_vacio",
+            "objetivo": "Desde un estado limpio, dejar Task title vacío y pulsar Add task.",
+            "resultado": "La lista sigue mostrando «No tasks here yet. Add your first task above!» y no aparece ningún elemento de tarea.",
+            "modo": "flujo"
+          },
+          {
+            "id": "conservar_tarea_tras_intento_vacio",
+            "objetivo": "Desde un estado limpio, agregar «Comprar pan»; después, dejar Task title vacío y pulsar Add task de nuevo.",
+            "resultado": "La lista conserva un único elemento de tarea, cuyo título es «Comprar pan»; el intento vacío no crea otro.",
+            "modo": "flujo"
+          }
+        ],
+        "casos": [
+          {
+            "escenario": "agregar_tarea",
+            "pasos": [
+              {
+                "accion": "ausente",
+                "rol": "texto",
+                "nombre": "Comprar pan",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "rellenar",
+                "rol": "textbox",
+                "nombre": "Task title",
+                "valor": "Comprar pan",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Add task",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "ausente",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Comprar pan",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Comprar pan",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              }
+            ]
+          },
+          {
+            "escenario": "rechazar_titulo_vacio",
+            "pasos": [
+              {
+                "accion": "valor",
+                "rol": "textbox",
+                "nombre": "Task title",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "cantidad",
+                "rol": "listitem",
+                "nombre": "",
+                "valor": "1",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Add task",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "cantidad",
+                "rol": "listitem",
+                "nombre": "",
+                "valor": "1",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "rellenar",
+                "rol": "textbox",
+                "nombre": "Task title",
+                "valor": "QA A",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Add task",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "ausente",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "cantidad",
+                "rol": "listitem",
+                "nombre": "",
+                "valor": "1",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "QA A",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "QA A",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              }
+            ]
+          },
+          {
+            "escenario": "conservar_tarea_tras_intento_vacio",
+            "pasos": [
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "ausente",
+                "rol": "texto",
+                "nombre": "Comprar pan",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "rellenar",
+                "rol": "textbox",
+                "nombre": "Task title",
+                "valor": "Comprar pan",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Add task",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Comprar pan",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Comprar pan",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "cantidad",
+                "rol": "listitem",
+                "nombre": "",
+                "valor": "1",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "rellenar",
+                "rol": "textbox",
+                "nombre": "Task title",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Add task",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "cantidad",
+                "rol": "listitem",
+                "nombre": "",
+                "valor": "1",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Comprar pan",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Comprar pan",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              }
+            ]
+          }
+        ],
+        "revision": {
+          "suficiente": true,
+          "escenarios_cubiertos": [
+            "agregar_tarea",
+            "rechazar_titulo_vacio",
+            "conservar_tarea_tras_intento_vacio"
+          ],
+          "motivo": "Los casos comprueban que el título agregado aparece dentro de un elemento de la lista, que el intento con título vacío no crea una tarea y que una tarea existente se conserva como único elemento tras ese intento. La prueba positiva del segundo caso verifica que la lista puede pasar del estado vacío a mostrar una tarea."
+        }
+      },
+      "historial_e2e_v4": {
+        "version": "playwright-native-v4",
+        "entrada": "c4b161b4ea8bfabf5c41ff0ee204997432063df332386e49fcd12c57c58985c4",
+        "escenarios": [
+          {
+            "id": "agregar_tarea",
+            "objetivo": "Desde un estado limpio, escribir «Comprar pan» en Task title y pulsar Add task.",
+            "resultado": "Un elemento de la lista contiene «Comprar pan» como título de la tarea creada.",
+            "modo": "flujo"
+          },
+          {
+            "id": "rechazar_titulo_vacio",
+            "objetivo": "Desde un estado limpio, dejar Task title vacío y pulsar Add task.",
+            "resultado": "La lista sigue mostrando «No tasks here yet. Add your first task above!» y no aparece ningún elemento de tarea.",
+            "modo": "flujo"
+          },
+          {
+            "id": "conservar_tarea_tras_intento_vacio",
+            "objetivo": "Desde un estado limpio, agregar «Comprar pan»; después, dejar Task title vacío y pulsar Add task de nuevo.",
+            "resultado": "La lista conserva un único elemento de tarea, cuyo título es «Comprar pan»; el intento vacío no crea otro.",
+            "modo": "flujo"
+          }
+        ],
+        "casos": {
+          "agregar_tarea": {
+            "escenario": "agregar_tarea",
+            "pasos": [
+              {
+                "accion": "ausente",
+                "rol": "texto",
+                "nombre": "Comprar pan",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "rellenar",
+                "rol": "textbox",
+                "nombre": "Task title",
+                "valor": "Comprar pan",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Add task",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "ausente",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Comprar pan",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Comprar pan",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              }
+            ]
+          },
+          "rechazar_titulo_vacio": {
+            "escenario": "rechazar_titulo_vacio",
+            "pasos": [
+              {
+                "accion": "valor",
+                "rol": "textbox",
+                "nombre": "Task title",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "cantidad",
+                "rol": "listitem",
+                "nombre": "",
+                "valor": "1",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Add task",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "cantidad",
+                "rol": "listitem",
+                "nombre": "",
+                "valor": "1",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "rellenar",
+                "rol": "textbox",
+                "nombre": "Task title",
+                "valor": "QA A",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Add task",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "ausente",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "cantidad",
+                "rol": "listitem",
+                "nombre": "",
+                "valor": "1",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "QA A",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "QA A",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              }
+            ]
+          },
+          "conservar_tarea_tras_intento_vacio": {
+            "escenario": "conservar_tarea_tras_intento_vacio",
+            "pasos": [
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "ausente",
+                "rol": "texto",
+                "nombre": "Comprar pan",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "rellenar",
+                "rol": "textbox",
+                "nombre": "Task title",
+                "valor": "Comprar pan",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Add task",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Comprar pan",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Comprar pan",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "cantidad",
+                "rol": "listitem",
+                "nombre": "",
+                "valor": "1",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "rellenar",
+                "rol": "textbox",
+                "nombre": "Task title",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Add task",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "cantidad",
+                "rol": "listitem",
+                "nombre": "",
+                "valor": "1",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Comprar pan",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Comprar pan",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              }
+            ]
+          }
+        },
+        "evidencia": {
+          "agregar_tarea": {
+            "escenario": "agregar_tarea",
+            "estado": "ok",
+            "pasos": [
+              {
+                "paso": 1,
+                "accion": "ausente",
+                "nombre": "Comprar pan",
+                "estado": "ok"
+              },
+              {
+                "paso": 2,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 3,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 4,
+                "accion": "rellenar",
+                "nombre": "Task title",
+                "estado": "ok"
+              },
+              {
+                "paso": 5,
+                "accion": "pulsar",
+                "nombre": "Add task",
+                "estado": "ok"
+              },
+              {
+                "paso": 6,
+                "accion": "ausente",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 7,
+                "accion": "visible",
+                "nombre": "Comprar pan",
+                "estado": "ok"
+              },
+              {
+                "paso": 8,
+                "accion": "visible",
+                "nombre": "Comprar pan",
+                "estado": "ok"
+              }
+            ]
+          },
+          "rechazar_titulo_vacio": {
+            "escenario": "rechazar_titulo_vacio",
+            "estado": "ok",
+            "pasos": [
+              {
+                "paso": 1,
+                "accion": "valor",
+                "nombre": "Task title",
+                "estado": "ok"
+              },
+              {
+                "paso": 2,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 3,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 4,
+                "accion": "cantidad",
+                "nombre": "",
+                "estado": "ok"
+              },
+              {
+                "paso": 5,
+                "accion": "pulsar",
+                "nombre": "Add task",
+                "estado": "ok"
+              },
+              {
+                "paso": 6,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 7,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 8,
+                "accion": "cantidad",
+                "nombre": "",
+                "estado": "ok"
+              },
+              {
+                "paso": 9,
+                "accion": "rellenar",
+                "nombre": "Task title",
+                "estado": "ok"
+              },
+              {
+                "paso": 10,
+                "accion": "pulsar",
+                "nombre": "Add task",
+                "estado": "ok"
+              },
+              {
+                "paso": 11,
+                "accion": "ausente",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 12,
+                "accion": "cantidad",
+                "nombre": "",
+                "estado": "ok"
+              },
+              {
+                "paso": 13,
+                "accion": "visible",
+                "nombre": "QA A",
+                "estado": "ok"
+              },
+              {
+                "paso": 14,
+                "accion": "visible",
+                "nombre": "QA A",
+                "estado": "ok"
+              }
+            ]
+          },
+          "conservar_tarea_tras_intento_vacio": {
+            "escenario": "conservar_tarea_tras_intento_vacio",
+            "estado": "ok",
+            "pasos": [
+              {
+                "paso": 1,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 2,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 3,
+                "accion": "ausente",
+                "nombre": "Comprar pan",
+                "estado": "ok"
+              },
+              {
+                "paso": 4,
+                "accion": "rellenar",
+                "nombre": "Task title",
+                "estado": "ok"
+              },
+              {
+                "paso": 5,
+                "accion": "pulsar",
+                "nombre": "Add task",
+                "estado": "ok"
+              },
+              {
+                "paso": 6,
+                "accion": "visible",
+                "nombre": "Comprar pan",
+                "estado": "ok"
+              },
+              {
+                "paso": 7,
+                "accion": "visible",
+                "nombre": "Comprar pan",
+                "estado": "ok"
+              },
+              {
+                "paso": 8,
+                "accion": "cantidad",
+                "nombre": "",
+                "estado": "ok"
+              },
+              {
+                "paso": 9,
+                "accion": "rellenar",
+                "nombre": "Task title",
+                "estado": "ok"
+              },
+              {
+                "paso": 10,
+                "accion": "pulsar",
+                "nombre": "Add task",
+                "estado": "ok"
+              },
+              {
+                "paso": 11,
+                "accion": "cantidad",
+                "nombre": "",
+                "estado": "ok"
+              },
+              {
+                "paso": 12,
+                "accion": "visible",
+                "nombre": "Comprar pan",
+                "estado": "ok"
+              },
+              {
+                "paso": 13,
+                "accion": "visible",
+                "nombre": "Comprar pan",
+                "estado": "ok"
+              }
+            ]
+          }
+        },
+        "intentos": {
+          "agregar_tarea": 5,
+          "rechazar_titulo_vacio": 3,
+          "conservar_tarea_tras_intento_vacio": 5
+        },
+        "revision": 2,
+        "feedback": {
+          "cobertura": "El caso de título vacío conserva el estado sin tareas y, tras agregar una tarea válida, comprueba que hay un solo elemento en la lista. Los otros dos casos muestran «Comprar pan» como texto visible, pero no comprueban que ese texto pertenezca al elemento de la lista; podría aparecer fuera de ella. Por eso no acreditan completamente los resultados exigidos.",
+          "agregar_tarea": ": Value error, El ámbito requiere rol y nombre exactos."
+        },
+        "replanificar": false,
+        "diagnosticos_localizador": [
+          {
+            "escenario": "agregar_tarea",
+            "caso": {
+              "escenario": "agregar_tarea",
+              "pasos": [
+                {
+                  "accion": "visible",
+                  "rol": "listitem",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "ausente",
+                  "rol": "texto",
+                  "nombre": "Comprar pan",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "pulsar",
+                  "rol": "button",
+                  "nombre": "Add task",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "visible",
+                  "rol": "listitem",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "ausente",
+                  "rol": "texto",
+                  "nombre": "Comprar pan",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "rellenar",
+                  "rol": "textbox",
+                  "nombre": "Task title",
+                  "valor": "Comprar pan",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "pulsar",
+                  "rol": "button",
+                  "nombre": "Add task",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "ausente",
+                  "rol": "listitem",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "Comprar pan",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                }
+              ]
+            },
+            "ensayo": {
+              "escenario": "agregar_tarea",
+              "estado": "fallo",
+              "pasos": [
+                {
+                  "paso": 1,
+                  "accion": "visible",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "estado": "fallo"
+                }
+              ]
+            },
+            "diagnostico": "Paso 1: el texto exacto 'No tasks here yet. Add your first task above!' existe dentro del rol listitem, pero NO es su nombre accesible. Conserva la expectativa y usa t=[texto,nombre exacto]. Aplica el mismo objetivo en precondicion y resultado. No cambies datos ni aserciones."
+          }
+        ],
+        "rondas_reparacion": [
+          {
+            "motor": "observacion-dinamica-v1",
+            "intentos_anteriores": {
+              "agregar_tarea": 2,
+              "rechazar_titulo_vacio": 2,
+              "conservar_tarea_tras_intento_vacio": 3
+            },
+            "revision_anterior": 0,
+            "feedback_anterior": {
+              "conservar_tarea_tras_intento_vacio": "Paso 8: falta objetivo exacto."
+            },
+            "escenarios_anteriores": [
+              {
+                "id": "agregar_tarea",
+                "objetivo": "Desde un estado limpio, escribir «Comprar pan» en Task title y pulsar Add task.",
+                "resultado": "La lista muestra una tarea «Comprar pan».",
+                "modo": "flujo"
+              },
+              {
+                "id": "rechazar_titulo_vacio",
+                "objetivo": "Desde un estado limpio, dejar Task title vacío y pulsar Add task.",
+                "resultado": "La lista sigue sin tareas y muestra «No tasks here yet. Add your first task above!».",
+                "modo": "flujo"
+              },
+              {
+                "id": "conservar_tarea_tras_intento_vacio",
+                "objetivo": "Desde un estado limpio, agregar «Comprar pan», dejar Task title vacío y pulsar Add task de nuevo.",
+                "resultado": "La lista contiene únicamente la tarea «Comprar pan»; el intento con título vacío no crea otra tarea.",
+                "modo": "flujo"
+              }
+            ],
+            "replanificar_anterior": false
+          }
+        ],
+        "historial_revision": [
+          {
+            "revision": {
+              "suficiente": false,
+              "escenarios_cubiertos": [
+                "agregar_tarea",
+                "conservar_tarea_tras_intento_vacio"
+              ],
+              "motivo": "Los casos de agregar y conservar comprueban la aparición de «Comprar pan»; el segundo también verifica que la cantidad de elementos de lista sigue siendo uno tras el intento vacío. El caso de rechazar el título vacío comprueba el estado vacío, pero después agrega «QA A» y exige «1 active», una expectativa ajena al criterio literal. Por ello, el conjunto no se aprueba íntegramente. El ensayo con estado «ok» no sustituye la revisión de cobertura."
+            },
+            "contenido": {
+              "criterio": "Al escribir un titulo y pulsar agregar, la nueva tarea aparece en la lista; un titulo vacio no crea una tarea.",
+              "escenarios": [
+                {
+                  "id": "agregar_tarea",
+                  "objetivo": "Desde un estado limpio, escribir «Comprar pan» en Task title y pulsar Add task.",
+                  "resultado": "La lista muestra una tarea «Comprar pan».",
+                  "modo": "flujo"
+                },
+                {
+                  "id": "rechazar_titulo_vacio",
+                  "objetivo": "Desde un estado limpio, dejar Task title vacío y pulsar Add task.",
+                  "resultado": "La lista sigue sin tareas y muestra «No tasks here yet. Add your first task above!».",
+                  "modo": "flujo"
+                },
+                {
+                  "id": "conservar_tarea_tras_intento_vacio",
+                  "objetivo": "Desde un estado limpio, agregar «Comprar pan», dejar Task title vacío y pulsar Add task de nuevo.",
+                  "resultado": "La lista contiene únicamente la tarea «Comprar pan»; el intento con título vacío no crea otra tarea.",
+                  "modo": "flujo"
+                }
+              ],
+              "casos": [
+                {
+                  "escenario": "agregar_tarea",
+                  "pasos": [
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "No tasks here yet. Add your first task above!",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "ausente",
+                      "rol": "texto",
+                      "nombre": "Comprar pan",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "rellenar",
+                      "rol": "textbox",
+                      "nombre": "Task title",
+                      "valor": "Comprar pan",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "pulsar",
+                      "rol": "button",
+                      "nombre": "Add task",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "ausente",
+                      "rol": "texto",
+                      "nombre": "No tasks here yet. Add your first task above!",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "Comprar pan",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    }
+                  ]
+                },
+                {
+                  "escenario": "rechazar_titulo_vacio",
+                  "pasos": [
+                    {
+                      "accion": "valor",
+                      "rol": "textbox",
+                      "nombre": "Task title",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "No tasks here yet. Add your first task above!",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "ausente",
+                      "rol": "texto",
+                      "nombre": "QA A",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "pulsar",
+                      "rol": "button",
+                      "nombre": "Add task",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "No tasks here yet. Add your first task above!",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "ausente",
+                      "rol": "texto",
+                      "nombre": "QA A",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "rellenar",
+                      "rol": "textbox",
+                      "nombre": "Task title",
+                      "valor": "QA A",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "pulsar",
+                      "rol": "button",
+                      "nombre": "Add task",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "ausente",
+                      "rol": "texto",
+                      "nombre": "No tasks here yet. Add your first task above!",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "1 active",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "QA A",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    }
+                  ]
+                },
+                {
+                  "escenario": "conservar_tarea_tras_intento_vacio",
+                  "pasos": [
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "No tasks here yet. Add your first task above!",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "ausente",
+                      "rol": "texto",
+                      "nombre": "Comprar pan",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "rellenar",
+                      "rol": "textbox",
+                      "nombre": "Task title",
+                      "valor": "Comprar pan",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "pulsar",
+                      "rol": "button",
+                      "nombre": "Add task",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "Comprar pan",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "cantidad",
+                      "rol": "listitem",
+                      "nombre": "",
+                      "valor": "1",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "rellenar",
+                      "rol": "textbox",
+                      "nombre": "Task title",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "pulsar",
+                      "rol": "button",
+                      "nombre": "Add task",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "cantidad",
+                      "rol": "listitem",
+                      "nombre": "",
+                      "valor": "1",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "Comprar pan",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    }
+                  ]
+                }
+              ]
+            },
+            "ensayo": {
+              "rechazar_titulo_vacio": {
+                "escenario": "rechazar_titulo_vacio",
+                "estado": "ok",
+                "pasos": [
+                  {
+                    "paso": 1,
+                    "accion": "valor",
+                    "nombre": "Task title",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 2,
+                    "accion": "visible",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 3,
+                    "accion": "ausente",
+                    "nombre": "QA A",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 4,
+                    "accion": "pulsar",
+                    "nombre": "Add task",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 5,
+                    "accion": "visible",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 6,
+                    "accion": "ausente",
+                    "nombre": "QA A",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 7,
+                    "accion": "rellenar",
+                    "nombre": "Task title",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 8,
+                    "accion": "pulsar",
+                    "nombre": "Add task",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 9,
+                    "accion": "ausente",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 10,
+                    "accion": "visible",
+                    "nombre": "1 active",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 11,
+                    "accion": "visible",
+                    "nombre": "QA A",
+                    "estado": "ok"
+                  }
+                ]
+              },
+              "agregar_tarea": {
+                "escenario": "agregar_tarea",
+                "estado": "ok",
+                "pasos": [
+                  {
+                    "paso": 1,
+                    "accion": "visible",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 2,
+                    "accion": "ausente",
+                    "nombre": "Comprar pan",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 3,
+                    "accion": "rellenar",
+                    "nombre": "Task title",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 4,
+                    "accion": "pulsar",
+                    "nombre": "Add task",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 5,
+                    "accion": "ausente",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 6,
+                    "accion": "visible",
+                    "nombre": "Comprar pan",
+                    "estado": "ok"
+                  }
+                ]
+              },
+              "conservar_tarea_tras_intento_vacio": {
+                "escenario": "conservar_tarea_tras_intento_vacio",
+                "estado": "ok",
+                "pasos": [
+                  {
+                    "paso": 1,
+                    "accion": "visible",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 2,
+                    "accion": "ausente",
+                    "nombre": "Comprar pan",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 3,
+                    "accion": "rellenar",
+                    "nombre": "Task title",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 4,
+                    "accion": "pulsar",
+                    "nombre": "Add task",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 5,
+                    "accion": "visible",
+                    "nombre": "Comprar pan",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 6,
+                    "accion": "cantidad",
+                    "nombre": "",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 7,
+                    "accion": "rellenar",
+                    "nombre": "Task title",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 8,
+                    "accion": "pulsar",
+                    "nombre": "Add task",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 9,
+                    "accion": "cantidad",
+                    "nombre": "",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 10,
+                    "accion": "visible",
+                    "nombre": "Comprar pan",
+                    "estado": "ok"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "revision": {
+              "suficiente": false,
+              "escenarios_cubiertos": [
+                "rechazar_titulo_vacio"
+              ],
+              "motivo": "El caso de título vacío conserva el estado sin tareas y, tras agregar una tarea válida, comprueba que hay un solo elemento en la lista. Los otros dos casos muestran «Comprar pan» como texto visible, pero no comprueban que ese texto pertenezca al elemento de la lista; podría aparecer fuera de ella. Por eso no acreditan completamente los resultados exigidos."
+            },
+            "contenido": {
+              "criterio": "Al escribir un titulo y pulsar agregar, la nueva tarea aparece en la lista; un titulo vacio no crea una tarea.",
+              "escenarios": [
+                {
+                  "id": "agregar_tarea",
+                  "objetivo": "Desde un estado limpio, escribir «Comprar pan» en Task title y pulsar Add task.",
+                  "resultado": "La lista muestra la tarea «Comprar pan».",
+                  "modo": "flujo"
+                },
+                {
+                  "id": "rechazar_titulo_vacio",
+                  "objetivo": "Desde un estado limpio, dejar Task title vacío y pulsar Add task.",
+                  "resultado": "La lista sigue mostrando «No tasks here yet. Add your first task above!» y no contiene tareas.",
+                  "modo": "flujo"
+                },
+                {
+                  "id": "conservar_tarea_tras_intento_vacio",
+                  "objetivo": "Desde un estado limpio, agregar «Comprar pan»; después, dejar Task title vacío y pulsar Add task de nuevo.",
+                  "resultado": "La lista contiene únicamente la tarea «Comprar pan»; el intento con título vacío no crea otra tarea.",
+                  "modo": "flujo"
+                }
+              ],
+              "casos": [
+                {
+                  "escenario": "agregar_tarea",
+                  "pasos": [
+                    {
+                      "accion": "ausente",
+                      "rol": "texto",
+                      "nombre": "Comprar pan",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "No tasks here yet. Add your first task above!",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "rellenar",
+                      "rol": "textbox",
+                      "nombre": "Task title",
+                      "valor": "Comprar pan",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "pulsar",
+                      "rol": "button",
+                      "nombre": "Add task",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "ausente",
+                      "rol": "texto",
+                      "nombre": "No tasks here yet. Add your first task above!",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "Comprar pan",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    }
+                  ]
+                },
+                {
+                  "escenario": "rechazar_titulo_vacio",
+                  "pasos": [
+                    {
+                      "accion": "valor",
+                      "rol": "textbox",
+                      "nombre": "Task title",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "No tasks here yet. Add your first task above!",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "cantidad",
+                      "rol": "listitem",
+                      "nombre": "",
+                      "valor": "1",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "pulsar",
+                      "rol": "button",
+                      "nombre": "Add task",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "No tasks here yet. Add your first task above!",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "cantidad",
+                      "rol": "listitem",
+                      "nombre": "",
+                      "valor": "1",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "rellenar",
+                      "rol": "textbox",
+                      "nombre": "Task title",
+                      "valor": "QA A",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "pulsar",
+                      "rol": "button",
+                      "nombre": "Add task",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "ausente",
+                      "rol": "texto",
+                      "nombre": "No tasks here yet. Add your first task above!",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "cantidad",
+                      "rol": "listitem",
+                      "nombre": "",
+                      "valor": "1",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "QA A",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    }
+                  ]
+                },
+                {
+                  "escenario": "conservar_tarea_tras_intento_vacio",
+                  "pasos": [
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "No tasks here yet. Add your first task above!",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "ausente",
+                      "rol": "texto",
+                      "nombre": "Comprar pan",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "rellenar",
+                      "rol": "textbox",
+                      "nombre": "Task title",
+                      "valor": "Comprar pan",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "pulsar",
+                      "rol": "button",
+                      "nombre": "Add task",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "Comprar pan",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "cantidad",
+                      "rol": "listitem",
+                      "nombre": "",
+                      "valor": "1",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "rellenar",
+                      "rol": "textbox",
+                      "nombre": "Task title",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "pulsar",
+                      "rol": "button",
+                      "nombre": "Add task",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "cantidad",
+                      "rol": "listitem",
+                      "nombre": "",
+                      "valor": "1",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    },
+                    {
+                      "accion": "visible",
+                      "rol": "texto",
+                      "nombre": "Comprar pan",
+                      "valor": "",
+                      "dentro_rol": null,
+                      "dentro_nombre": ""
+                    }
+                  ]
+                }
+              ]
+            },
+            "ensayo": {
+              "agregar_tarea": {
+                "escenario": "agregar_tarea",
+                "estado": "ok",
+                "pasos": [
+                  {
+                    "paso": 1,
+                    "accion": "ausente",
+                    "nombre": "Comprar pan",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 2,
+                    "accion": "visible",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 3,
+                    "accion": "rellenar",
+                    "nombre": "Task title",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 4,
+                    "accion": "pulsar",
+                    "nombre": "Add task",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 5,
+                    "accion": "ausente",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 6,
+                    "accion": "visible",
+                    "nombre": "Comprar pan",
+                    "estado": "ok"
+                  }
+                ]
+              },
+              "rechazar_titulo_vacio": {
+                "escenario": "rechazar_titulo_vacio",
+                "estado": "ok",
+                "pasos": [
+                  {
+                    "paso": 1,
+                    "accion": "valor",
+                    "nombre": "Task title",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 2,
+                    "accion": "visible",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 3,
+                    "accion": "cantidad",
+                    "nombre": "",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 4,
+                    "accion": "pulsar",
+                    "nombre": "Add task",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 5,
+                    "accion": "visible",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 6,
+                    "accion": "cantidad",
+                    "nombre": "",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 7,
+                    "accion": "rellenar",
+                    "nombre": "Task title",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 8,
+                    "accion": "pulsar",
+                    "nombre": "Add task",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 9,
+                    "accion": "ausente",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 10,
+                    "accion": "cantidad",
+                    "nombre": "",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 11,
+                    "accion": "visible",
+                    "nombre": "QA A",
+                    "estado": "ok"
+                  }
+                ]
+              },
+              "conservar_tarea_tras_intento_vacio": {
+                "escenario": "conservar_tarea_tras_intento_vacio",
+                "estado": "ok",
+                "pasos": [
+                  {
+                    "paso": 1,
+                    "accion": "visible",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 2,
+                    "accion": "ausente",
+                    "nombre": "Comprar pan",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 3,
+                    "accion": "rellenar",
+                    "nombre": "Task title",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 4,
+                    "accion": "pulsar",
+                    "nombre": "Add task",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 5,
+                    "accion": "visible",
+                    "nombre": "Comprar pan",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 6,
+                    "accion": "cantidad",
+                    "nombre": "",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 7,
+                    "accion": "rellenar",
+                    "nombre": "Task title",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 8,
+                    "accion": "pulsar",
+                    "nombre": "Add task",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 9,
+                    "accion": "cantidad",
+                    "nombre": "",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 10,
+                    "accion": "visible",
+                    "nombre": "Comprar pan",
+                    "estado": "ok"
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "historial_plan": [
+          {
+            "escenarios": [
+              {
+                "id": "agregar_tarea",
+                "objetivo": "Desde un estado limpio, escribir «Comprar pan» en Task title y pulsar Add task.",
+                "resultado": "La lista muestra una tarea «Comprar pan».",
+                "modo": "flujo"
+              },
+              {
+                "id": "rechazar_titulo_vacio",
+                "objetivo": "Desde un estado limpio, dejar Task title vacío y pulsar Add task.",
+                "resultado": "La lista sigue sin tareas y muestra «No tasks here yet. Add your first task above!».",
+                "modo": "flujo"
+              },
+              {
+                "id": "conservar_tarea_tras_intento_vacio",
+                "objetivo": "Desde un estado limpio, agregar «Comprar pan», dejar Task title vacío y pulsar Add task de nuevo.",
+                "resultado": "La lista contiene únicamente la tarea «Comprar pan»; el intento con título vacío no crea otra tarea.",
+                "modo": "flujo"
+              }
+            ],
+            "casos": {
+              "agregar_tarea": {
+                "escenario": "agregar_tarea",
+                "pasos": [
+                  {
+                    "accion": "visible",
+                    "rol": "texto",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "ausente",
+                    "rol": "texto",
+                    "nombre": "Comprar pan",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "rellenar",
+                    "rol": "textbox",
+                    "nombre": "Task title",
+                    "valor": "Comprar pan",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "pulsar",
+                    "rol": "button",
+                    "nombre": "Add task",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "ausente",
+                    "rol": "texto",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "visible",
+                    "rol": "texto",
+                    "nombre": "Comprar pan",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  }
+                ]
+              },
+              "conservar_tarea_tras_intento_vacio": {
+                "escenario": "conservar_tarea_tras_intento_vacio",
+                "pasos": [
+                  {
+                    "accion": "visible",
+                    "rol": "texto",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "ausente",
+                    "rol": "texto",
+                    "nombre": "Comprar pan",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "rellenar",
+                    "rol": "textbox",
+                    "nombre": "Task title",
+                    "valor": "Comprar pan",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "pulsar",
+                    "rol": "button",
+                    "nombre": "Add task",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "visible",
+                    "rol": "texto",
+                    "nombre": "Comprar pan",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "cantidad",
+                    "rol": "listitem",
+                    "nombre": "",
+                    "valor": "1",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "rellenar",
+                    "rol": "textbox",
+                    "nombre": "Task title",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "pulsar",
+                    "rol": "button",
+                    "nombre": "Add task",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "cantidad",
+                    "rol": "listitem",
+                    "nombre": "",
+                    "valor": "1",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "visible",
+                    "rol": "texto",
+                    "nombre": "Comprar pan",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  }
+                ]
+              }
+            },
+            "evidencia": {
+              "agregar_tarea": {
+                "escenario": "agregar_tarea",
+                "estado": "ok",
+                "pasos": [
+                  {
+                    "paso": 1,
+                    "accion": "visible",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 2,
+                    "accion": "ausente",
+                    "nombre": "Comprar pan",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 3,
+                    "accion": "rellenar",
+                    "nombre": "Task title",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 4,
+                    "accion": "pulsar",
+                    "nombre": "Add task",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 5,
+                    "accion": "ausente",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 6,
+                    "accion": "visible",
+                    "nombre": "Comprar pan",
+                    "estado": "ok"
+                  }
+                ]
+              },
+              "conservar_tarea_tras_intento_vacio": {
+                "escenario": "conservar_tarea_tras_intento_vacio",
+                "estado": "ok",
+                "pasos": [
+                  {
+                    "paso": 1,
+                    "accion": "visible",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 2,
+                    "accion": "ausente",
+                    "nombre": "Comprar pan",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 3,
+                    "accion": "rellenar",
+                    "nombre": "Task title",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 4,
+                    "accion": "pulsar",
+                    "nombre": "Add task",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 5,
+                    "accion": "visible",
+                    "nombre": "Comprar pan",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 6,
+                    "accion": "cantidad",
+                    "nombre": "",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 7,
+                    "accion": "rellenar",
+                    "nombre": "Task title",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 8,
+                    "accion": "pulsar",
+                    "nombre": "Add task",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 9,
+                    "accion": "cantidad",
+                    "nombre": "",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 10,
+                    "accion": "visible",
+                    "nombre": "Comprar pan",
+                    "estado": "ok"
+                  }
+                ]
+              }
+            },
+            "intentos": {
+              "agregar_tarea": 2,
+              "rechazar_titulo_vacio": 2,
+              "conservar_tarea_tras_intento_vacio": 4
+            },
+            "feedback": {
+              "cobertura": "Los casos de agregar y conservar comprueban la aparición de «Comprar pan»; el segundo también verifica que la cantidad de elementos de lista sigue siendo uno tras el intento vacío. El caso de rechazar el título vacío comprueba el estado vacío, pero después agrega «QA A» y exige «1 active», una expectativa ajena al criterio literal. Por ello, el conjunto no se aprueba íntegramente. El ensayo con estado «ok» no sustituye la revisión de cobertura."
+            }
+          },
+          {
+            "escenarios": [
+              {
+                "id": "agregar_tarea",
+                "objetivo": "Desde un estado limpio, escribir «Comprar pan» en Task title y pulsar Add task.",
+                "resultado": "La lista muestra la tarea «Comprar pan».",
+                "modo": "flujo"
+              },
+              {
+                "id": "rechazar_titulo_vacio",
+                "objetivo": "Desde un estado limpio, dejar Task title vacío y pulsar Add task.",
+                "resultado": "La lista sigue mostrando «No tasks here yet. Add your first task above!» y no contiene tareas.",
+                "modo": "flujo"
+              },
+              {
+                "id": "conservar_tarea_tras_intento_vacio",
+                "objetivo": "Desde un estado limpio, agregar «Comprar pan»; después, dejar Task title vacío y pulsar Add task de nuevo.",
+                "resultado": "La lista contiene únicamente la tarea «Comprar pan»; el intento con título vacío no crea otra tarea.",
+                "modo": "flujo"
+              }
+            ],
+            "casos": {
+              "rechazar_titulo_vacio": {
+                "escenario": "rechazar_titulo_vacio",
+                "pasos": [
+                  {
+                    "accion": "valor",
+                    "rol": "textbox",
+                    "nombre": "Task title",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "visible",
+                    "rol": "texto",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "cantidad",
+                    "rol": "listitem",
+                    "nombre": "",
+                    "valor": "1",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "pulsar",
+                    "rol": "button",
+                    "nombre": "Add task",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "visible",
+                    "rol": "texto",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "cantidad",
+                    "rol": "listitem",
+                    "nombre": "",
+                    "valor": "1",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "rellenar",
+                    "rol": "textbox",
+                    "nombre": "Task title",
+                    "valor": "QA A",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "pulsar",
+                    "rol": "button",
+                    "nombre": "Add task",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "ausente",
+                    "rol": "texto",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "cantidad",
+                    "rol": "listitem",
+                    "nombre": "",
+                    "valor": "1",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  },
+                  {
+                    "accion": "visible",
+                    "rol": "texto",
+                    "nombre": "QA A",
+                    "valor": "",
+                    "dentro_rol": null,
+                    "dentro_nombre": ""
+                  }
+                ]
+              }
+            },
+            "evidencia": {
+              "rechazar_titulo_vacio": {
+                "escenario": "rechazar_titulo_vacio",
+                "estado": "ok",
+                "pasos": [
+                  {
+                    "paso": 1,
+                    "accion": "valor",
+                    "nombre": "Task title",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 2,
+                    "accion": "visible",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 3,
+                    "accion": "cantidad",
+                    "nombre": "",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 4,
+                    "accion": "pulsar",
+                    "nombre": "Add task",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 5,
+                    "accion": "visible",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 6,
+                    "accion": "cantidad",
+                    "nombre": "",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 7,
+                    "accion": "rellenar",
+                    "nombre": "Task title",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 8,
+                    "accion": "pulsar",
+                    "nombre": "Add task",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 9,
+                    "accion": "ausente",
+                    "nombre": "No tasks here yet. Add your first task above!",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 10,
+                    "accion": "cantidad",
+                    "nombre": "",
+                    "estado": "ok"
+                  },
+                  {
+                    "paso": 11,
+                    "accion": "visible",
+                    "nombre": "QA A",
+                    "estado": "ok"
+                  }
+                ]
+              }
+            },
+            "intentos": {
+              "agregar_tarea": 3,
+              "rechazar_titulo_vacio": 3,
+              "conservar_tarea_tras_intento_vacio": 5
+            },
+            "feedback": {
+              "cobertura": "El caso de título vacío conserva el estado sin tareas y, tras agregar una tarea válida, comprueba que hay un solo elemento en la lista. Los otros dos casos muestran «Comprar pan» como texto visible, pero no comprueban que ese texto pertenezca al elemento de la lista; podría aparecer fuera de ella. Por eso no acreditan completamente los resultados exigidos."
+            }
+          }
+        ],
+        "recuperaciones_revision": [
+          {
+            "escenario": "agregar_tarea",
+            "revision_previa": {
+              "suficiente": false,
+              "escenarios_cubiertos": [
+                "rechazar_titulo_vacio"
+              ],
+              "motivo": "El caso de título vacío conserva el estado sin tareas y, tras agregar una tarea válida, comprueba que hay un solo elemento en la lista. Los otros dos casos muestran «Comprar pan» como texto visible, pero no comprueban que ese texto pertenezca al elemento de la lista; podría aparecer fuera de ella. Por eso no acreditan completamente los resultados exigidos."
+            },
+            "caso_original": {
+              "escenario": "agregar_tarea",
+              "pasos": [
+                {
+                  "accion": "ausente",
+                  "rol": "texto",
+                  "nombre": "Comprar pan",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "rellenar",
+                  "rol": "textbox",
+                  "nombre": "Task title",
+                  "valor": "Comprar pan",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "pulsar",
+                  "rol": "button",
+                  "nombre": "Add task",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "ausente",
+                  "rol": "texto",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "Comprar pan",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                }
+              ]
+            },
+            "pruebas_adicionales": [
+              {
+                "paso_original": 2,
+                "asercion_adicional": {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": "listitem",
+                  "dentro_nombre": ""
+                }
+              },
+              {
+                "paso_original": 6,
+                "asercion_adicional": {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "Comprar pan",
+                  "valor": "",
+                  "dentro_rol": "listitem",
+                  "dentro_nombre": ""
+                }
+              }
+            ],
+            "repeticion": {
+              "escenario": "agregar_tarea",
+              "estado": "ok",
+              "pasos": [
+                {
+                  "paso": 1,
+                  "accion": "ausente",
+                  "nombre": "Comprar pan",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 2,
+                  "accion": "visible",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 3,
+                  "accion": "visible",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 4,
+                  "accion": "rellenar",
+                  "nombre": "Task title",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 5,
+                  "accion": "pulsar",
+                  "nombre": "Add task",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 6,
+                  "accion": "ausente",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 7,
+                  "accion": "visible",
+                  "nombre": "Comprar pan",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 8,
+                  "accion": "visible",
+                  "nombre": "Comprar pan",
+                  "estado": "ok"
+                }
+              ]
+            }
+          },
+          {
+            "escenario": "rechazar_titulo_vacio",
+            "revision_previa": {
+              "suficiente": false,
+              "escenarios_cubiertos": [
+                "rechazar_titulo_vacio"
+              ],
+              "motivo": "El caso de título vacío conserva el estado sin tareas y, tras agregar una tarea válida, comprueba que hay un solo elemento en la lista. Los otros dos casos muestran «Comprar pan» como texto visible, pero no comprueban que ese texto pertenezca al elemento de la lista; podría aparecer fuera de ella. Por eso no acreditan completamente los resultados exigidos."
+            },
+            "caso_original": {
+              "escenario": "rechazar_titulo_vacio",
+              "pasos": [
+                {
+                  "accion": "valor",
+                  "rol": "textbox",
+                  "nombre": "Task title",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "cantidad",
+                  "rol": "listitem",
+                  "nombre": "",
+                  "valor": "1",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "pulsar",
+                  "rol": "button",
+                  "nombre": "Add task",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "cantidad",
+                  "rol": "listitem",
+                  "nombre": "",
+                  "valor": "1",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "rellenar",
+                  "rol": "textbox",
+                  "nombre": "Task title",
+                  "valor": "QA A",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "pulsar",
+                  "rol": "button",
+                  "nombre": "Add task",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "ausente",
+                  "rol": "texto",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "cantidad",
+                  "rol": "listitem",
+                  "nombre": "",
+                  "valor": "1",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "QA A",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                }
+              ]
+            },
+            "pruebas_adicionales": [
+              {
+                "paso_original": 2,
+                "asercion_adicional": {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": "listitem",
+                  "dentro_nombre": ""
+                }
+              },
+              {
+                "paso_original": 5,
+                "asercion_adicional": {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": "listitem",
+                  "dentro_nombre": ""
+                }
+              },
+              {
+                "paso_original": 11,
+                "asercion_adicional": {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "QA A",
+                  "valor": "",
+                  "dentro_rol": "listitem",
+                  "dentro_nombre": ""
+                }
+              }
+            ],
+            "repeticion": {
+              "escenario": "rechazar_titulo_vacio",
+              "estado": "ok",
+              "pasos": [
+                {
+                  "paso": 1,
+                  "accion": "valor",
+                  "nombre": "Task title",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 2,
+                  "accion": "visible",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 3,
+                  "accion": "visible",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 4,
+                  "accion": "cantidad",
+                  "nombre": "",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 5,
+                  "accion": "pulsar",
+                  "nombre": "Add task",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 6,
+                  "accion": "visible",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 7,
+                  "accion": "visible",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 8,
+                  "accion": "cantidad",
+                  "nombre": "",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 9,
+                  "accion": "rellenar",
+                  "nombre": "Task title",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 10,
+                  "accion": "pulsar",
+                  "nombre": "Add task",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 11,
+                  "accion": "ausente",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 12,
+                  "accion": "cantidad",
+                  "nombre": "",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 13,
+                  "accion": "visible",
+                  "nombre": "QA A",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 14,
+                  "accion": "visible",
+                  "nombre": "QA A",
+                  "estado": "ok"
+                }
+              ]
+            }
+          },
+          {
+            "escenario": "conservar_tarea_tras_intento_vacio",
+            "revision_previa": {
+              "suficiente": false,
+              "escenarios_cubiertos": [
+                "rechazar_titulo_vacio"
+              ],
+              "motivo": "El caso de título vacío conserva el estado sin tareas y, tras agregar una tarea válida, comprueba que hay un solo elemento en la lista. Los otros dos casos muestran «Comprar pan» como texto visible, pero no comprueban que ese texto pertenezca al elemento de la lista; podría aparecer fuera de ella. Por eso no acreditan completamente los resultados exigidos."
+            },
+            "caso_original": {
+              "escenario": "conservar_tarea_tras_intento_vacio",
+              "pasos": [
+                {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "ausente",
+                  "rol": "texto",
+                  "nombre": "Comprar pan",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "rellenar",
+                  "rol": "textbox",
+                  "nombre": "Task title",
+                  "valor": "Comprar pan",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "pulsar",
+                  "rol": "button",
+                  "nombre": "Add task",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "Comprar pan",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "cantidad",
+                  "rol": "listitem",
+                  "nombre": "",
+                  "valor": "1",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "rellenar",
+                  "rol": "textbox",
+                  "nombre": "Task title",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "pulsar",
+                  "rol": "button",
+                  "nombre": "Add task",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "cantidad",
+                  "rol": "listitem",
+                  "nombre": "",
+                  "valor": "1",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "Comprar pan",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                }
+              ]
+            },
+            "pruebas_adicionales": [
+              {
+                "paso_original": 1,
+                "asercion_adicional": {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": "listitem",
+                  "dentro_nombre": ""
+                }
+              },
+              {
+                "paso_original": 5,
+                "asercion_adicional": {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "Comprar pan",
+                  "valor": "",
+                  "dentro_rol": "listitem",
+                  "dentro_nombre": ""
+                }
+              },
+              {
+                "paso_original": 10,
+                "asercion_adicional": {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "Comprar pan",
+                  "valor": "",
+                  "dentro_rol": "listitem",
+                  "dentro_nombre": ""
+                }
+              }
+            ],
+            "repeticion": {
+              "escenario": "conservar_tarea_tras_intento_vacio",
+              "estado": "ok",
+              "pasos": [
+                {
+                  "paso": 1,
+                  "accion": "visible",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 2,
+                  "accion": "visible",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 3,
+                  "accion": "ausente",
+                  "nombre": "Comprar pan",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 4,
+                  "accion": "rellenar",
+                  "nombre": "Task title",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 5,
+                  "accion": "pulsar",
+                  "nombre": "Add task",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 6,
+                  "accion": "visible",
+                  "nombre": "Comprar pan",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 7,
+                  "accion": "visible",
+                  "nombre": "Comprar pan",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 8,
+                  "accion": "cantidad",
+                  "nombre": "",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 9,
+                  "accion": "rellenar",
+                  "nombre": "Task title",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 10,
+                  "accion": "pulsar",
+                  "nombre": "Add task",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 11,
+                  "accion": "cantidad",
+                  "nombre": "",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 12,
+                  "accion": "visible",
+                  "nombre": "Comprar pan",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 13,
+                  "accion": "visible",
+                  "nombre": "Comprar pan",
+                  "estado": "ok"
+                }
+              ]
+            }
+          }
+        ],
+        "firma": "9d86434b437fa907a4551722046e3d5fc7f410a07675d6f1fe3884676ee9db28"
+      }
+    },
+    {
+      "id": "H002",
+      "criterio": "Al exportar, una vista CSV visible contiene las tareas reales, una por fila con encabezado titulo; un titulo con coma y comillas dobles se escapa correctamente segun CSV.",
+      "suite_e2e": {
+        "id": "b05ee642757aa34712b2b6fef7ed2cf259e16a9593dff00f2d4731d978f4499b",
+        "criterio": "Al exportar, una vista CSV visible contiene las tareas reales, una por fila con encabezado titulo; un titulo con coma y comillas dobles se escapa correctamente segun CSV.",
+        "escenarios": [
+          {
+            "id": "csv_vacio",
+            "objetivo": "Desde un estado limpio sin tareas, exportar y comprobar que la vista CSV accesible no inventa registros.",
+            "resultado": "La vista CSV visible contiene únicamente el encabezado titulo; csv_filas = [[\"titulo\"]].",
+            "modo": "flujo"
+          },
+          {
+            "id": "csv_tareas_reales",
+            "objetivo": "Desde un estado limpio, crear las tareas ficticias «Revisar informe» y «Enviar resumen», exportar y comprobar que aparece una fila por cada tarea real.",
+            "resultado": "La vista CSV visible contiene el encabezado exacto y ambas tareas, una vez cada una; csv_filas = [[\"titulo\"],[\"Revisar informe\"],[\"Enviar resumen\"]].",
+            "modo": "flujo"
+          },
+          {
+            "id": "csv_coma_comillas",
+            "objetivo": "Desde un estado limpio, crear la tarea ficticia «Revisar \"informe\", final» y exportar para comprobar el escape CSV de coma y comillas dobles.",
+            "resultado": "La vista CSV visible contiene un único registro para esa tarea, con encabezado exacto; csv_filas = [[\"titulo\"],[\"Revisar \\\"informe\\\", final\"]].",
+            "modo": "flujo"
+          }
+        ],
+        "casos": [
+          {
+            "escenario": "csv_vacio",
+            "pasos": [
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "ausente",
+                "rol": "textbox",
+                "nombre": "CSV",
+                "valor": "",
+                "dentro_rol": "region",
+                "dentro_nombre": "CSV export"
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Export CSV",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "textbox",
+                "nombre": "CSV",
+                "valor": "",
+                "dentro_rol": "region",
+                "dentro_nombre": "CSV export"
+              },
+              {
+                "accion": "csv_filas",
+                "rol": "textbox",
+                "nombre": "CSV",
+                "valor": "[[\"titulo\"]]",
+                "dentro_rol": "region",
+                "dentro_nombre": "CSV export"
+              }
+            ]
+          },
+          {
+            "escenario": "csv_tareas_reales",
+            "pasos": [
+              {
+                "accion": "ausente",
+                "rol": "texto",
+                "nombre": "Revisar informe",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "ausente",
+                "rol": "texto",
+                "nombre": "Enviar resumen",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "rellenar",
+                "rol": "textbox",
+                "nombre": "Task title",
+                "valor": "Revisar informe",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Add task",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Revisar informe",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "rellenar",
+                "rol": "textbox",
+                "nombre": "Task title",
+                "valor": "Enviar resumen",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Add task",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Enviar resumen",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Revisar informe",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "ausente",
+                "rol": "textbox",
+                "nombre": "CSV",
+                "valor": "",
+                "dentro_rol": "region",
+                "dentro_nombre": "CSV export"
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Export CSV",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "textbox",
+                "nombre": "CSV",
+                "valor": "",
+                "dentro_rol": "region",
+                "dentro_nombre": "CSV export"
+              },
+              {
+                "accion": "csv_filas",
+                "rol": "textbox",
+                "nombre": "CSV",
+                "valor": "[[\"titulo\"],[\"Enviar resumen\"],[\"Revisar informe\"]]",
+                "dentro_rol": "region",
+                "dentro_nombre": "CSV export"
+              }
+            ]
+          },
+          {
+            "escenario": "csv_coma_comillas",
+            "pasos": [
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "ausente",
+                "rol": "texto",
+                "nombre": "Revisar \"informe\", final",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "rellenar",
+                "rol": "textbox",
+                "nombre": "Task title",
+                "valor": "Revisar \"informe\", final",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Add task",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Revisar \"informe\", final",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Export CSV",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "csv_filas",
+                "rol": "textbox",
+                "nombre": "CSV",
+                "valor": "[[\"titulo\"],[\"Revisar \\\"informe\\\", final\"]]",
+                "dentro_rol": "region",
+                "dentro_nombre": "CSV export"
+              }
+            ]
+          }
+        ],
+        "revision": {
+          "suficiente": true,
+          "escenarios_cubiertos": [
+            "csv_vacio",
+            "csv_tareas_reales",
+            "csv_coma_comillas"
+          ],
+          "motivo": "Los tres casos comprueban el encabezado exacto y el contenido completo de la vista CSV visible mediante csv_filas. Cubren la exportación sin tareas, una fila por cada tarea real y el escape correcto de una coma y comillas dobles. El orden de las filas no se exige."
+        }
+      },
+      "historial_e2e_v4": {
+        "version": "playwright-native-v4",
+        "entrada": "ebeed278f09899a7612ddf343c22c5dacb0975ee2a609c2dd4515ecca1fd047c",
+        "escenarios": [
+          {
+            "id": "csv_vacio",
+            "objetivo": "Desde un estado limpio sin tareas, exportar y comprobar que la vista CSV accesible no inventa registros.",
+            "resultado": "La vista CSV visible contiene únicamente el encabezado titulo; csv_filas = [[\"titulo\"]].",
+            "modo": "flujo"
+          },
+          {
+            "id": "csv_tareas_reales",
+            "objetivo": "Desde un estado limpio, crear las tareas ficticias «Revisar informe» y «Enviar resumen», exportar y comprobar que aparece una fila por cada tarea real.",
+            "resultado": "La vista CSV visible contiene el encabezado exacto y ambas tareas, una vez cada una; csv_filas = [[\"titulo\"],[\"Revisar informe\"],[\"Enviar resumen\"]].",
+            "modo": "flujo"
+          },
+          {
+            "id": "csv_coma_comillas",
+            "objetivo": "Desde un estado limpio, crear la tarea ficticia «Revisar \"informe\", final» y exportar para comprobar el escape CSV de coma y comillas dobles.",
+            "resultado": "La vista CSV visible contiene un único registro para esa tarea, con encabezado exacto; csv_filas = [[\"titulo\"],[\"Revisar \\\"informe\\\", final\"]].",
+            "modo": "flujo"
+          }
+        ],
+        "casos": {
+          "csv_vacio": {
+            "escenario": "csv_vacio",
+            "pasos": [
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "ausente",
+                "rol": "textbox",
+                "nombre": "CSV",
+                "valor": "",
+                "dentro_rol": "region",
+                "dentro_nombre": "CSV export"
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Export CSV",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "textbox",
+                "nombre": "CSV",
+                "valor": "",
+                "dentro_rol": "region",
+                "dentro_nombre": "CSV export"
+              },
+              {
+                "accion": "csv_filas",
+                "rol": "textbox",
+                "nombre": "CSV",
+                "valor": "[[\"titulo\"]]",
+                "dentro_rol": "region",
+                "dentro_nombre": "CSV export"
+              }
+            ]
+          },
+          "csv_coma_comillas": {
+            "escenario": "csv_coma_comillas",
+            "pasos": [
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "ausente",
+                "rol": "texto",
+                "nombre": "Revisar \"informe\", final",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "rellenar",
+                "rol": "textbox",
+                "nombre": "Task title",
+                "valor": "Revisar \"informe\", final",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Add task",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Revisar \"informe\", final",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Export CSV",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "csv_filas",
+                "rol": "textbox",
+                "nombre": "CSV",
+                "valor": "[[\"titulo\"],[\"Revisar \\\"informe\\\", final\"]]",
+                "dentro_rol": "region",
+                "dentro_nombre": "CSV export"
+              }
+            ]
+          },
+          "csv_tareas_reales": {
+            "escenario": "csv_tareas_reales",
+            "pasos": [
+              {
+                "accion": "ausente",
+                "rol": "texto",
+                "nombre": "Revisar informe",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "ausente",
+                "rol": "texto",
+                "nombre": "Enviar resumen",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "rellenar",
+                "rol": "textbox",
+                "nombre": "Task title",
+                "valor": "Revisar informe",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Add task",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Revisar informe",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "rellenar",
+                "rol": "textbox",
+                "nombre": "Task title",
+                "valor": "Enviar resumen",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Add task",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Enviar resumen",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "texto",
+                "nombre": "Revisar informe",
+                "valor": "",
+                "dentro_rol": "listitem",
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "ausente",
+                "rol": "textbox",
+                "nombre": "CSV",
+                "valor": "",
+                "dentro_rol": "region",
+                "dentro_nombre": "CSV export"
+              },
+              {
+                "accion": "pulsar",
+                "rol": "button",
+                "nombre": "Export CSV",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              {
+                "accion": "visible",
+                "rol": "textbox",
+                "nombre": "CSV",
+                "valor": "",
+                "dentro_rol": "region",
+                "dentro_nombre": "CSV export"
+              },
+              {
+                "accion": "csv_filas",
+                "rol": "textbox",
+                "nombre": "CSV",
+                "valor": "[[\"titulo\"],[\"Enviar resumen\"],[\"Revisar informe\"]]",
+                "dentro_rol": "region",
+                "dentro_nombre": "CSV export"
+              }
+            ]
+          }
+        },
+        "evidencia": {
+          "csv_vacio": {
+            "escenario": "csv_vacio",
+            "estado": "ok",
+            "pasos": [
+              {
+                "paso": 1,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 2,
+                "accion": "ausente",
+                "nombre": "CSV",
+                "estado": "ok"
+              },
+              {
+                "paso": 3,
+                "accion": "pulsar",
+                "nombre": "Export CSV",
+                "estado": "ok"
+              },
+              {
+                "paso": 4,
+                "accion": "visible",
+                "nombre": "CSV",
+                "estado": "ok"
+              },
+              {
+                "paso": 5,
+                "accion": "csv_filas",
+                "nombre": "CSV",
+                "estado": "ok"
+              }
+            ]
+          },
+          "csv_coma_comillas": {
+            "escenario": "csv_coma_comillas",
+            "estado": "ok",
+            "pasos": [
+              {
+                "paso": 1,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 2,
+                "accion": "ausente",
+                "nombre": "Revisar \"informe\", final",
+                "estado": "ok"
+              },
+              {
+                "paso": 3,
+                "accion": "rellenar",
+                "nombre": "Task title",
+                "estado": "ok"
+              },
+              {
+                "paso": 4,
+                "accion": "pulsar",
+                "nombre": "Add task",
+                "estado": "ok"
+              },
+              {
+                "paso": 5,
+                "accion": "visible",
+                "nombre": "Revisar \"informe\", final",
+                "estado": "ok"
+              },
+              {
+                "paso": 6,
+                "accion": "pulsar",
+                "nombre": "Export CSV",
+                "estado": "ok"
+              },
+              {
+                "paso": 7,
+                "accion": "csv_filas",
+                "nombre": "CSV",
+                "estado": "ok"
+              }
+            ]
+          },
+          "csv_tareas_reales": {
+            "escenario": "csv_tareas_reales",
+            "estado": "ok",
+            "pasos": [
+              {
+                "paso": 1,
+                "accion": "ausente",
+                "nombre": "Revisar informe",
+                "estado": "ok"
+              },
+              {
+                "paso": 2,
+                "accion": "ausente",
+                "nombre": "Enviar resumen",
+                "estado": "ok"
+              },
+              {
+                "paso": 3,
+                "accion": "rellenar",
+                "nombre": "Task title",
+                "estado": "ok"
+              },
+              {
+                "paso": 4,
+                "accion": "pulsar",
+                "nombre": "Add task",
+                "estado": "ok"
+              },
+              {
+                "paso": 5,
+                "accion": "visible",
+                "nombre": "Revisar informe",
+                "estado": "ok"
+              },
+              {
+                "paso": 6,
+                "accion": "rellenar",
+                "nombre": "Task title",
+                "estado": "ok"
+              },
+              {
+                "paso": 7,
+                "accion": "pulsar",
+                "nombre": "Add task",
+                "estado": "ok"
+              },
+              {
+                "paso": 8,
+                "accion": "visible",
+                "nombre": "Enviar resumen",
+                "estado": "ok"
+              },
+              {
+                "paso": 9,
+                "accion": "visible",
+                "nombre": "Revisar informe",
+                "estado": "ok"
+              },
+              {
+                "paso": 10,
+                "accion": "ausente",
+                "nombre": "CSV",
+                "estado": "ok"
+              },
+              {
+                "paso": 11,
+                "accion": "pulsar",
+                "nombre": "Export CSV",
+                "estado": "ok"
+              },
+              {
+                "paso": 12,
+                "accion": "visible",
+                "nombre": "CSV",
+                "estado": "ok"
+              },
+              {
+                "paso": 13,
+                "accion": "csv_filas",
+                "nombre": "CSV",
+                "estado": "ok"
+              }
+            ]
+          }
+        },
+        "intentos": {
+          "csv_vacio": 2,
+          "csv_tareas_reales": 2,
+          "csv_coma_comillas": 1
+        },
+        "revision": 1,
+        "feedback": {
+          "cobertura": "El caso csv_tareas_reales exige un orden de filas contrario al resultado declarado en su escenario, aunque el criterio no fija ningún orden. Además, consulta las filas mediante un label sin comprobar que la vista CSV sea visible. Por eso no cubre suficientemente ese escenario y se rechaza el criterio entero. Los fallos observados en el ensayo no invalidan por sí solos las expectativas de los otros dos casos."
+        },
+        "replanificar": false,
+        "rondas_reparacion": [
+          {
+            "motor": "observacion-dinamica-v1",
+            "intentos_anteriores": {
+              "csv_vacio": 2,
+              "csv_tareas_reales": 1,
+              "csv_coma_comillas": 1
+            },
+            "revision_anterior": 1,
+            "feedback_anterior": {
+              "cobertura": "El caso csv_tareas_reales exige un orden de filas contrario al resultado declarado en su escenario, aunque el criterio no fija ningún orden. Además, consulta las filas mediante un label sin comprobar que la vista CSV sea visible. Por eso no cubre suficientemente ese escenario y se rechaza el criterio entero. Los fallos observados en el ensayo no invalidan por sí solos las expectativas de los otros dos casos."
+            },
+            "escenarios_anteriores": [
+              {
+                "id": "csv_vacio",
+                "objetivo": "Desde un estado limpio sin tareas, exportar y comprobar que la vista CSV accesible no inventa registros.",
+                "resultado": "La vista CSV visible contiene únicamente el encabezado titulo; csv_filas = [[\"titulo\"]].",
+                "modo": "flujo"
+              },
+              {
+                "id": "csv_tareas_reales",
+                "objetivo": "Desde un estado limpio, crear las tareas ficticias «Revisar informe» y «Enviar resumen», exportar y comprobar que aparece una fila por cada tarea real.",
+                "resultado": "La vista CSV visible contiene el encabezado exacto y ambas tareas, una vez cada una; csv_filas = [[\"titulo\"],[\"Revisar informe\"],[\"Enviar resumen\"]].",
+                "modo": "flujo"
+              },
+              {
+                "id": "csv_coma_comillas",
+                "objetivo": "Desde un estado limpio, crear la tarea ficticia «Revisar \"informe\", final» y exportar para comprobar el escape CSV de coma y comillas dobles.",
+                "resultado": "La vista CSV visible contiene un único registro para esa tarea, con encabezado exacto; csv_filas = [[\"titulo\"],[\"Revisar \\\"informe\\\", final\"]].",
+                "modo": "flujo"
+              }
+            ],
+            "replanificar_anterior": true
+          }
+        ],
+        "observaciones_dinamicas": {
+          "csv_vacio": {
+            "paso": 4,
+            "objetivo": {
+              "accion": "visible",
+              "rol": "textbox",
+              "nombre": "CSV export",
+              "valor": "",
+              "dentro_rol": null,
+              "dentro_nombre": ""
+            },
+            "vista": "- main :\n  - generic :\n    - generic :\n      - generic :\n        - paragraph : PERSONAL PRODUCTIVITY\n        - heading \"TaskFlow\" [level=1] \n        - paragraph : Small steps. Clear focus. Better days.\n      - button \"Switch to dark theme\"  [cursor=pointer]: 🌙\n    - generic :\n      - generic : Task title\n      - textbox \"Task title\" :\n        - /placeholder: What needs to be done?\n      - combobox \"Priority\" :\n        - option \"High priority\"\n        - option \"Medium priority\" [selected]\n        - option \"Low priority\"\n      - textbox \"Due date\" \n      - button \"Add task\"  [cursor=pointer]\n    - generic :\n      - textbox \"Search tasks\" :\n        - /placeholder: Search tasks...\n      - group \"Task filters\" :\n        - button \"All\" [pressed]  [cursor=pointer]\n        - button \"Active\"  [cursor=pointer]\n        - button \"Completed\"  [cursor=pointer]\n    - generic :\n      - generic : 0 active\n      - generic : 0 completed\n      - button \"Clear completed\" [disabled] \n    - list :\n      - listitem : No tasks here yet. Add your first task above!\n    - region \"CSV export\" :\n      - button \"Export CSV\" [active]  [cursor=pointer]\n      - generic :\n        - text: CSV\n        - textbox \"CSV\" : titulo\n    - generic :\n      - text: Built with React and localStorage by\n      - link \"Ahmed\"  [cursor=pointer]:",
+            "controles": [
+              {
+                "rol": "heading",
+                "nombre": "TaskFlow"
+              },
+              {
+                "rol": "button",
+                "nombre": "Switch to dark theme"
+              },
+              {
+                "rol": "textbox",
+                "nombre": "Task title"
+              },
+              {
+                "rol": "combobox",
+                "nombre": "Priority"
+              },
+              {
+                "rol": "textbox",
+                "nombre": "Due date"
+              },
+              {
+                "rol": "button",
+                "nombre": "Add task"
+              },
+              {
+                "rol": "textbox",
+                "nombre": "Search tasks"
+              },
+              {
+                "rol": "button",
+                "nombre": "All"
+              },
+              {
+                "rol": "button",
+                "nombre": "Active"
+              },
+              {
+                "rol": "button",
+                "nombre": "Completed"
+              },
+              {
+                "rol": "button",
+                "nombre": "Clear completed"
+              },
+              {
+                "rol": "region",
+                "nombre": "CSV export"
+              },
+              {
+                "rol": "button",
+                "nombre": "Export CSV"
+              },
+              {
+                "rol": "textbox",
+                "nombre": "CSV"
+              },
+              {
+                "rol": "link",
+                "nombre": "Ahmed"
+              }
+            ],
+            "vinculo_verificado": {
+              "rol": "textbox",
+              "nombre": "CSV",
+              "dentro_rol": "region",
+              "dentro_nombre": "CSV export"
+            }
+          },
+          "csv_coma_comillas": {
+            "paso": 7,
+            "objetivo": {
+              "accion": "csv_filas",
+              "rol": "textbox",
+              "nombre": "CSV export",
+              "valor": "[[\"titulo\"],[\"Revisar \\\"informe\\\", final\"]]",
+              "dentro_rol": null,
+              "dentro_nombre": ""
+            },
+            "vista": "- main :\n  - generic :\n    - generic :\n      - generic :\n        - paragraph : PERSONAL PRODUCTIVITY\n        - heading \"TaskFlow\" [level=1] \n        - paragraph : Small steps. Clear focus. Better days.\n      - button \"Switch to dark theme\"  [cursor=pointer]: 🌙\n    - generic :\n      - generic : Task title\n      - textbox \"Task title\" :\n        - /placeholder: What needs to be done?\n      - combobox \"Priority\" :\n        - option \"High priority\"\n        - option \"Medium priority\" [selected]\n        - option \"Low priority\"\n      - textbox \"Due date\" \n      - button \"Add task\"  [cursor=pointer]\n    - generic :\n      - textbox \"Search tasks\" :\n        - /placeholder: Search tasks...\n      - group \"Task filters\" :\n        - button \"All\" [pressed]  [cursor=pointer]\n        - button \"Active\"  [cursor=pointer]\n        - button \"Completed\"  [cursor=pointer]\n    - generic :\n      - generic : 1 active\n      - generic : 0 completed\n      - button \"Clear completed\" [disabled] \n    - list :\n      - listitem :\n        - checkbox \"Mark Revisar \\\"informe\\\", final complete\" \n        - generic :\n          - strong : Revisar \"informe\", final\n          - generic : medium\n        - generic :\n          - button \"Edit Revisar \\\"informe\\\", final\"  [cursor=pointer]: Edit\n          - button \"Delete Revisar \\\"informe\\\", final\"  [cursor=pointer]: Delete\n    - region \"CSV export\" :\n      - button \"Export CSV\" [active]  [cursor=pointer]\n      - generic :\n        - text: CSV\n        - textbox \"CSV\" : titulo \"Revisar \"\"informe\"\", final\"\n    - generic :\n      - text: Built with React and localStorage by\n      - link \"Ahmed\"  [cursor=pointer]:",
+            "controles": [
+              {
+                "rol": "heading",
+                "nombre": "TaskFlow"
+              },
+              {
+                "rol": "button",
+                "nombre": "Switch to dark theme"
+              },
+              {
+                "rol": "textbox",
+                "nombre": "Task title"
+              },
+              {
+                "rol": "combobox",
+                "nombre": "Priority"
+              },
+              {
+                "rol": "textbox",
+                "nombre": "Due date"
+              },
+              {
+                "rol": "button",
+                "nombre": "Add task"
+              },
+              {
+                "rol": "textbox",
+                "nombre": "Search tasks"
+              },
+              {
+                "rol": "button",
+                "nombre": "All"
+              },
+              {
+                "rol": "button",
+                "nombre": "Active"
+              },
+              {
+                "rol": "button",
+                "nombre": "Completed"
+              },
+              {
+                "rol": "button",
+                "nombre": "Clear completed"
+              },
+              {
+                "rol": "checkbox",
+                "nombre": "Mark Revisar \"informe\", final complete"
+              },
+              {
+                "rol": "button",
+                "nombre": "Edit Revisar \"informe\", final"
+              },
+              {
+                "rol": "button",
+                "nombre": "Delete Revisar \"informe\", final"
+              },
+              {
+                "rol": "region",
+                "nombre": "CSV export"
+              },
+              {
+                "rol": "button",
+                "nombre": "Export CSV"
+              },
+              {
+                "rol": "textbox",
+                "nombre": "CSV"
+              },
+              {
+                "rol": "link",
+                "nombre": "Ahmed"
+              }
+            ],
+            "vinculo_verificado": {
+              "rol": "textbox",
+              "nombre": "CSV",
+              "dentro_rol": "region",
+              "dentro_nombre": "CSV export"
+            }
+          }
+        },
+        "diagnosticos_localizador": [
+          {
+            "escenario": "csv_vacio",
+            "caso": {
+              "escenario": "csv_vacio",
+              "pasos": [
+                {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "ausente",
+                  "rol": "textbox",
+                  "nombre": "CSV export",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "pulsar",
+                  "rol": "button",
+                  "nombre": "Export CSV",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "visible",
+                  "rol": "textbox",
+                  "nombre": "CSV export",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "csv_filas",
+                  "rol": "textbox",
+                  "nombre": "CSV export",
+                  "valor": "[[\"titulo\"]]",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                }
+              ]
+            },
+            "ensayo": {
+              "escenario": "csv_vacio",
+              "estado": "fallo",
+              "pasos": [
+                {
+                  "paso": 1,
+                  "accion": "visible",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 2,
+                  "accion": "ausente",
+                  "nombre": "CSV export",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 3,
+                  "accion": "pulsar",
+                  "nombre": "Export CSV",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 4,
+                  "accion": "visible",
+                  "nombre": "CSV export",
+                  "estado": "fallo"
+                }
+              ]
+            },
+            "diagnostico": {
+              "antes": {
+                "accion": "visible",
+                "rol": "textbox",
+                "nombre": "CSV export",
+                "valor": "",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              "despues": {
+                "rol": "textbox",
+                "nombre": "CSV",
+                "dentro_rol": "region",
+                "dentro_nombre": "CSV export"
+              },
+              "paso": 4
+            },
+            "reparado": {
+              "escenario": "csv_vacio",
+              "pasos": [
+                {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "ausente",
+                  "rol": "textbox",
+                  "nombre": "CSV",
+                  "valor": "",
+                  "dentro_rol": "region",
+                  "dentro_nombre": "CSV export"
+                },
+                {
+                  "accion": "pulsar",
+                  "rol": "button",
+                  "nombre": "Export CSV",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "visible",
+                  "rol": "textbox",
+                  "nombre": "CSV",
+                  "valor": "",
+                  "dentro_rol": "region",
+                  "dentro_nombre": "CSV export"
+                },
+                {
+                  "accion": "csv_filas",
+                  "rol": "textbox",
+                  "nombre": "CSV",
+                  "valor": "[[\"titulo\"]]",
+                  "dentro_rol": "region",
+                  "dentro_nombre": "CSV export"
+                }
+              ]
+            },
+            "repeticion": {
+              "escenario": "csv_vacio",
+              "estado": "ok",
+              "pasos": [
+                {
+                  "paso": 1,
+                  "accion": "visible",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 2,
+                  "accion": "ausente",
+                  "nombre": "CSV",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 3,
+                  "accion": "pulsar",
+                  "nombre": "Export CSV",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 4,
+                  "accion": "visible",
+                  "nombre": "CSV",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 5,
+                  "accion": "csv_filas",
+                  "nombre": "CSV",
+                  "estado": "ok"
+                }
+              ]
+            }
+          },
+          {
+            "escenario": "csv_coma_comillas",
+            "caso": {
+              "escenario": "csv_coma_comillas",
+              "pasos": [
+                {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "ausente",
+                  "rol": "texto",
+                  "nombre": "Revisar \"informe\", final",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "rellenar",
+                  "rol": "textbox",
+                  "nombre": "Task title",
+                  "valor": "Revisar \"informe\", final",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "pulsar",
+                  "rol": "button",
+                  "nombre": "Add task",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "Revisar \"informe\", final",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "pulsar",
+                  "rol": "button",
+                  "nombre": "Export CSV",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "csv_filas",
+                  "rol": "textbox",
+                  "nombre": "CSV export",
+                  "valor": "[[\"titulo\"],[\"Revisar \\\"informe\\\", final\"]]",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                }
+              ]
+            },
+            "ensayo": {
+              "escenario": "csv_coma_comillas",
+              "estado": "fallo",
+              "pasos": [
+                {
+                  "paso": 1,
+                  "accion": "visible",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 2,
+                  "accion": "ausente",
+                  "nombre": "Revisar \"informe\", final",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 3,
+                  "accion": "rellenar",
+                  "nombre": "Task title",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 4,
+                  "accion": "pulsar",
+                  "nombre": "Add task",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 5,
+                  "accion": "visible",
+                  "nombre": "Revisar \"informe\", final",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 6,
+                  "accion": "pulsar",
+                  "nombre": "Export CSV",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 7,
+                  "accion": "csv_filas",
+                  "nombre": "CSV export",
+                  "estado": "fallo"
+                }
+              ]
+            },
+            "diagnostico": {
+              "antes": {
+                "accion": "csv_filas",
+                "rol": "textbox",
+                "nombre": "CSV export",
+                "valor": "[[\"titulo\"],[\"Revisar \\\"informe\\\", final\"]]",
+                "dentro_rol": null,
+                "dentro_nombre": ""
+              },
+              "despues": {
+                "rol": "textbox",
+                "nombre": "CSV",
+                "dentro_rol": "region",
+                "dentro_nombre": "CSV export"
+              },
+              "paso": 7
+            },
+            "reparado": {
+              "escenario": "csv_coma_comillas",
+              "pasos": [
+                {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "ausente",
+                  "rol": "texto",
+                  "nombre": "Revisar \"informe\", final",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "rellenar",
+                  "rol": "textbox",
+                  "nombre": "Task title",
+                  "valor": "Revisar \"informe\", final",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "pulsar",
+                  "rol": "button",
+                  "nombre": "Add task",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "visible",
+                  "rol": "texto",
+                  "nombre": "Revisar \"informe\", final",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "pulsar",
+                  "rol": "button",
+                  "nombre": "Export CSV",
+                  "valor": "",
+                  "dentro_rol": null,
+                  "dentro_nombre": ""
+                },
+                {
+                  "accion": "csv_filas",
+                  "rol": "textbox",
+                  "nombre": "CSV",
+                  "valor": "[[\"titulo\"],[\"Revisar \\\"informe\\\", final\"]]",
+                  "dentro_rol": "region",
+                  "dentro_nombre": "CSV export"
+                }
+              ]
+            },
+            "repeticion": {
+              "escenario": "csv_coma_comillas",
+              "estado": "ok",
+              "pasos": [
+                {
+                  "paso": 1,
+                  "accion": "visible",
+                  "nombre": "No tasks here yet. Add your first task above!",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 2,
+                  "accion": "ausente",
+                  "nombre": "Revisar \"informe\", final",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 3,
+                  "accion": "rellenar",
+                  "nombre": "Task title",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 4,
+                  "accion": "pulsar",
+                  "nombre": "Add task",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 5,
+                  "accion": "visible",
+                  "nombre": "Revisar \"informe\", final",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 6,
+                  "accion": "pulsar",
+                  "nombre": "Export CSV",
+                  "estado": "ok"
+                },
+                {
+                  "paso": 7,
+                  "accion": "csv_filas",
+                  "nombre": "CSV",
+                  "estado": "ok"
+                }
+              ]
+            }
+          }
+        ],
+        "firma": "e1798a05a07dd7bffaa676d37a18bac4d034d4a7e17747c70435c6a12d646794"
+      }
+    }
+  ],
+  "acceptance": [
+    {
+      "criterio": "Al escribir un titulo y pulsar agregar, la nueva tarea aparece en la lista; un titulo vacio no crea una tarea.",
+      "estado": "pendiente_revision",
+      "evidencia": "La exploración adicional no concluyó: Exploracion detenida por repeticion sin avance.",
+      "e2e": {
+        "suite": "bb0af75e7a0fbbee9485ff6dae26d35b09f8e80ad521fe05995254dc25be66ab",
+        "casos": [
+          {
+            "escenario": "agregar_tarea",
+            "estado": "ok",
+            "pasos": [
+              {
+                "paso": 1,
+                "accion": "ausente",
+                "nombre": "Comprar pan",
+                "estado": "ok"
+              },
+              {
+                "paso": 2,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 3,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 4,
+                "accion": "rellenar",
+                "nombre": "Task title",
+                "estado": "ok"
+              },
+              {
+                "paso": 5,
+                "accion": "pulsar",
+                "nombre": "Add task",
+                "estado": "ok"
+              },
+              {
+                "paso": 6,
+                "accion": "ausente",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 7,
+                "accion": "visible",
+                "nombre": "Comprar pan",
+                "estado": "ok"
+              },
+              {
+                "paso": 8,
+                "accion": "visible",
+                "nombre": "Comprar pan",
+                "estado": "ok"
+              }
+            ]
+          },
+          {
+            "escenario": "rechazar_titulo_vacio",
+            "estado": "ok",
+            "pasos": [
+              {
+                "paso": 1,
+                "accion": "valor",
+                "nombre": "Task title",
+                "estado": "ok"
+              },
+              {
+                "paso": 2,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 3,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 4,
+                "accion": "cantidad",
+                "nombre": "",
+                "estado": "ok"
+              },
+              {
+                "paso": 5,
+                "accion": "pulsar",
+                "nombre": "Add task",
+                "estado": "ok"
+              },
+              {
+                "paso": 6,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 7,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 8,
+                "accion": "cantidad",
+                "nombre": "",
+                "estado": "ok"
+              },
+              {
+                "paso": 9,
+                "accion": "rellenar",
+                "nombre": "Task title",
+                "estado": "ok"
+              },
+              {
+                "paso": 10,
+                "accion": "pulsar",
+                "nombre": "Add task",
+                "estado": "ok"
+              },
+              {
+                "paso": 11,
+                "accion": "ausente",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 12,
+                "accion": "cantidad",
+                "nombre": "",
+                "estado": "ok"
+              },
+              {
+                "paso": 13,
+                "accion": "visible",
+                "nombre": "QA A",
+                "estado": "ok"
+              },
+              {
+                "paso": 14,
+                "accion": "visible",
+                "nombre": "QA A",
+                "estado": "ok"
+              }
+            ]
+          },
+          {
+            "escenario": "conservar_tarea_tras_intento_vacio",
+            "estado": "ok",
+            "pasos": [
+              {
+                "paso": 1,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 2,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 3,
+                "accion": "ausente",
+                "nombre": "Comprar pan",
+                "estado": "ok"
+              },
+              {
+                "paso": 4,
+                "accion": "rellenar",
+                "nombre": "Task title",
+                "estado": "ok"
+              },
+              {
+                "paso": 5,
+                "accion": "pulsar",
+                "nombre": "Add task",
+                "estado": "ok"
+              },
+              {
+                "paso": 6,
+                "accion": "visible",
+                "nombre": "Comprar pan",
+                "estado": "ok"
+              },
+              {
+                "paso": 7,
+                "accion": "visible",
+                "nombre": "Comprar pan",
+                "estado": "ok"
+              },
+              {
+                "paso": 8,
+                "accion": "cantidad",
+                "nombre": "",
+                "estado": "ok"
+              },
+              {
+                "paso": 9,
+                "accion": "rellenar",
+                "nombre": "Task title",
+                "estado": "ok"
+              },
+              {
+                "paso": 10,
+                "accion": "pulsar",
+                "nombre": "Add task",
+                "estado": "ok"
+              },
+              {
+                "paso": 11,
+                "accion": "cantidad",
+                "nombre": "",
+                "estado": "ok"
+              },
+              {
+                "paso": 12,
+                "accion": "visible",
+                "nombre": "Comprar pan",
+                "estado": "ok"
+              },
+              {
+                "paso": 13,
+                "accion": "visible",
+                "nombre": "Comprar pan",
+                "estado": "ok"
+              }
+            ]
+          }
+        ]
+      },
+      "regresiones": [],
+      "exploracion": {
+        "estado": "pendiente_revision",
+        "detalle": "Exploracion detenida por repeticion sin avance.",
+        "pasos": [
+          {
+            "accion": "rellenar",
+            "nombre": "Task title",
+            "estado": "ok"
+          },
+          {
+            "accion": "pulsar",
+            "nombre": "Add task",
+            "estado": "ok"
+          },
+          {
+            "accion": "visible",
+            "nombre": "Mark Tarea ficticia de prueba complete",
+            "estado": "ok"
+          },
+          {
+            "accion": "rellenar",
+            "nombre": "Task title",
+            "estado": "ok"
+          },
+          {
+            "accion": "valor",
+            "nombre": "Task title",
+            "estado": "ok"
+          },
+          {
+            "accion": "pulsar",
+            "nombre": "Add task",
+            "estado": "ok"
+          },
+          {
+            "accion": "cantidad",
+            "nombre": "",
+            "estado": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "criterio": "Al exportar, una vista CSV visible contiene las tareas reales, una por fila con encabezado titulo; un titulo con coma y comillas dobles se escapa correctamente segun CSV.",
+      "estado": "pendiente_revision",
+      "evidencia": "Falta una suite E2E suficiente.",
+      "e2e": {
+        "suite": "b05ee642757aa34712b2b6fef7ed2cf259e16a9593dff00f2d4731d978f4499b",
+        "casos": [
+          {
+            "escenario": "csv_vacio",
+            "estado": "ok",
+            "pasos": [
+              {
+                "paso": 1,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 2,
+                "accion": "ausente",
+                "nombre": "CSV",
+                "estado": "ok"
+              },
+              {
+                "paso": 3,
+                "accion": "pulsar",
+                "nombre": "Export CSV",
+                "estado": "ok"
+              },
+              {
+                "paso": 4,
+                "accion": "visible",
+                "nombre": "CSV",
+                "estado": "ok"
+              },
+              {
+                "paso": 5,
+                "accion": "csv_filas",
+                "nombre": "CSV",
+                "estado": "ok"
+              }
+            ]
+          },
+          {
+            "escenario": "csv_tareas_reales",
+            "estado": "ok",
+            "pasos": [
+              {
+                "paso": 1,
+                "accion": "ausente",
+                "nombre": "Revisar informe",
+                "estado": "ok"
+              },
+              {
+                "paso": 2,
+                "accion": "ausente",
+                "nombre": "Enviar resumen",
+                "estado": "ok"
+              },
+              {
+                "paso": 3,
+                "accion": "rellenar",
+                "nombre": "Task title",
+                "estado": "ok"
+              },
+              {
+                "paso": 4,
+                "accion": "pulsar",
+                "nombre": "Add task",
+                "estado": "ok"
+              },
+              {
+                "paso": 5,
+                "accion": "visible",
+                "nombre": "Revisar informe",
+                "estado": "ok"
+              },
+              {
+                "paso": 6,
+                "accion": "rellenar",
+                "nombre": "Task title",
+                "estado": "ok"
+              },
+              {
+                "paso": 7,
+                "accion": "pulsar",
+                "nombre": "Add task",
+                "estado": "ok"
+              },
+              {
+                "paso": 8,
+                "accion": "visible",
+                "nombre": "Enviar resumen",
+                "estado": "ok"
+              },
+              {
+                "paso": 9,
+                "accion": "visible",
+                "nombre": "Revisar informe",
+                "estado": "ok"
+              },
+              {
+                "paso": 10,
+                "accion": "ausente",
+                "nombre": "CSV",
+                "estado": "ok"
+              },
+              {
+                "paso": 11,
+                "accion": "pulsar",
+                "nombre": "Export CSV",
+                "estado": "ok"
+              },
+              {
+                "paso": 12,
+                "accion": "visible",
+                "nombre": "CSV",
+                "estado": "ok"
+              },
+              {
+                "paso": 13,
+                "accion": "csv_filas",
+                "nombre": "CSV",
+                "estado": "ok"
+              }
+            ]
+          },
+          {
+            "escenario": "csv_coma_comillas",
+            "estado": "ok",
+            "pasos": [
+              {
+                "paso": 1,
+                "accion": "visible",
+                "nombre": "No tasks here yet. Add your first task above!",
+                "estado": "ok"
+              },
+              {
+                "paso": 2,
+                "accion": "ausente",
+                "nombre": "Revisar \"informe\", final",
+                "estado": "ok"
+              },
+              {
+                "paso": 3,
+                "accion": "rellenar",
+                "nombre": "Task title",
+                "estado": "ok"
+              },
+              {
+                "paso": 4,
+                "accion": "pulsar",
+                "nombre": "Add task",
+                "estado": "ok"
+              },
+              {
+                "paso": 5,
+                "accion": "visible",
+                "nombre": "Revisar \"informe\", final",
+                "estado": "ok"
+              },
+              {
+                "paso": 6,
+                "accion": "pulsar",
+                "nombre": "Export CSV",
+                "estado": "ok"
+              },
+              {
+                "paso": 7,
+                "accion": "csv_filas",
+                "nombre": "CSV",
+                "estado": "ok"
+              }
+            ]
+          }
+        ]
+      },
+      "regresiones": []
+    }
+  ]
+}

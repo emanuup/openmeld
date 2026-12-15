@@ -73,8 +73,33 @@ class Contrato(BaseModel):
             raise ValueError("Dependencias nuevas necesitan nombre npm y versión exacta.")
         return v
 
-def _docker(*args, timeout=100, cwd=None):
+def _docker(*args, timeout=100, cwd=None, capturar=False):
     # Never invoke a shell or inherit Docker/Compose configuration from the model.
+    if capturar:
+        import threading
+        datos=bytearray()
+        truncado=False
+        try:
+            with subprocess.Popen(["docker",*args],cwd=cwd,env=sandbox._entorno(),
+                    stdout=subprocess.PIPE,stderr=subprocess.DEVNULL) as proc:
+                def recoger():
+                    nonlocal truncado
+                    while chunk:=proc.stdout.read(8192):
+                        libre=max(0,65536-len(datos))
+                        datos.extend(chunk[:libre])
+                        truncado=truncado or len(chunk)>libre
+                lector=threading.Thread(target=recoger,daemon=True)
+                lector.start()
+                try:proc.wait(timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+                    raise RuntimeError("Docker no completo la ejecucion de comando.") from None
+                finally:lector.join()
+                try:salida=datos.decode("utf-8").replace("\r\n","\n").rstrip("\n")
+                except UnicodeError:salida="";truncado=True
+                return {"codigo":proc.returncode,"salida":salida,"truncado":truncado}
+        except OSError as exc:raise RuntimeError("Docker no disponible para comando.") from exc
     try:
         r=subprocess.run(["docker",*args],cwd=cwd,env=sandbox._entorno(),capture_output=True,
                          encoding="utf-8",errors="replace",timeout=timeout)
@@ -313,11 +338,21 @@ def _url(raiz,d,prueba):
     return "http://127.0.0.1:"+m[1]
 
 async def iniciar(pid,version,prueba=False,huella_esperada=None):
+    from . import runtime_admission
+    d=_config(pid,version)
+    if not d:raise ValueError("Runtime multiservicio no preparado.")
+    # Existing app, database and HTTP proxy have fixed limits.
+    async with runtime_admission.reserve(_docker,(2.5,1152),replace_project=_nombre(d,prueba),wait_seconds=runtime_admission.runtime_policy.contention_wait()):
+        return await _iniciar(pid,version,prueba,huella_esperada)
+
+
+async def _iniciar(pid,version,prueba=False,huella_esperada=None):
+    from . import runtime_admission
     raiz=_raiz(pid,version);d=_config(pid,version)
     if not d or not huella_esperada or await asyncio.to_thread(huella,pid,version)!=huella_esperada:
         raise ValueError("Artefactos multiservicio no verificados.")
     try:
-        await asyncio.to_thread(_cmd,raiz,d,prueba,"up","-d","--pull","never","--no-build",timeout=100)
+        await runtime_admission.blocking(_cmd,raiz,d,prueba,"up","-d","--pull","never","--no-build",timeout=100)
         async with httpx.AsyncClient(timeout=3,trust_env=False,follow_redirects=False) as client:
             for _ in range(45):
                 url=await asyncio.to_thread(_url,raiz,d,prueba)

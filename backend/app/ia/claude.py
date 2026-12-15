@@ -7,6 +7,7 @@ import os
 from typing import TypeVar
 
 from pydantic import BaseModel
+from . import diagnostico
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -49,9 +50,9 @@ async def estructurado(system: str, prompt: str, schema: type[T], max_tokens: in
             **extra,
         )
     except anthropic.APIStatusError as exc:
-        raise RuntimeError(f"error del modelo ({exc.status_code})") from exc
+        raise diagnostico.ErrorConexion(diagnostico.desde_status(exc.status_code)) from None
     except anthropic.APIConnectionError as exc:
-        raise RuntimeError("sin conexión con el modelo") from exc
+        raise diagnostico.ErrorConexion(("timeout",) if isinstance(exc, anthropic.APITimeoutError) else ("red",)) from None
     if r.stop_reason == "refusal" or r.parsed_output is None:
-        raise RuntimeError(f"respuesta no utilizable ({r.stop_reason})")
+        raise diagnostico.ErrorConexion(("esquema",))
     return r.parsed_output, r.usage.input_tokens, r.usage.output_tokens

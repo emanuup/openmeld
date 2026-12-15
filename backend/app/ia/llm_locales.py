@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 
 import httpx
+from . import diagnostico
 from .otros import _instruccion, _validar
 
 MOTORES = {
@@ -135,7 +136,10 @@ async def validar(id,modelo):
 
 async def estructurado(id,modelo,system,prompt,schema,max_tokens):
     async with _CUPO:
-        await validar(id,modelo)
+        try:
+            await validar(id,modelo)
+        except (ValueError, PermissionError) as exc:
+            raise diagnostico.ErrorConexion(("modelo",) if isinstance(exc, ValueError) else ("autenticacion",)) from None
         mensajes=[{"role":"system","content":system},{"role":"user","content":prompt+_instruccion(schema)}]
         cuerpo={"model":modelo,"messages":mensajes,"stream":False}
         base=MOTORES[id][2]
@@ -147,7 +151,7 @@ async def estructurado(id,modelo,system,prompt,schema,max_tokens):
                     show.raise_for_status()
                     info=show.json()
                     if info.get("remote_host") or info.get("remote_model") or (isinstance(info.get("capabilities"),list) and "completion" not in info["capabilities"]):
-                        raise RuntimeError("El modelo no es un LLM local de texto.")
+                        raise diagnostico.ErrorConexion(("modelo",))
                     cuerpo.update(format=schema.model_json_schema(),options={"num_predict":max_tokens})
                     r=await c.post(base+"/api/chat",json=cuerpo)
                 else:
@@ -156,7 +160,7 @@ async def estructurado(id,modelo,system,prompt,schema,max_tokens):
                 r.raise_for_status()
                 d=r.json()
             if id=="local-ollama":
-                if d.get("model")!=modelo: raise RuntimeError("El motor devolvió otro modelo.")
+                if d.get("model")!=modelo: raise diagnostico.ErrorConexion(("modelo",))
                 return _validar(schema,d["message"]["content"]),int(d.get("prompt_eval_count") or 0),int(d.get("eval_count") or 0)
             if d.get("model")!=modelo: raise RuntimeError("El motor devolvió otro modelo.")
             uso=d.get("usage") or {}

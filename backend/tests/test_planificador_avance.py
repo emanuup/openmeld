@@ -110,6 +110,53 @@ async def test():
         ref=state["referencias"][sub.referencias[0]]
         f=sub.fragmentos[0]
         assert (f.archivo,f.desde,f.hasta)==(ref["ruta"],ref["desde"],ref["hasta"])
+    # A batch must validate each literal criterion and all references before
+    # any coverage is committed; it cannot invent server-owned fragments.
+    state.pop("final",None)
+    state["cobertura"].clear()
+    state.pop("firma",None)
+    ref=next(k for k,v in state["referencias"].items() if v["repo"]==A)
+    def cov(criterion,refs):
+        return {"requisito":criterion,"repos":[A],"enfoque":"Fixture evidence",
+                "referencias_reuso":refs,"subtareas":[]}
+    def invalid_batch(ctx):
+        return {"accion":"definir_lote","coberturas":[cov("Filtrar",[ref]),cov("Guardar",["inventada"])]}
+    def valid_batch(ctx):
+        assert ctx["ultimo_resultado"].get("error") and not state["cobertura"]
+        return {"accion":"definir_lote","coberturas":[cov("Filtrar",[ref]),cov("Guardar",[ref])]}
+    def batch_finish(ctx):
+        assert len(ctx["ultimo_resultado"]["definidas"])==2
+        assert ctx["registro_avance"]["criterios_pendientes"]==[]
+        return {"accion":"finalizar","resumen":"Dos criterios"}
+    prop=await call([invalid_batch,valid_batch,batch_finish])
+    assert len(prop.cobertura)==2 and not prop.pendientes
+    try:
+        p.DecisionTrasplante.model_validate({"accion":"definir_lote","coberturas":[{**cov("Filtrar",[ref]),"archivos":[]}]})
+    except ValidationError:pass
+    else:raise AssertionError("batch accepted server-owned fields")
+    print("PASS atomic coverage batches preserve literal criteria, exact references and server-owned fields")
+    # One corrective response for invalid structured output; no fallback or
+    # retries on authorization/quota. Existing validated state is not cleared.
+    state.pop("final",None)
+    state.pop("firma",None)
+    calls=[]
+    async def malformed_then_valid(tarea,system,prompt,schema,max_tokens):
+        calls.append((system,prompt))
+        if len(calls)==1:
+            raise ia.IAConexionInterrumpida("La CLI no pudo completar la llamada. Indicio de diagn\u00f3stico: esquema. No se cambi\u00f3 de motor.")
+        assert "respuesta anterior no cumplio" in system
+        assert prompt==calls[0][1]
+        return schema(accion="finalizar",resumen="Correccion del formato")
+    with patch.object(ia,"estructurado",side_effect=malformed_then_valid):
+        corrected=await p.proponer(req,comps,fuentes=lambda c:sources[c["repo"]],estado=state,spari=True,trasplante=True)
+    assert len(calls)==2 and len(corrected.cobertura)==2
+    state.pop("final",None)
+    with patch.object(ia,"estructurado",side_effect=ia.IAConexionInterrumpida("La CLI: cuota agotada")) as blocked:
+        try:await p.proponer(req,comps,fuentes=lambda c:sources[c["repo"]],estado=state,spari=True,trasplante=True)
+        except ia.IAConexionInterrumpida:pass
+        else:raise AssertionError("quota failure must stop")
+        assert blocked.call_count==1
+    print("PASS one schema correction only; same evidence and no quota retry")
     # Reject stale state even when source archives remain legitimate.
     with patch.object(ia,"estructurado") as blocked:
         try:await p.proponer({**req,"criterios_aceptacion":["Changed"]},comps,fuentes=lambda c:sources[c["repo"]],estado=state,spari=True,trasplante=True)
