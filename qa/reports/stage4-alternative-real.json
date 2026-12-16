@@ -1,0 +1,566 @@
+{
+  "run_id": "eddbd0808270beb4",
+  "model": "gpt-6-sol",
+  "mode": "real_stages4_8_api",
+  "started": "2026-12-14T23:35:41.690043+00:00",
+  "status": "plan_not_ready",
+  "events": [
+    {
+      "step": "native_connection_verified",
+      "seconds": 9.437,
+      "usage": {
+        "entrada": 16485,
+        "salida": 16485,
+        "llamadas": 31,
+        "tope": 60000,
+        "agotado": false
+      }
+    },
+    {
+      "step": "stage4_result",
+      "seconds": 9.437,
+      "status": "esperando_aprobacion",
+      "candidates": [
+        {
+          "repo": "Nirmalkoswatta/Todo-app",
+          "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a",
+          "license": "MIT",
+          "suggested": false,
+          "excluded": true,
+          "score": 65,
+          "security": {
+            "estado": "bloqueado",
+            "pruebas": [
+              {
+                "nombre": "Manifiesto npm",
+                "estado": "ok",
+                "detalle": "Manifiesto y lockfile presentes; orígenes npm públicos declarados."
+              },
+              {
+                "nombre": "Antivirus",
+                "estado": "ok",
+                "detalle": "Defender: sin amenazas detectadas en el análisis."
+              },
+              {
+                "nombre": "Semgrep",
+                "estado": "pendiente",
+                "detalle": "Análisis de código no concluyente."
+              },
+              {
+                "nombre": "Trivy",
+                "estado": "bloqueado",
+                "detalle": "37 vulnerabilidades altas/críticas, 25 de otras severidades y 0 posibles secretos. Los secretos no se muestran; estos hallazgos no confirman malware. Identificadores: CVE-2026-102276, CVE-2026-102278, CVE-2026-112942, CVE-2026-13149, CVE-2026-137197, CVE-2026-137198, CVE-2026-137199, CVE-2026-14257, CVE-2026-26996, CVE-2026-27606, CVE-2026-27903, CVE-2026-27904 (+16 más)."
+              },
+              {
+                "nombre": "GuardDog",
+                "estado": "ok",
+                "detalle": "Análisis estático local sin hallazgos en las reglas ejecutadas (no certifica ausencia de malware)."
+              },
+              {
+                "nombre": "OpenSSF Malicious Packages",
+                "estado": "ok",
+                "detalle": "258 versiones npm contrastadas con OSV; 0 avisos MAL (paquetes reportados como maliciosos)."
+              }
+            ],
+            "sha256_fuente": "09f03a1d07672a9254947a81db31a5e4e8a977ed030abac2d883328358d2d8a2"
+          },
+          "stack": {
+            "estado": "compatible",
+            "faltantes": []
+          }
+        },
+        {
+          "repo": "zaidmukaddam/vif",
+          "commit": "797d51836a543516fd384a9a74795170861e90ec",
+          "license": "MIT",
+          "suggested": false,
+          "excluded": false,
+          "score": 48,
+          "security": {
+            "estado": "pendiente",
+            "pruebas": []
+          },
+          "stack": {
+            "estado": "pendiente",
+            "faltantes": []
+          }
+        }
+      ],
+      "recommended": null
+    },
+    {
+      "step": "alternative_review_only",
+      "seconds": 9.437,
+      "repo": "zaidmukaddam/vif"
+    },
+    {
+      "step": "stage5_selection",
+      "seconds": 9.578,
+      "selected": [
+        "zaidmukaddam/vif"
+      ],
+      "commit": "797d51836a543516fd384a9a74795170861e90ec"
+    },
+    {
+      "step": "agent_event",
+      "seconds": 9.765,
+      "agent": "Planificador",
+      "event_status": "trabajando",
+      "stage": "plan",
+      "usage": {
+        "entrada": 16485,
+        "salida": 16485,
+        "llamadas": 31,
+        "tope": 60000,
+        "agotado": false
+      }
+    },
+    {
+      "step": "protection_event",
+      "seconds": 11.875,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "Nirmalkoswatta/Todo-app",
+          "state": "bloqueado",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "ok"
+            ],
+            [
+              "semgrep",
+              "pendiente"
+            ],
+            [
+              "trivy",
+              "bloqueado"
+            ],
+            [
+              "guarddog",
+              "ok"
+            ],
+            [
+              "openssf",
+              "ok"
+            ]
+          ]
+        },
+        {
+          "repo": "zaidmukaddam/vif",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "espera"
+            ],
+            [
+              "antivirus",
+              "espera"
+            ],
+            [
+              "semgrep",
+              "espera"
+            ],
+            [
+              "trivy",
+              "espera"
+            ],
+            [
+              "guarddog",
+              "espera"
+            ],
+            [
+              "openssf",
+              "espera"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 12.156,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "Nirmalkoswatta/Todo-app",
+          "state": "bloqueado",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "ok"
+            ],
+            [
+              "semgrep",
+              "pendiente"
+            ],
+            [
+              "trivy",
+              "bloqueado"
+            ],
+            [
+              "guarddog",
+              "ok"
+            ],
+            [
+              "openssf",
+              "ok"
+            ]
+          ]
+        },
+        {
+          "repo": "zaidmukaddam/vif",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "analizando"
+            ],
+            [
+              "antivirus",
+              "espera"
+            ],
+            [
+              "semgrep",
+              "espera"
+            ],
+            [
+              "trivy",
+              "espera"
+            ],
+            [
+              "guarddog",
+              "espera"
+            ],
+            [
+              "openssf",
+              "espera"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 12.281,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "Nirmalkoswatta/Todo-app",
+          "state": "bloqueado",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "ok"
+            ],
+            [
+              "semgrep",
+              "pendiente"
+            ],
+            [
+              "trivy",
+              "bloqueado"
+            ],
+            [
+              "guarddog",
+              "ok"
+            ],
+            [
+              "openssf",
+              "ok"
+            ]
+          ]
+        },
+        {
+          "repo": "zaidmukaddam/vif",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "pendiente"
+            ],
+            [
+              "antivirus",
+              "espera"
+            ],
+            [
+              "semgrep",
+              "espera"
+            ],
+            [
+              "trivy",
+              "espera"
+            ],
+            [
+              "guarddog",
+              "espera"
+            ],
+            [
+              "openssf",
+              "espera"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 13.406,
+      "event_status": "listo",
+      "state": "finalizada",
+      "rows": [
+        {
+          "repo": "Nirmalkoswatta/Todo-app",
+          "state": "bloqueado",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "ok"
+            ],
+            [
+              "semgrep",
+              "pendiente"
+            ],
+            [
+              "trivy",
+              "bloqueado"
+            ],
+            [
+              "guarddog",
+              "ok"
+            ],
+            [
+              "openssf",
+              "ok"
+            ]
+          ]
+        },
+        {
+          "repo": "zaidmukaddam/vif",
+          "state": "pendiente",
+          "controls": [
+            [
+              "manifiesto",
+              "pendiente"
+            ],
+            [
+              "antivirus",
+              "no_analizado"
+            ],
+            [
+              "semgrep",
+              "no_analizado"
+            ],
+            [
+              "trivy",
+              "no_analizado"
+            ],
+            [
+              "guarddog",
+              "no_analizado"
+            ],
+            [
+              "openssf",
+              "no_analizado"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "agent_event",
+      "seconds": 13.531,
+      "agent": "Planificador",
+      "event_status": "trabajando",
+      "stage": "plan",
+      "usage": {
+        "entrada": 16485,
+        "salida": 16485,
+        "llamadas": 31,
+        "tope": 60000,
+        "agotado": false
+      }
+    },
+    {
+      "step": "agent_event",
+      "seconds": 13.609,
+      "agent": "Planificador",
+      "event_status": "listo",
+      "stage": "plan",
+      "usage": {
+        "entrada": 16485,
+        "salida": 16485,
+        "llamadas": 31,
+        "tope": 60000,
+        "agotado": false
+      }
+    },
+    {
+      "step": "stage6_plan",
+      "seconds": 13.703,
+      "status": "orquestacion",
+      "histories": 8,
+      "blockers": [
+        "zaidmukaddam/vif: revisión de seguridad no superada."
+      ],
+      "error_plan": null,
+      "usage": {
+        "entrada": 16485,
+        "salida": 16485,
+        "llamadas": 31,
+        "tope": 60000,
+        "agotado": false
+      },
+      "checkpoint": false
+    },
+    {
+      "step": "finished",
+      "seconds": 13.812,
+      "status": "plan_not_ready",
+      "usage": {
+        "entrada": 16485,
+        "salida": 16485,
+        "llamadas": 31,
+        "tope": 60000,
+        "agotado": false
+      }
+    }
+  ],
+  "through": 6,
+  "candidates": [
+    {
+      "repo": "Nirmalkoswatta/Todo-app",
+      "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a",
+      "license": "MIT",
+      "suggested": false,
+      "excluded": true,
+      "score": 65,
+      "security": {
+        "estado": "bloqueado",
+        "pruebas": [
+          {
+            "nombre": "Manifiesto npm",
+            "estado": "ok",
+            "detalle": "Manifiesto y lockfile presentes; orígenes npm públicos declarados."
+          },
+          {
+            "nombre": "Antivirus",
+            "estado": "ok",
+            "detalle": "Defender: sin amenazas detectadas en el análisis."
+          },
+          {
+            "nombre": "Semgrep",
+            "estado": "pendiente",
+            "detalle": "Análisis de código no concluyente."
+          },
+          {
+            "nombre": "Trivy",
+            "estado": "bloqueado",
+            "detalle": "37 vulnerabilidades altas/críticas, 25 de otras severidades y 0 posibles secretos. Los secretos no se muestran; estos hallazgos no confirman malware. Identificadores: CVE-2026-102276, CVE-2026-102278, CVE-2026-112942, CVE-2026-13149, CVE-2026-137197, CVE-2026-137198, CVE-2026-137199, CVE-2026-14257, CVE-2026-26996, CVE-2026-27606, CVE-2026-27903, CVE-2026-27904 (+16 más)."
+          },
+          {
+            "nombre": "GuardDog",
+            "estado": "ok",
+            "detalle": "Análisis estático local sin hallazgos en las reglas ejecutadas (no certifica ausencia de malware)."
+          },
+          {
+            "nombre": "OpenSSF Malicious Packages",
+            "estado": "ok",
+            "detalle": "258 versiones npm contrastadas con OSV; 0 avisos MAL (paquetes reportados como maliciosos)."
+          }
+        ],
+        "sha256_fuente": "09f03a1d07672a9254947a81db31a5e4e8a977ed030abac2d883328358d2d8a2"
+      },
+      "stack": {
+        "estado": "compatible",
+        "faltantes": []
+      }
+    },
+    {
+      "repo": "zaidmukaddam/vif",
+      "commit": "797d51836a543516fd384a9a74795170861e90ec",
+      "license": "MIT",
+      "suggested": false,
+      "excluded": false,
+      "score": 48,
+      "security": {
+        "estado": "pendiente",
+        "pruebas": [
+          {
+            "nombre": "Manifiesto de fuente",
+            "estado": "pendiente",
+            "detalle": "Manifiesto npm anidado sin lock reproducible."
+          }
+        ],
+        "autenticacion": {
+          "sso": "no_detectado",
+          "api": "no_detectado",
+          "evidencia_sso": [],
+          "evidencia_api": []
+        },
+        "stack": [
+          "Next.js",
+          "React",
+          "Tailwind CSS",
+          "TypeScript",
+          "npm"
+        ],
+        "sha256_fuente": "fab74a9eb5d9667b85e1ad5ee9827dc13cfc98b92893f8b99b1f02638e49a9c2"
+      },
+      "stack": {
+        "estado": "pendiente",
+        "faltantes": []
+      }
+    }
+  ],
+  "stage4": true,
+  "stage5": true,
+  "plan": {
+    "status": "orquestacion",
+    "histories": 8,
+    "blockers": [
+      "zaidmukaddam/vif: revisión de seguridad no superada."
+    ],
+    "error_plan": null,
+    "usage": {
+      "entrada": 16485,
+      "salida": 16485,
+      "llamadas": 31,
+      "tope": 60000,
+      "agotado": false
+    },
+    "checkpoint": false
+  },
+  "usage": {
+    "entrada": 16485,
+    "salida": 16485,
+    "llamadas": 31,
+    "tope": 60000,
+    "agotado": false
+  },
+  "product_status": "orquestacion",
+  "product_stage": "plan",
+  "plan_checkpoint": false,
+  "source_unchanged": true,
+  "finished": "2026-12-14T23:35:55.494710+00:00"
+}

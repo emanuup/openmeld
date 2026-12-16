@@ -8,10 +8,12 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
-from .base import ProveedorCLI, _CUPO
+from .base import ProveedorCLI, _CUPO, ErrorEjecucionCLI, TIMEOUT_LLAMADA
+from .. import diagnostico
 from .subprocesos import ejecutar
 from .. import sesiones
 from . import vinculo_cli
@@ -25,6 +27,7 @@ _SETTINGS = {"agentMode": "plan", "toolPermission": "strict",
 
 class AntigravityLocal(ProveedorCLI):
     ID = "antigravity"
+    ACP_CATALOGO = True
     NOMBRE = "Google Antigravity CLI"
     BIN = "agy"
     RIESGO = "medio"
@@ -125,7 +128,7 @@ class AntigravityLocal(ProveedorCLI):
         except (OSError,RuntimeError,ValueError,asyncio.TimeoutError):
             return None
 
-    async def iniciar(self, sid):
+    async def iniciar(self, sid, solo_existente=False):
         if not self.disponible():
             raise RuntimeError("Antigravity CLI no está disponible en este equipo.")
         d=vinculo_cli.leer(self._vinculo(sid))
@@ -140,6 +143,8 @@ class AntigravityLocal(ProveedorCLI):
         # Do not open a redundant login when auth exists but identity is unavailable.
         if await self._sondear(sid):
             raise RuntimeError("Antigravity está autorizado, pero no pudimos verificar su identidad. Reintenta la comprobación.")
+        if solo_existente:
+            raise PermissionError("No hay cuenta nativa verificable; no se abre inicio de sesion.")
         anterior = self._terminales.get(sid)
         if anterior is not None and anterior.poll() is None:
             return {"terminal":True,"pide_codigo":False}
@@ -189,39 +194,83 @@ class AntigravityLocal(ProveedorCLI):
     def comando(self,system,prompt,schema,max_tokens,modelo=None):
         texto = system + "\n\n" + prompt + "\nDevuelve exclusivamente el objeto JSON solicitado, sin usar herramientas."
         return [self.binario(),*(["--model",modelo] if modelo else []),"--mode","plan","--sandbox","--settings",json.dumps(_SETTINGS),
-                "--disable-slash-commands","--print-timeout","90s","--output-format","json",
+                "--disable-slash-commands","--print-timeout","0s","--output-format","json",
                 "--json-schema",json.dumps(schema.model_json_schema()),"--print",texto],None
 
     def extraer(self,salida,schema):
         d = json.loads(salida)
+        if not isinstance(d,dict):
+            raise ErrorEjecucionCLI(("esquema",))
+        if d.get("denied_actions"):
+            raise ErrorEjecucionCLI(("sandbox",))
         if d.get("status") != "SUCCESS":
-            raise ValueError("Antigravity no completó la respuesta")
-        respuesta = d.get("response")
-        if isinstance(respuesta,str):
-            obj = schema.model_validate_json(respuesta)
+            raise ErrorEjecucionCLI(diagnostico.cli_fallo(d.get("error"), d.get("message"), d.get("status")))
+        # The documented agy envelope exposes the parsed result here. Free
+        # text is not authoritative when structured_output is available.
+        if d.get("structured_output") is not None:
+            obj = schema.model_validate(d["structured_output"])
         else:
-            obj = schema.model_validate(respuesta)
+            respuesta = d.get("response")
+            if isinstance(respuesta,str):
+                texto = respuesta.strip()
+                # A single complete fenced JSON document is equivalent to raw JSON.
+                if texto.startswith("```") and texto.endswith("```"):
+                    filas = texto.splitlines()
+                    if len(filas)>=3 and filas[0].lower() in ("```json","```") and filas[-1]=="```":
+                        texto = "\n".join(filas[1:-1])
+                obj = schema.model_validate_json(texto)
+            else:
+                obj = schema.model_validate(respuesta)
         u = d.get("usage") or {}
         return obj,int(u.get("input_tokens") or 0),int(u.get("output_tokens") or 0)+int(u.get("thinking_tokens") or 0)
 
     async def estructurado(self,sid,system,prompt,schema,max_tokens,modelo=None):
-        if not await self.conectado(sid) or not await self.revision_conexion(sid):
-            raise RuntimeError("Antigravity: conexión o identidad no autorizada")
-        argv,_ = self.comando(system,prompt,schema,max_tokens,modelo= modelo)
+        from . import canal
+        argv,_ = self.comando(system,prompt,schema,max_tokens,modelo=modelo)
         async with _CUPO:
-            return await ejecutar(lambda: self._inferir(sid,argv,schema))
+            # A manager-validated turn already checked the current catalogue.
+            # Confirm the same account and executable immediately before dispatch,
+            # without launching redundant interactive identity probes.
+            turno = canal.actual(self,sid,modelo,argv[0])
+            if turno is not None:
+                await canal.confirmar(self,sid,modelo,argv[0])
+            elif not await self.conectado(sid) or not await self.revision_conexion(sid):
+                raise ErrorEjecucionCLI(("autenticacion",))
+            from ..telemetria import medir
+            with medir("proceso_inferencia"):
+                return await ejecutar(lambda: self._inferir(sid,argv,schema))
 
     async def _inferir(self,sid,argv,schema):
+        # agy supports file paths for --settings and --json-schema. Avoid
+        # Windows command-line quoting and size issues with complex schemas.
+        workspace = self._workspace(sid)
+        with tempfile.TemporaryDirectory(prefix="turno-", dir=self._raiz(sid)) as d:
+            ruta = Path(d)
+            settings = ruta / "settings.json"
+            formato = ruta / "schema.json"
+            # Trust only the adapter's dedicated workspace, never the project.
+            settings.write_text(json.dumps({**_SETTINGS, "trustedWorkspaces":[str(workspace)]}), encoding="utf-8")
+            formato.write_text(json.dumps(schema.model_json_schema()), encoding="utf-8")
+            cmd = list(argv)
+            cmd[cmd.index("--settings")+1] = str(settings)
+            cmd[cmd.index("--json-schema")+1] = str(formato)
+            return await self._ejecutar_inferencia(sid,cmd,schema,workspace)
+
+    async def _ejecutar_inferencia(self,sid,argv,schema,workspace):
         p = await asyncio.create_subprocess_exec(*argv,env=self.entorno(sid),
-                cwd=str(self._workspace(sid)),stdin=asyncio.subprocess.DEVNULL,
+                cwd=str(workspace),stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE)
         try:
-            out,_ = await asyncio.wait_for(p.communicate(),100)
+            out,err = await asyncio.wait_for(p.communicate(),TIMEOUT_LLAMADA)
             if p.returncode != 0:
-                raise RuntimeError("Antigravity no completó la llamada")
+                raise ErrorEjecucionCLI(diagnostico.cli_fallo(err, out))
             return self.extraer(out.decode("utf-8"),schema)
-        except (ValueError,TypeError,KeyError,asyncio.TimeoutError,OSError):
-            raise RuntimeError("Antigravity no devolvió una respuesta JSON válida") from None
+        except asyncio.TimeoutError:
+            raise ErrorEjecucionCLI(("timeout",)) from None
+        except ErrorEjecucionCLI:
+            raise
+        except (ValueError,TypeError,KeyError,OSError) as exc:
+            raise ErrorEjecucionCLI(diagnostico.clasificar(exc) or ("esquema",)) from None
         finally:
             if p.returncode is None:
                 try:

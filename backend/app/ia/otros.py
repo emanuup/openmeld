@@ -9,6 +9,7 @@ import os
 
 import httpx
 from pydantic import ValidationError
+from . import diagnostico
 
 
 def _instruccion(schema) -> str:
@@ -20,7 +21,7 @@ def _validar(schema, texto: str):
     try:
         return schema.model_validate_json(texto)
     except ValidationError as exc:
-        raise RuntimeError("la respuesta no cumple el esquema") from exc
+        raise diagnostico.ErrorConexion(("esquema",)) from None
 
 
 class OpenAI:
@@ -41,7 +42,7 @@ class OpenAI:
             r = await c.post("https://api.openai.com/v1/chat/completions", json=cuerpo,
                              headers={"Authorization": f"Bearer {(clave or os.environ['OPENAI_API_KEY'])}"})
         if r.status_code >= 400:
-            raise RuntimeError(f"error de OpenAI ({r.status_code})")
+            raise diagnostico.ErrorConexion(diagnostico.desde_status(r.status_code))
         d = r.json()
         uso = d.get("usage", {})
         return (_validar(schema, d["choices"][0]["message"]["content"]),
@@ -66,11 +67,11 @@ class Gemini:
         async with httpx.AsyncClient(timeout=120) as c:
             r = await c.post(url, json=cuerpo, headers={"x-goog-api-key": clave or os.environ["GEMINI_API_KEY"]})
         if r.status_code >= 400:
-            raise RuntimeError(f"error de Gemini ({r.status_code})")
+            raise diagnostico.ErrorConexion(diagnostico.desde_status(r.status_code))
         d = r.json()
         try:
             texto = d["candidates"][0]["content"]["parts"][0]["text"]
         except (KeyError, IndexError) as exc:
-            raise RuntimeError("Gemini no devolvió texto") from exc
+            raise diagnostico.ErrorConexion(("esquema",)) from None
         uso = d.get("usageMetadata", {})
         return _validar(schema, texto), uso.get("promptTokenCount", 0), uso.get("candidatesTokenCount", 0)

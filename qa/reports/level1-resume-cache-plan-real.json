@@ -1,0 +1,894 @@
+{
+  "run_id": "eddbd0808270beb4",
+  "model": "gpt-6-sol",
+  "mode": "real_stages4_8_api",
+  "started": "2026-12-14T23:50:29.212116+00:00",
+  "status": "plan_not_ready",
+  "events": [
+    {
+      "step": "native_connection_verified",
+      "seconds": 9.234,
+      "usage": {
+        "entrada": 23396,
+        "salida": 23396,
+        "llamadas": 45,
+        "tope": 120000,
+        "agotado": false
+      }
+    },
+    {
+      "step": "agent_event",
+      "seconds": 137.515,
+      "agent": "Evaluador",
+      "event_status": "listo",
+      "stage": "proteccion",
+      "usage": {
+        "entrada": 27007,
+        "salida": 27007,
+        "llamadas": 48,
+        "tope": 120000,
+        "agotado": false
+      }
+    },
+    {
+      "step": "protection_event",
+      "seconds": 137.64,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "espera",
+          "controls": [
+            [
+              "manifiesto",
+              "espera"
+            ],
+            [
+              "antivirus",
+              "espera"
+            ],
+            [
+              "semgrep",
+              "espera"
+            ],
+            [
+              "trivy",
+              "espera"
+            ],
+            [
+              "guarddog",
+              "espera"
+            ],
+            [
+              "openssf",
+              "espera"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 137.75,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "espera"
+            ],
+            [
+              "antivirus",
+              "espera"
+            ],
+            [
+              "semgrep",
+              "espera"
+            ],
+            [
+              "trivy",
+              "espera"
+            ],
+            [
+              "guarddog",
+              "espera"
+            ],
+            [
+              "openssf",
+              "espera"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 137.859,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "espera"
+            ],
+            [
+              "antivirus",
+              "espera"
+            ],
+            [
+              "semgrep",
+              "espera"
+            ],
+            [
+              "trivy",
+              "espera"
+            ],
+            [
+              "guarddog",
+              "espera"
+            ],
+            [
+              "openssf",
+              "espera"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 139.484,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "analizando"
+            ],
+            [
+              "antivirus",
+              "espera"
+            ],
+            [
+              "semgrep",
+              "espera"
+            ],
+            [
+              "trivy",
+              "espera"
+            ],
+            [
+              "guarddog",
+              "espera"
+            ],
+            [
+              "openssf",
+              "espera"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 139.609,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "espera"
+            ],
+            [
+              "semgrep",
+              "espera"
+            ],
+            [
+              "trivy",
+              "espera"
+            ],
+            [
+              "guarddog",
+              "espera"
+            ],
+            [
+              "openssf",
+              "espera"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 139.734,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "analizando"
+            ],
+            [
+              "semgrep",
+              "espera"
+            ],
+            [
+              "trivy",
+              "espera"
+            ],
+            [
+              "guarddog",
+              "espera"
+            ],
+            [
+              "openssf",
+              "espera"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 139.953,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "analizando"
+            ],
+            [
+              "semgrep",
+              "analizando"
+            ],
+            [
+              "trivy",
+              "espera"
+            ],
+            [
+              "guarddog",
+              "espera"
+            ],
+            [
+              "openssf",
+              "espera"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 140.172,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "analizando"
+            ],
+            [
+              "semgrep",
+              "analizando"
+            ],
+            [
+              "trivy",
+              "analizando"
+            ],
+            [
+              "guarddog",
+              "espera"
+            ],
+            [
+              "openssf",
+              "espera"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 140.453,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "analizando"
+            ],
+            [
+              "semgrep",
+              "analizando"
+            ],
+            [
+              "trivy",
+              "analizando"
+            ],
+            [
+              "guarddog",
+              "analizando"
+            ],
+            [
+              "openssf",
+              "espera"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 140.672,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "analizando"
+            ],
+            [
+              "semgrep",
+              "analizando"
+            ],
+            [
+              "trivy",
+              "analizando"
+            ],
+            [
+              "guarddog",
+              "analizando"
+            ],
+            [
+              "openssf",
+              "analizando"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 141.359,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "ok"
+            ],
+            [
+              "semgrep",
+              "analizando"
+            ],
+            [
+              "trivy",
+              "analizando"
+            ],
+            [
+              "guarddog",
+              "analizando"
+            ],
+            [
+              "openssf",
+              "analizando"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 141.484,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "ok"
+            ],
+            [
+              "semgrep",
+              "analizando"
+            ],
+            [
+              "trivy",
+              "ok"
+            ],
+            [
+              "guarddog",
+              "analizando"
+            ],
+            [
+              "openssf",
+              "analizando"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 142.281,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "ok"
+            ],
+            [
+              "semgrep",
+              "analizando"
+            ],
+            [
+              "trivy",
+              "ok"
+            ],
+            [
+              "guarddog",
+              "analizando"
+            ],
+            [
+              "openssf",
+              "ok"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 150.094,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "ok"
+            ],
+            [
+              "semgrep",
+              "analizando"
+            ],
+            [
+              "trivy",
+              "ok"
+            ],
+            [
+              "guarddog",
+              "ok"
+            ],
+            [
+              "openssf",
+              "ok"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 151.531,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "analizando",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "ok"
+            ],
+            [
+              "semgrep",
+              "ok"
+            ],
+            [
+              "trivy",
+              "ok"
+            ],
+            [
+              "guarddog",
+              "ok"
+            ],
+            [
+              "openssf",
+              "ok"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 151.89,
+      "event_status": "trabajando",
+      "state": "analizando",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "sin_hallazgos",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "ok"
+            ],
+            [
+              "semgrep",
+              "ok"
+            ],
+            [
+              "trivy",
+              "ok"
+            ],
+            [
+              "guarddog",
+              "ok"
+            ],
+            [
+              "openssf",
+              "ok"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "protection_event",
+      "seconds": 152.047,
+      "event_status": "listo",
+      "state": "finalizada",
+      "rows": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "state": "sin_hallazgos",
+          "controls": [
+            [
+              "manifiesto",
+              "ok"
+            ],
+            [
+              "antivirus",
+              "ok"
+            ],
+            [
+              "semgrep",
+              "ok"
+            ],
+            [
+              "trivy",
+              "ok"
+            ],
+            [
+              "guarddog",
+              "ok"
+            ],
+            [
+              "openssf",
+              "ok"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "step": "agent_event",
+      "seconds": 152.312,
+      "agent": "Tú",
+      "event_status": "esperando",
+      "stage": "proteccion",
+      "usage": {
+        "entrada": 27007,
+        "salida": 27007,
+        "llamadas": 48,
+        "tope": 120000,
+        "agotado": false
+      }
+    },
+    {
+      "step": "stage4_result",
+      "seconds": 152.406,
+      "status": "esperando_aprobacion",
+      "candidates": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "commit": "4a42a6171c522ca949a5ac70dd6d01875bebb8c8",
+          "license": "MIT",
+          "suggested": true,
+          "excluded": false,
+          "score": 63,
+          "security": {
+            "estado": "sin_hallazgos",
+            "pruebas": [
+              {
+                "nombre": "Manifiesto npm",
+                "estado": "ok",
+                "detalle": "Manifiesto y lockfile presentes; orígenes npm públicos declarados."
+              },
+              {
+                "nombre": "Antivirus",
+                "estado": "ok",
+                "detalle": "Defender: sin amenazas detectadas en el análisis."
+              },
+              {
+                "nombre": "Semgrep",
+                "estado": "ok",
+                "detalle": "0 hallazgos de código potencialmente inseguro; no equivalen a malware confirmado."
+              },
+              {
+                "nombre": "Trivy",
+                "estado": "ok",
+                "detalle": "0 vulnerabilidades altas/críticas, 0 de otras severidades y 0 posibles secretos. Los secretos no se muestran; estos hallazgos no confirman malware."
+              },
+              {
+                "nombre": "GuardDog",
+                "estado": "ok",
+                "detalle": "Análisis estático local sin hallazgos en las reglas ejecutadas (no certifica ausencia de malware)."
+              },
+              {
+                "nombre": "OpenSSF Malicious Packages",
+                "estado": "ok",
+                "detalle": "46 versiones npm contrastadas con OSV; 0 avisos MAL (paquetes reportados como maliciosos)."
+              }
+            ],
+            "sha256_fuente": "2a287c39b447ad6067f26ffc642221ce3f4316699fddc189ef2f561e6a26f7a3"
+          },
+          "stack": {
+            "estado": "compatible",
+            "faltantes": []
+          }
+        }
+      ],
+      "recommended": "ahmed62001/react-todo-app"
+    },
+    {
+      "step": "stage5_selection",
+      "seconds": 152.64,
+      "selected": [
+        "ahmed62001/react-todo-app"
+      ],
+      "commit": "4a42a6171c522ca949a5ac70dd6d01875bebb8c8"
+    },
+    {
+      "step": "agent_event",
+      "seconds": 153.031,
+      "agent": "Planificador",
+      "event_status": "trabajando",
+      "stage": "plan",
+      "usage": {
+        "entrada": 27007,
+        "salida": 27007,
+        "llamadas": 48,
+        "tope": 120000,
+        "agotado": false
+      }
+    },
+    {
+      "step": "agent_event",
+      "seconds": 238.156,
+      "agent": "Planificador",
+      "event_status": "esperando",
+      "stage": "plan",
+      "usage": {
+        "entrada": 27718,
+        "salida": 27718,
+        "llamadas": 50,
+        "tope": 120000,
+        "agotado": false
+      }
+    },
+    {
+      "step": "stage6_plan",
+      "seconds": 238.156,
+      "status": "orquestacion",
+      "histories": 0,
+      "blockers": [],
+      "error_plan": "No se pudo completar el plan. Revisa conexión, cuota y selección; puedes reintentar.",
+      "usage": {
+        "entrada": 27718,
+        "salida": 27718,
+        "llamadas": 50,
+        "tope": 120000,
+        "agotado": false
+      },
+      "checkpoint": true
+    },
+    {
+      "step": "finished",
+      "seconds": 238.281,
+      "status": "plan_not_ready",
+      "usage": {
+        "entrada": 27718,
+        "salida": 27718,
+        "llamadas": 50,
+        "tope": 120000,
+        "agotado": false
+      }
+    }
+  ],
+  "through": 6,
+  "candidates": [
+    {
+      "repo": "ahmed62001/react-todo-app",
+      "commit": "4a42a6171c522ca949a5ac70dd6d01875bebb8c8",
+      "license": "MIT",
+      "suggested": true,
+      "excluded": false,
+      "score": 63,
+      "security": {
+        "estado": "sin_hallazgos",
+        "pruebas": [
+          {
+            "nombre": "Manifiesto npm",
+            "estado": "ok",
+            "detalle": "Manifiesto y lockfile presentes; orígenes npm públicos declarados."
+          },
+          {
+            "nombre": "Antivirus",
+            "estado": "ok",
+            "detalle": "Defender: sin amenazas detectadas en el análisis."
+          },
+          {
+            "nombre": "Semgrep",
+            "estado": "ok",
+            "detalle": "0 hallazgos de código potencialmente inseguro; no equivalen a malware confirmado."
+          },
+          {
+            "nombre": "Trivy",
+            "estado": "ok",
+            "detalle": "0 vulnerabilidades altas/críticas, 0 de otras severidades y 0 posibles secretos. Los secretos no se muestran; estos hallazgos no confirman malware."
+          },
+          {
+            "nombre": "GuardDog",
+            "estado": "ok",
+            "detalle": "Análisis estático local sin hallazgos en las reglas ejecutadas (no certifica ausencia de malware)."
+          },
+          {
+            "nombre": "OpenSSF Malicious Packages",
+            "estado": "ok",
+            "detalle": "46 versiones npm contrastadas con OSV; 0 avisos MAL (paquetes reportados como maliciosos)."
+          }
+        ],
+        "sha256_fuente": "2a287c39b447ad6067f26ffc642221ce3f4316699fddc189ef2f561e6a26f7a3"
+      },
+      "stack": {
+        "estado": "compatible",
+        "faltantes": []
+      }
+    }
+  ],
+  "stage4": true,
+  "stage5": true,
+  "plan": {
+    "status": "orquestacion",
+    "histories": 0,
+    "blockers": [],
+    "error_plan": "No se pudo completar el plan. Revisa conexión, cuota y selección; puedes reintentar.",
+    "usage": {
+      "entrada": 27718,
+      "salida": 27718,
+      "llamadas": 50,
+      "tope": 120000,
+      "agotado": false
+    },
+    "checkpoint": true
+  },
+  "usage": {
+    "entrada": 27718,
+    "salida": 27718,
+    "llamadas": 50,
+    "tope": 120000,
+    "agotado": false
+  },
+  "product_status": "orquestacion",
+  "product_stage": "plan",
+  "plan_checkpoint": true,
+  "product_error": "No se pudo completar el plan. Revisa conexión, cuota y selección; puedes reintentar.",
+  "source_unchanged": true,
+  "finished": "2026-12-14T23:54:27.504356+00:00"
+}

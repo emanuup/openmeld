@@ -1,0 +1,270 @@
+{
+  "run_id": "eddbd0808270beb4",
+  "model": "gpt-6-sol",
+  "mode": "real_stages4_8_api",
+  "started": "2026-12-15T01:02:09.484051+00:00",
+  "status": "delivery_not_verified",
+  "events": [
+    {
+      "step": "native_connection_verified",
+      "seconds": 7.141,
+      "usage": {
+        "entrada": 51035,
+        "salida": 51035,
+        "llamadas": 93,
+        "tope": 120000,
+        "agotado": true
+      }
+    },
+    {
+      "step": "qa_budget_reconfigured",
+      "seconds": 7.407,
+      "previous": 120000,
+      "current": 120000,
+      "consumed": 102070
+    },
+    {
+      "step": "stage4_result",
+      "seconds": 7.407,
+      "status": "error",
+      "candidates": [
+        {
+          "repo": "ahmed62001/react-todo-app",
+          "commit": "4a42a6171c522ca949a5ac70dd6d01875bebb8c8",
+          "license": "MIT",
+          "suggested": true,
+          "excluded": false,
+          "score": 63,
+          "security": {
+            "estado": "sin_hallazgos",
+            "pruebas": [
+              {
+                "nombre": "Manifiesto npm",
+                "estado": "ok",
+                "detalle": "Manifiesto y lockfile presentes; orígenes npm públicos declarados."
+              },
+              {
+                "nombre": "Antivirus",
+                "estado": "ok",
+                "detalle": "Defender: sin amenazas detectadas en el análisis."
+              },
+              {
+                "nombre": "Semgrep",
+                "estado": "ok",
+                "detalle": "0 hallazgos de código potencialmente inseguro; no equivalen a malware confirmado."
+              },
+              {
+                "nombre": "Trivy",
+                "estado": "ok",
+                "detalle": "0 vulnerabilidades altas/críticas, 0 de otras severidades y 0 posibles secretos. Los secretos no se muestran; estos hallazgos no confirman malware."
+              },
+              {
+                "nombre": "GuardDog",
+                "estado": "ok",
+                "detalle": "Análisis estático local sin hallazgos en las reglas ejecutadas (no certifica ausencia de malware)."
+              },
+              {
+                "nombre": "OpenSSF Malicious Packages",
+                "estado": "ok",
+                "detalle": "46 versiones npm contrastadas con OSV; 0 avisos MAL (paquetes reportados como maliciosos)."
+              }
+            ],
+            "sha256_fuente": "2a287c39b447ad6067f26ffc642221ce3f4316699fddc189ef2f561e6a26f7a3"
+          },
+          "stack": {
+            "estado": "compatible",
+            "faltantes": []
+          }
+        }
+      ],
+      "recommended": "ahmed62001/react-todo-app"
+    },
+    {
+      "step": "stage5_selection",
+      "seconds": 7.407,
+      "selected": [
+        "ahmed62001/react-todo-app"
+      ],
+      "commit": "4a42a6171c522ca949a5ac70dd6d01875bebb8c8"
+    },
+    {
+      "step": "stage6_plan",
+      "seconds": 7.407,
+      "status": "error",
+      "histories": 8,
+      "blockers": [],
+      "error_plan": null,
+      "usage": {
+        "entrada": 51035,
+        "salida": 51035,
+        "llamadas": 93,
+        "tope": 120000,
+        "agotado": false
+      },
+      "checkpoint": true
+    },
+    {
+      "step": "agent_event",
+      "seconds": 7.922,
+      "agent": "Orquestador",
+      "event_status": "trabajando",
+      "stage": "construccion",
+      "usage": {
+        "entrada": 51035,
+        "salida": 51035,
+        "llamadas": 93,
+        "tope": 120000,
+        "agotado": false
+      }
+    },
+    {
+      "step": "agent_event",
+      "seconds": 13.813,
+      "agent": "Orquestador",
+      "event_status": "trabajando",
+      "stage": "construccion",
+      "usage": {
+        "entrada": 51035,
+        "salida": 51035,
+        "llamadas": 93,
+        "tope": 120000,
+        "agotado": false
+      }
+    },
+    {
+      "step": "agent_event",
+      "seconds": 13.985,
+      "agent": "Orquestador",
+      "event_status": "trabajando",
+      "stage": "construccion",
+      "usage": {
+        "entrada": 51035,
+        "salida": 51035,
+        "llamadas": 93,
+        "tope": 120000,
+        "agotado": false
+      }
+    },
+    {
+      "step": "agent_event",
+      "seconds": 77.063,
+      "agent": "Orquestador",
+      "event_status": "error",
+      "stage": "construccion",
+      "usage": {
+        "entrada": 52601,
+        "salida": 52601,
+        "llamadas": 95,
+        "tope": 120000,
+        "agotado": true
+      }
+    },
+    {
+      "step": "stage7_8_result",
+      "seconds": 77.188,
+      "status": "error",
+      "functional": "revision",
+      "usage": {
+        "entrada": 52601,
+        "salida": 52601,
+        "llamadas": 95,
+        "tope": 120000,
+        "agotado": true
+      },
+      "acceptance": []
+    },
+    {
+      "step": "finished",
+      "seconds": 77.61,
+      "status": "delivery_not_verified",
+      "usage": {
+        "entrada": 52601,
+        "salida": 52601,
+        "llamadas": 95,
+        "tope": 120000,
+        "agotado": true
+      }
+    }
+  ],
+  "through": 8,
+  "candidates": [
+    {
+      "repo": "ahmed62001/react-todo-app",
+      "commit": "4a42a6171c522ca949a5ac70dd6d01875bebb8c8",
+      "license": "MIT",
+      "suggested": true,
+      "excluded": false,
+      "score": 63,
+      "security": {
+        "estado": "sin_hallazgos",
+        "pruebas": [
+          {
+            "nombre": "Manifiesto npm",
+            "estado": "ok",
+            "detalle": "Manifiesto y lockfile presentes; orígenes npm públicos declarados."
+          },
+          {
+            "nombre": "Antivirus",
+            "estado": "ok",
+            "detalle": "Defender: sin amenazas detectadas en el análisis."
+          },
+          {
+            "nombre": "Semgrep",
+            "estado": "ok",
+            "detalle": "0 hallazgos de código potencialmente inseguro; no equivalen a malware confirmado."
+          },
+          {
+            "nombre": "Trivy",
+            "estado": "ok",
+            "detalle": "0 vulnerabilidades altas/críticas, 0 de otras severidades y 0 posibles secretos. Los secretos no se muestran; estos hallazgos no confirman malware."
+          },
+          {
+            "nombre": "GuardDog",
+            "estado": "ok",
+            "detalle": "Análisis estático local sin hallazgos en las reglas ejecutadas (no certifica ausencia de malware)."
+          },
+          {
+            "nombre": "OpenSSF Malicious Packages",
+            "estado": "ok",
+            "detalle": "46 versiones npm contrastadas con OSV; 0 avisos MAL (paquetes reportados como maliciosos)."
+          }
+        ],
+        "sha256_fuente": "2a287c39b447ad6067f26ffc642221ce3f4316699fddc189ef2f561e6a26f7a3"
+      },
+      "stack": {
+        "estado": "compatible",
+        "faltantes": []
+      }
+    }
+  ],
+  "stage4": false,
+  "stage5": true,
+  "plan": {
+    "status": "error",
+    "histories": 8,
+    "blockers": [],
+    "error_plan": null,
+    "usage": {
+      "entrada": 51035,
+      "salida": 51035,
+      "llamadas": 93,
+      "tope": 120000,
+      "agotado": false
+    },
+    "checkpoint": true
+  },
+  "stage6": true,
+  "usage": {
+    "entrada": 52601,
+    "salida": 52601,
+    "llamadas": 95,
+    "tope": 120000,
+    "agotado": true
+  },
+  "product_status": "error",
+  "product_stage": "construccion",
+  "plan_checkpoint": true,
+  "product_error": "No queda presupuesto estimado para esta tarea.",
+  "source_unchanged": true,
+  "finished": "2026-12-15T01:03:27.093334+00:00"
+}

@@ -1,0 +1,78 @@
+{
+  "head": "33c94e8d17d25f5036b0915a1faa957d27c44a96",
+  "created_utc": "2026-12-15T17:04:00.370286+00:00",
+  "files": {
+    ".openmeld/qa-constructor-v2/7d542a1580c0d26e/delivery.zip": {
+      "size": 34052,
+      "sha256": "5ed1d8c98faadd610df5bde92358046f2a4bd4c97a41a9f42727bd87ffeaaf13"
+    },
+    ".openmeld/qa-constructor-v2/ae35906b2367e3ef/delivery.zip": {
+      "size": 34009,
+      "sha256": "7a19d4178f075d72482694704b18ee8666d2d1189cd10c124b1721f02fd11b2f"
+    },
+    ".openmeld/qa-docker-deps/qa-docker-deps-3fbdc3f58c532143/delivery.zip": {
+      "size": 1590493,
+      "sha256": "f4198f6ca013965085d2881ad85a117e95ebcdbaa841a3e3f4fa541104ed9380"
+    },
+    ".openmeld/qa-docker-deps/qa-pip-portable-b67b056db8709448/delivery.zip": {
+      "size": 9324,
+      "sha256": "16da8e5885f9e18f3b9a1514d3cdf18f184000a5b6fc1800f1c4aa8684f517cc"
+    },
+    ".openmeld/qa-docker-deps/qa-pip-portable-df19b247a151cf16/delivery.zip": {
+      "size": 9324,
+      "sha256": "1de78f1630038c777458e1d8dd6011517419120cd41d026e772c3b139b556271"
+    },
+    ".openmeld/qa-neutral-go/a0464c61787f6949/delivery.zip": {
+      "size": 1376193,
+      "sha256": "4e7ad82686769422eebbda2f463d83d4f5dd863ebb6f16b7691ade7ad1818e4e"
+    },
+    ".openmeld/qa-v4-real/7d93a61f24bc508e/delivery.zip": {
+      "size": 110937,
+      "sha256": "2b3ed313b8ac2354b5ab124c147fc2faf079d91ed9fe3d47f4623daad44dbd6e"
+    },
+    "qa/reports/native-lock-v2.json": {
+      "size": 325,
+      "sha256": "b0e4df2883a6e10d06fcaddfd0a049df668718c7e4bafaa41f2268fc8752a9fa"
+    },
+    "qa/reports/qa-docker-deps-3fbdc3f58c532143.json": {
+      "size": 600,
+      "sha256": "60272ad93a87a82c746b54946a611ce8b47b2746bdff821a7eaa8fef18d6a3bd"
+    },
+    "qa/reports/qa-pip-portable-b67b056db8709448.json": {
+      "size": 4556,
+      "sha256": "1dac94b7fa4ce15fd61ff156b5cd9d05c53d55621d5850c506c42c65ad073847"
+    },
+    "qa/reports/qa-pip-portable-df19b247a151cf16.json": {
+      "size": 4556,
+      "sha256": "226ae731e9acb5afb2e3ecab03407e8dc1c238eb1ede8af167bc396b51e121dc"
+    },
+    "qa/reports/v4-independent-7d93a61f24bc508e-checkpoint-tester-v4-real-diagnosis.json": {
+      "size": 5043,
+      "sha256": "9813998a57f600d4a60f8b38112e8001f8019fdfaa6a7b0571da7519de528a53"
+    },
+    "qa/reports/v4-independent-7d93a61f24bc508e-checkpoint-tester-v4.json": {
+      "size": 4948,
+      "sha256": "1421fa4534859456a8aa24fd74bda249c701911c84ce61c7e0409ad213ba20af"
+    },
+    "qa/reports/v4-independent-7d93a61f24bc508e-checkpoint.json": {
+      "size": 4452,
+      "sha256": "23684aece38a1dc4cec226481423447d15822c18b4a9d66e6434525a1eab0468"
+    },
+    "qa/reports/v4-independent-7d93a61f24bc508e.json": {
+      "size": 4384,
+      "sha256": "d980ca93228ba8dbbc7b9b08eb9452d5e37f95784c59d298346eea0cffbd6d56"
+    },
+    "qa/reports/v4-real-7d93a61f24bc508e-protected-suites.json": {
+      "size": 169562,
+      "sha256": "8c4d6e8030fee3be8f087be405acaae3bef0a6c925cd37260264486efaeb5ff3"
+    },
+    "qa/reports/v4-real-7d93a61f24bc508e.json": {
+      "size": 271260,
+      "sha256": "8cec708538b3cca000e4a882b7552165f13b1ce492716bb6455e38dbf7f49a71"
+    },
+    "qa/reports/v4-real-pilot-7d93a61f24bc508e.md": {
+      "size": 15580,
+      "sha256": "6b1b9a240c950e258b9e82a6fe55c592bb9c643192dacc78aafd5f09c277c728"
+    }
+  }
+}

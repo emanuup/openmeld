@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-15",
+  "status": "partial_verified_not_universal",
+  "head": "33c94e8d17d25f5036b0915a1faa957d27c44a96",
+  "baseline_preserved": 18,
+  "paid_ai_used": false,
+  "commit_push_deploy": false,
+  "stages": {
+    "1": "complete",
+    "2": "partial_verified_jar_and_wheel",
+    "3": "blocked_bounded_toolchain",
+    "4": "partial_verified_assets",
+    "5": "blocked_native_gui_gpu",
+    "6": "partial_regressions_passed",
+    "7": "pending"
+  },
+  "jobs_passed": [
+    41,
+    42,
+    43,
+    44,
+    47,
+    48
+  ],
+  "reports": [
+    "qa-jar-license-03d50695373dbfe9.json",
+    "qa-jar-license-76ad9500f217453b.json",
+    "qa-donor-assets-47088362d5adbd0f.json",
+    "qa-dynamic-deps-90d59df2d30b69c5.json",
+    "qa-pip-portable-c058374e45ff7e1d.json",
+    "qa-dynamic-deps-f66ba8a2c6f97712.json"
+  ],
+  "blockers": {
+    "jdk_alpine_high_records": 9,
+    "jdk_noble_high_records": 3,
+    "jdk_executed": false,
+    "buildkit": "docker driver v0.27.1; bounded build admission not verified",
+    "gpu_probe": "exit 125: WSL environment detected but no adapters were found",
+    "gui_native": "not certified",
+    "transitive_maven_and_other_ecosystems": "not certified",
+    "cross_category_cases": "not completed"
+  },
+  "notes": [
+    "Maven real JAR acquisition and independent inventory, not Maven CLI build",
+    "PNG WAV GLB exact donor assets, synthetic selected fixtures, no autonomous public pilot",
+    "Frontend build passed, chunk size warning"
+  ]
+}

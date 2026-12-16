@@ -35,7 +35,7 @@ with tempfile.TemporaryDirectory() as d:
                 "uso":ia.uso_nuevo(),"events":[],"candidatos":rows}
     report={"estado":"sin_hallazgos","pruebas":[],"stack":[],"autenticacion":{}}
     proposal=planificador.Propuesta(resumen="Reutilizar base y componente",cobertura=[planificador.Cobertura(requisito="mostrar componente",repos=["a/base"],enfoque="Montaje")])
-    coord=planificador.Coordinacion(resumen="Plan listo",riesgos=[])
+    coord=planificador.Coordinacion(resumen="Plan listo",riesgos=[],dependencias={"mostrar componente":[]})
     with TestClient(app,base_url="http://127.0.0.1",client=("127.0.0.1",50000)) as client:
         store._db["projects"]["p1"]=project("p1")
         store._db["projects"]["p2"]=project("p2")

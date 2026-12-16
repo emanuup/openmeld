@@ -1,0 +1,107 @@
+{
+  "fecha": "2026-12-15",
+  "alcance": "Fase 2: cierre parcial, no certificacion universal",
+  "head": "33c94e8d17d25f5036b0915a1faa957d27c44a96",
+  "ia_pagada": false,
+  "commit": false,
+  "push": false,
+  "despliegue": false,
+  "baseline": {
+    "archivo": "qa/reports/libertad-tecnologica-baseline-20261215.json",
+    "verificados": 18,
+    "alterados": 0
+  },
+  "etapas": [
+    {
+      "numero": 1,
+      "estado": "completa"
+    },
+    {
+      "numero": 2,
+      "estado": "parcial",
+      "pendiente": "BuildKit y toolchains personalizadas certificadas"
+    },
+    {
+      "numero": 3,
+      "estado": "parcial",
+      "pendiente": "evidencia nativa completa para otros gestores, transitividad y obligaciones de licencia"
+    },
+    {
+      "numero": 4,
+      "estado": "parcial",
+      "pendiente": "trasplante real C/C++/Java y activos binarios verificables"
+    },
+    {
+      "numero": 5,
+      "estado": "parcial",
+      "pendiente": "GUI/GPU/runners nativos y cuota de almacenamiento adaptable"
+    },
+    {
+      "numero": 6,
+      "estado": "parcial",
+      "pendiente": "GUI y pruebas de otros tipos de artefacto, mas cobertura independiente"
+    },
+    {
+      "numero": 7,
+      "estado": "parcial",
+      "pendiente": "compilaciones reproducibles Maven, GCC y .NET con dependencias externas"
+    },
+    {
+      "numero": 8,
+      "estado": "pendiente",
+      "pendiente": "seis casos transversales por el nucleo integrado"
+    }
+  ],
+  "evidencia": [
+    {
+      "job": 25,
+      "exit": 0,
+      "controles": 12,
+      "tipo": "QA real de archivos generados por CLI, rechazo de resultado incorrecto con exit 0, reconstruccion ZIP",
+      "informe": "qa/reports/qa-artifacts-616c0521daa530d8.json",
+      "sha256_zip": "ef9f3a3f8739a9141cc5ffece86413367d504b7d97e01c717f2640df5c646264"
+    },
+    {
+      "job": 26,
+      "exit": 0,
+      "controles": 13,
+      "tipo": "Dependencia Python nueva no fijada por PURL en plan sellado; resolver nativo, hash, auditoria, cache, rechazo de archivos alterados/no asociados y ZIP con volumen vacio",
+      "informe": "qa/reports/qa-dynamic-deps-321468f24dc009c3.json",
+      "sha256_zip": "f62c3b28a0c7196350d7de4c8de8c725bdba9c033a90009e55e8af10d3e0d224",
+      "politica": "Opt-in, licencias permisivas expresamente aprobadas y evidencia METADATA/RECORD de wheels"
+    },
+    {
+      "job": 31,
+      "exit": 1,
+      "tipo": "Maven JAR adquirido dos veces via TLS y SHA-256 generado por resolucion, sin firma ni checksum del publicador",
+      "bloqueo": "Inventario independiente no confirma JAR instalado; no se publico cache aprobada."
+    },
+    {
+      "job": 32,
+      "exit": 1,
+      "tipo": "Repeticion JAR con nombre canonico y observacion del inventario real",
+      "fuente_purls": [
+        "pkg:maven/org.apache.commons/commons-lang3@3.20.0"
+      ],
+      "cache_purls": [],
+      "bloqueo": "Trivy fs no identifica paquetes en el JAR instalado. No se omitio la comprobacion independiente."
+    }
+  ],
+  "regresiones": [
+    "constructor V2 con Docker real",
+    "planificador",
+    "trasplante",
+    "politica Docker",
+    "trazas C/C++ y Java",
+    "lectura JAR y rechazo de ambiguedad/traversal",
+    "Tester E2E y esquema artefactos",
+    "compilacion 14 archivos Python",
+    "frontend npm run build"
+  ],
+  "limitaciones": [
+    "Los casos de integracion usan revisor controlado y no son nuevos pilotos con IA real.",
+    "Trivy, OSV, antivirus y controles de ejecucion no fueron desactivados.",
+    "No se certifican compiladores Java/C++/.NET ni una app Java con el ensayo de adquisicion JAR.",
+    "La validacion de archivos comprueba bytes exactos o SHA-256, no la semantica universal de todos los formatos."
+  ]
+}

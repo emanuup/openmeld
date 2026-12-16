@@ -1,0 +1,16 @@
+{
+  "image": "sha256:bc21b0346f531d55bcf3759f1f03df668fa0f0ba6bb1f5fa50f395f9dd680ea7",
+  "pins": [
+    "openhands-sdk==1.69.0",
+    "openhands-tools==1.69.0",
+    "litellm==1.108.3",
+    "agent-client-protocol==1.0.0"
+  ],
+  "installed": false,
+  "executed_candidate": false,
+  "network": "public PyPI metadata/binary resolution only",
+  "resolver_exit": 1,
+  "seconds": 19,
+  "state": "resolution_blocked",
+  "diagnostic": "ERROR: Could not find a version that satisfies the requirement func-timeout>=4.3.5 (from openhands-tools) (from versions: none)\nERROR: No matching distribution found for func-timeout>=4.3.5"
+}

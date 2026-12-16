@@ -1,0 +1,1311 @@
+{
+  "mode": "real_stage2_api_orchestrator",
+  "run_id": "5cd8bd02c0fea45c",
+  "model": "gpt-6-sol",
+  "started": "2026-12-14T22:53:35.731130+00:00",
+  "budget_estimated": 60000,
+  "deadline_seconds": 360,
+  "stage3": "recorded_boundary_not_executed",
+  "requirements_count": 8,
+  "events": [
+    {
+      "step": "native_connection_verified",
+      "seconds": 6.032,
+      "model": "gpt-6-sol",
+      "resumed": false
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 6.047,
+      "event_status": "trabajando",
+      "last_action": null,
+      "batch_actions": [],
+      "batch_errors": 0,
+      "stats": {
+        "total": 0,
+        "consultas": 0,
+        "fallidas": 0,
+        "consultas_distintas": 0,
+        "archivos_inspeccionados": 0,
+        "lecturas": 0,
+        "acciones": 0,
+        "turnos_ia": 0,
+        "lotes_ia": 0,
+        "cache_aciertos": 0,
+        "operaciones_github": 0,
+        "segundos_ia": 0.0,
+        "segundos_herramientas": 0.0,
+        "peticiones_http": 0,
+        "cache_local_aciertos": 0,
+        "mapas": 0
+      },
+      "classified": 0,
+      "pinned": 0,
+      "pertinent": 0,
+      "tokens": 0
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 30.079,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "buscar",
+        "buscar",
+        "buscar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 60,
+        "consultas": 3,
+        "fallidas": 0,
+        "consultas_distintas": 3,
+        "archivos_inspeccionados": 0,
+        "lecturas": 0,
+        "acciones": 3,
+        "turnos_ia": 1,
+        "lotes_ia": 1,
+        "cache_aciertos": 0,
+        "operaciones_github": 3,
+        "segundos_ia": 22.453,
+        "segundos_herramientas": 1.297,
+        "peticiones_http": 3,
+        "cache_local_aciertos": 0,
+        "mapas": 0
+      },
+      "classified": 0,
+      "pinned": 0,
+      "pertinent": 0,
+      "tokens": 1288
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 50.86,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "mapa",
+        "mapa"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 60,
+        "consultas": 3,
+        "fallidas": 0,
+        "consultas_distintas": 3,
+        "archivos_inspeccionados": 0,
+        "lecturas": 0,
+        "acciones": 5,
+        "turnos_ia": 2,
+        "lotes_ia": 2,
+        "cache_aciertos": 0,
+        "operaciones_github": 7,
+        "segundos_ia": 42.125,
+        "segundos_herramientas": 2.375,
+        "peticiones_http": 9,
+        "cache_local_aciertos": 0,
+        "mapas": 2
+      },
+      "classified": 0,
+      "pinned": 2,
+      "pertinent": 0,
+      "tokens": 2058
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 50.875,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "mapa",
+        "mapa",
+        "catalogo"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 60,
+        "consultas": 3,
+        "fallidas": 0,
+        "consultas_distintas": 3,
+        "archivos_inspeccionados": 0,
+        "lecturas": 0,
+        "acciones": 6,
+        "turnos_ia": 2,
+        "lotes_ia": 2,
+        "cache_aciertos": 0,
+        "operaciones_github": 7,
+        "segundos_ia": 42.125,
+        "segundos_herramientas": 2.375,
+        "peticiones_http": 9,
+        "cache_local_aciertos": 0,
+        "mapas": 2
+      },
+      "classified": 0,
+      "pinned": 2,
+      "pertinent": 0,
+      "tokens": 2058
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 72.625,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 60,
+        "consultas": 3,
+        "fallidas": 0,
+        "consultas_distintas": 3,
+        "archivos_inspeccionados": 3,
+        "lecturas": 3,
+        "acciones": 9,
+        "turnos_ia": 3,
+        "lotes_ia": 3,
+        "cache_aciertos": 0,
+        "operaciones_github": 10,
+        "segundos_ia": 63.469,
+        "segundos_herramientas": 2.75,
+        "peticiones_http": 12,
+        "cache_local_aciertos": 0,
+        "mapas": 2
+      },
+      "classified": 0,
+      "pinned": 2,
+      "pertinent": 0,
+      "tokens": 3262
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 72.844,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 60,
+        "consultas": 3,
+        "fallidas": 0,
+        "consultas_distintas": 3,
+        "archivos_inspeccionados": 6,
+        "lecturas": 6,
+        "acciones": 12,
+        "turnos_ia": 3,
+        "lotes_ia": 3,
+        "cache_aciertos": 0,
+        "operaciones_github": 13,
+        "segundos_ia": 63.469,
+        "segundos_herramientas": 2.954,
+        "peticiones_http": 15,
+        "cache_local_aciertos": 0,
+        "mapas": 2
+      },
+      "classified": 0,
+      "pinned": 2,
+      "pertinent": 0,
+      "tokens": 3262
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 93.657,
+      "event_status": "trabajando",
+      "last_action": "clasificar",
+      "batch_actions": [],
+      "batch_errors": 0,
+      "stats": {
+        "total": 60,
+        "consultas": 3,
+        "fallidas": 0,
+        "consultas_distintas": 3,
+        "archivos_inspeccionados": 6,
+        "lecturas": 6,
+        "acciones": 13,
+        "turnos_ia": 4,
+        "lotes_ia": 3,
+        "cache_aciertos": 0,
+        "operaciones_github": 13,
+        "segundos_ia": 84.25,
+        "segundos_herramientas": 2.954,
+        "peticiones_http": 15,
+        "cache_local_aciertos": 0,
+        "mapas": 2
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 3896
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 111.454,
+      "event_status": "trabajando",
+      "last_action": "recuperar",
+      "batch_actions": [],
+      "batch_errors": 0,
+      "stats": {
+        "total": 60,
+        "consultas": 3,
+        "fallidas": 0,
+        "consultas_distintas": 3,
+        "archivos_inspeccionados": 6,
+        "lecturas": 6,
+        "acciones": 14,
+        "turnos_ia": 5,
+        "lotes_ia": 3,
+        "cache_aciertos": 1,
+        "operaciones_github": 13,
+        "segundos_ia": 102.015,
+        "segundos_herramientas": 2.954,
+        "peticiones_http": 15,
+        "cache_local_aciertos": 0,
+        "mapas": 2
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 4486
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 137.157,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "clasificar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 60,
+        "consultas": 3,
+        "fallidas": 0,
+        "consultas_distintas": 3,
+        "archivos_inspeccionados": 6,
+        "lecturas": 6,
+        "acciones": 15,
+        "turnos_ia": 6,
+        "lotes_ia": 4,
+        "cache_aciertos": 1,
+        "operaciones_github": 13,
+        "segundos_ia": 127.686,
+        "segundos_herramientas": 2.954,
+        "peticiones_http": 15,
+        "cache_local_aciertos": 0,
+        "mapas": 2
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 5770
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 137.172,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "clasificar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 60,
+        "consultas": 3,
+        "fallidas": 0,
+        "consultas_distintas": 3,
+        "archivos_inspeccionados": 6,
+        "lecturas": 6,
+        "acciones": 16,
+        "turnos_ia": 6,
+        "lotes_ia": 4,
+        "cache_aciertos": 2,
+        "operaciones_github": 13,
+        "segundos_ia": 127.686,
+        "segundos_herramientas": 2.954,
+        "peticiones_http": 15,
+        "cache_local_aciertos": 0,
+        "mapas": 2
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 5770
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 137.188,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "clasificar",
+        "recuperar",
+        "recuperar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 60,
+        "consultas": 3,
+        "fallidas": 0,
+        "consultas_distintas": 3,
+        "archivos_inspeccionados": 6,
+        "lecturas": 6,
+        "acciones": 17,
+        "turnos_ia": 6,
+        "lotes_ia": 4,
+        "cache_aciertos": 3,
+        "operaciones_github": 13,
+        "segundos_ia": 127.686,
+        "segundos_herramientas": 2.954,
+        "peticiones_http": 15,
+        "cache_local_aciertos": 0,
+        "mapas": 2
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 5770
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 137.219,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "clasificar",
+        "recuperar",
+        "recuperar",
+        "catalogo"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 60,
+        "consultas": 3,
+        "fallidas": 0,
+        "consultas_distintas": 3,
+        "archivos_inspeccionados": 6,
+        "lecturas": 6,
+        "acciones": 18,
+        "turnos_ia": 6,
+        "lotes_ia": 4,
+        "cache_aciertos": 3,
+        "operaciones_github": 13,
+        "segundos_ia": 127.686,
+        "segundos_herramientas": 2.954,
+        "peticiones_http": 15,
+        "cache_local_aciertos": 0,
+        "mapas": 2
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 5770
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 165.375,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "clasificar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 60,
+        "consultas": 3,
+        "fallidas": 0,
+        "consultas_distintas": 3,
+        "archivos_inspeccionados": 6,
+        "lecturas": 6,
+        "acciones": 19,
+        "turnos_ia": 7,
+        "lotes_ia": 5,
+        "cache_aciertos": 3,
+        "operaciones_github": 13,
+        "segundos_ia": 155.827,
+        "segundos_herramientas": 2.954,
+        "peticiones_http": 15,
+        "cache_local_aciertos": 0,
+        "mapas": 2
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 7096
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 166.157,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "clasificar",
+        "buscar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 63,
+        "consultas": 4,
+        "fallidas": 0,
+        "consultas_distintas": 4,
+        "archivos_inspeccionados": 6,
+        "lecturas": 6,
+        "acciones": 20,
+        "turnos_ia": 7,
+        "lotes_ia": 5,
+        "cache_aciertos": 3,
+        "operaciones_github": 14,
+        "segundos_ia": 155.827,
+        "segundos_herramientas": 3.72,
+        "peticiones_http": 16,
+        "cache_local_aciertos": 0,
+        "mapas": 2
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 7096
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 166.188,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "clasificar",
+        "buscar",
+        "catalogo"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 63,
+        "consultas": 4,
+        "fallidas": 0,
+        "consultas_distintas": 4,
+        "archivos_inspeccionados": 6,
+        "lecturas": 6,
+        "acciones": 21,
+        "turnos_ia": 7,
+        "lotes_ia": 5,
+        "cache_aciertos": 3,
+        "operaciones_github": 14,
+        "segundos_ia": 155.827,
+        "segundos_herramientas": 3.72,
+        "peticiones_http": 16,
+        "cache_local_aciertos": 0,
+        "mapas": 2
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 7096
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 184.313,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 63,
+        "consultas": 4,
+        "fallidas": 0,
+        "consultas_distintas": 4,
+        "archivos_inspeccionados": 6,
+        "lecturas": 6,
+        "acciones": 22,
+        "turnos_ia": 8,
+        "lotes_ia": 6,
+        "cache_aciertos": 3,
+        "operaciones_github": 14,
+        "segundos_ia": 173.921,
+        "segundos_herramientas": 3.72,
+        "peticiones_http": 16,
+        "cache_local_aciertos": 0,
+        "mapas": 2
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 7820
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 184.329,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "catalogo"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 63,
+        "consultas": 4,
+        "fallidas": 0,
+        "consultas_distintas": 4,
+        "archivos_inspeccionados": 6,
+        "lecturas": 6,
+        "acciones": 23,
+        "turnos_ia": 8,
+        "lotes_ia": 6,
+        "cache_aciertos": 3,
+        "operaciones_github": 14,
+        "segundos_ia": 173.921,
+        "segundos_herramientas": 3.72,
+        "peticiones_http": 16,
+        "cache_local_aciertos": 0,
+        "mapas": 2
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 7820
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 184.36,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "catalogo",
+        "catalogo",
+        "catalogo"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 63,
+        "consultas": 4,
+        "fallidas": 0,
+        "consultas_distintas": 4,
+        "archivos_inspeccionados": 6,
+        "lecturas": 6,
+        "acciones": 24,
+        "turnos_ia": 8,
+        "lotes_ia": 6,
+        "cache_aciertos": 3,
+        "operaciones_github": 14,
+        "segundos_ia": 173.921,
+        "segundos_herramientas": 3.72,
+        "peticiones_http": 16,
+        "cache_local_aciertos": 0,
+        "mapas": 2
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 7820
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 204.532,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "mapa",
+        "buscar",
+        "buscar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 63,
+        "consultas": 4,
+        "fallidas": 0,
+        "consultas_distintas": 4,
+        "archivos_inspeccionados": 6,
+        "lecturas": 6,
+        "acciones": 27,
+        "turnos_ia": 9,
+        "lotes_ia": 7,
+        "cache_aciertos": 5,
+        "operaciones_github": 15,
+        "segundos_ia": 194.077,
+        "segundos_herramientas": 3.72,
+        "peticiones_http": 16,
+        "cache_local_aciertos": 1,
+        "mapas": 3
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 8866
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 230.844,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 63,
+        "consultas": 4,
+        "fallidas": 0,
+        "consultas_distintas": 4,
+        "archivos_inspeccionados": 9,
+        "lecturas": 9,
+        "acciones": 30,
+        "turnos_ia": 10,
+        "lotes_ia": 8,
+        "cache_aciertos": 5,
+        "operaciones_github": 18,
+        "segundos_ia": 219.89,
+        "segundos_herramientas": 4.173,
+        "peticiones_http": 19,
+        "cache_local_aciertos": 1,
+        "mapas": 3
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 10152
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 231.266,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "localizar",
+        "localizar",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 63,
+        "consultas": 4,
+        "fallidas": 0,
+        "consultas_distintas": 4,
+        "archivos_inspeccionados": 12,
+        "lecturas": 12,
+        "acciones": 33,
+        "turnos_ia": 10,
+        "lotes_ia": 8,
+        "cache_aciertos": 5,
+        "operaciones_github": 21,
+        "segundos_ia": 219.89,
+        "segundos_herramientas": 4.564,
+        "peticiones_http": 22,
+        "cache_local_aciertos": 1,
+        "mapas": 3
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 10152
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 257.766,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 63,
+        "consultas": 4,
+        "fallidas": 0,
+        "consultas_distintas": 4,
+        "archivos_inspeccionados": 12,
+        "lecturas": 15,
+        "acciones": 36,
+        "turnos_ia": 11,
+        "lotes_ia": 9,
+        "cache_aciertos": 8,
+        "operaciones_github": 21,
+        "segundos_ia": 246.359,
+        "segundos_herramientas": 4.564,
+        "peticiones_http": 22,
+        "cache_local_aciertos": 1,
+        "mapas": 3
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 11534
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 257.813,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "leer",
+        "leer",
+        "leer",
+        "leer",
+        "leer"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 63,
+        "consultas": 4,
+        "fallidas": 0,
+        "consultas_distintas": 4,
+        "archivos_inspeccionados": 12,
+        "lecturas": 17,
+        "acciones": 38,
+        "turnos_ia": 11,
+        "lotes_ia": 9,
+        "cache_aciertos": 10,
+        "operaciones_github": 21,
+        "segundos_ia": 246.359,
+        "segundos_herramientas": 4.564,
+        "peticiones_http": 22,
+        "cache_local_aciertos": 1,
+        "mapas": 3
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 11534
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 282.61,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "localizar",
+        "localizar",
+        "localizar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 63,
+        "consultas": 4,
+        "fallidas": 0,
+        "consultas_distintas": 4,
+        "archivos_inspeccionados": 12,
+        "lecturas": 20,
+        "acciones": 41,
+        "turnos_ia": 12,
+        "lotes_ia": 10,
+        "cache_aciertos": 10,
+        "operaciones_github": 24,
+        "segundos_ia": 271.109,
+        "segundos_herramientas": 4.58,
+        "peticiones_http": 22,
+        "cache_local_aciertos": 4,
+        "mapas": 3
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 12538
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 282.657,
+      "event_status": "trabajando",
+      "last_action": "lote",
+      "batch_actions": [
+        "localizar",
+        "localizar",
+        "localizar",
+        "localizar"
+      ],
+      "batch_errors": 0,
+      "stats": {
+        "total": 63,
+        "consultas": 4,
+        "fallidas": 0,
+        "consultas_distintas": 4,
+        "archivos_inspeccionados": 12,
+        "lecturas": 21,
+        "acciones": 42,
+        "turnos_ia": 12,
+        "lotes_ia": 10,
+        "cache_aciertos": 10,
+        "operaciones_github": 25,
+        "segundos_ia": 271.109,
+        "segundos_herramientas": 4.595,
+        "peticiones_http": 22,
+        "cache_local_aciertos": 5,
+        "mapas": 3
+      },
+      "classified": 1,
+      "pinned": 2,
+      "pertinent": 1,
+      "tokens": 12538
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 301.25,
+      "event_status": "trabajando",
+      "last_action": "clasificar",
+      "batch_actions": [],
+      "batch_errors": 0,
+      "stats": {
+        "total": 63,
+        "consultas": 4,
+        "fallidas": 0,
+        "consultas_distintas": 4,
+        "archivos_inspeccionados": 12,
+        "lecturas": 21,
+        "acciones": 43,
+        "turnos_ia": 13,
+        "lotes_ia": 10,
+        "cache_aciertos": 10,
+        "operaciones_github": 25,
+        "segundos_ia": 289.656,
+        "segundos_herramientas": 4.595,
+        "peticiones_http": 22,
+        "cache_local_aciertos": 5,
+        "mapas": 3
+      },
+      "classified": 2,
+      "pinned": 2,
+      "pertinent": 2,
+      "tokens": 13402
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 319.375,
+      "event_status": "trabajando",
+      "last_action": "finalizar",
+      "batch_actions": [],
+      "batch_errors": 0,
+      "stats": {
+        "total": 63,
+        "consultas": 4,
+        "fallidas": 0,
+        "consultas_distintas": 4,
+        "archivos_inspeccionados": 12,
+        "lecturas": 21,
+        "acciones": 44,
+        "turnos_ia": 14,
+        "lotes_ia": 10,
+        "cache_aciertos": 10,
+        "operaciones_github": 25,
+        "segundos_ia": 307.734,
+        "segundos_herramientas": 4.595,
+        "peticiones_http": 22,
+        "cache_local_aciertos": 5,
+        "mapas": 3
+      },
+      "classified": 2,
+      "pinned": 2,
+      "pertinent": 2,
+      "tokens": 13952
+    },
+    {
+      "step": "investigator_event",
+      "seconds": 319.407,
+      "event_status": "listo",
+      "last_action": "finalizar",
+      "batch_actions": [],
+      "batch_errors": 0,
+      "stats": {
+        "total": 63,
+        "consultas": 4,
+        "fallidas": 0,
+        "consultas_distintas": 4,
+        "archivos_inspeccionados": 12,
+        "lecturas": 21,
+        "acciones": 44,
+        "turnos_ia": 14,
+        "lotes_ia": 10,
+        "cache_aciertos": 10,
+        "operaciones_github": 25,
+        "segundos_ia": 307.734,
+        "segundos_herramientas": 4.595,
+        "peticiones_http": 22,
+        "cache_local_aciertos": 5,
+        "mapas": 3
+      },
+      "classified": 2,
+      "pinned": 2,
+      "pertinent": 2,
+      "tokens": 13952
+    },
+    {
+      "step": "stage3_boundary",
+      "seconds": 319.438,
+      "candidates": 63
+    },
+    {
+      "step": "stage2_acceptance",
+      "seconds": 320.063,
+      "sources": 2,
+      "independent_read": {
+        "repo": "Nirmalkoswatta/Todo-app",
+        "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a",
+        "path": "src/App.tsx",
+        "range": [
+          1,
+          91
+        ],
+        "same_cached_excerpt": true
+      }
+    },
+    {
+      "step": "finished",
+      "seconds": 320.094,
+      "status": "stage2_completed_with_evidence",
+      "reason": null,
+      "stats": {
+        "total": 63,
+        "consultas": 4,
+        "fallidas": 0,
+        "consultas_distintas": 4,
+        "archivos_inspeccionados": 12,
+        "lecturas": 21,
+        "acciones": 44,
+        "turnos_ia": 14,
+        "lotes_ia": 10,
+        "cache_aciertos": 10,
+        "operaciones_github": 25,
+        "segundos_ia": 307.734,
+        "segundos_herramientas": 4.595,
+        "peticiones_http": 22,
+        "cache_local_aciertos": 5,
+        "mapas": 3
+      },
+      "usage": {
+        "entrada": 6976,
+        "salida": 6976,
+        "llamadas": 14,
+        "tope": 60000,
+        "agotado": false
+      }
+    }
+  ],
+  "status": "stage2_completed_with_evidence",
+  "research_seconds": 313.41,
+  "stage2_finished": true,
+  "handoff": {
+    "count": 63,
+    "model_enabled": true
+  },
+  "coverage": [
+    {
+      "capacidad": "Se puede crear una tarea con título y, opcionalmente, descripción; no se crea sin título",
+      "candidatos": [],
+      "con_indicios": []
+    },
+    {
+      "capacidad": "Se puede editar el título de una tarea existente",
+      "candidatos": [
+        "zaidmukaddam/vif"
+      ],
+      "con_indicios": [
+        "zaidmukaddam/vif"
+      ]
+    },
+    {
+      "capacidad": "Se puede cambiar una tarea entre pendiente y completada",
+      "candidatos": [
+        "Nirmalkoswatta/Todo-app"
+      ],
+      "con_indicios": [
+        "Nirmalkoswatta/Todo-app"
+      ]
+    },
+    {
+      "capacidad": "Se puede eliminar una tarea",
+      "candidatos": [
+        "Nirmalkoswatta/Todo-app"
+      ],
+      "con_indicios": [
+        "Nirmalkoswatta/Todo-app"
+      ]
+    },
+    {
+      "capacidad": "Los filtros muestran correctamente todas las tareas, solo las pendientes o solo las completadas",
+      "candidatos": [
+        "Nirmalkoswatta/Todo-app"
+      ],
+      "con_indicios": [
+        "Nirmalkoswatta/Todo-app"
+      ]
+    },
+    {
+      "capacidad": "Las tareas y sus estados se conservan tras recargar y reiniciar la aplicación local",
+      "candidatos": [
+        "Nirmalkoswatta/Todo-app"
+      ],
+      "con_indicios": [
+        "Nirmalkoswatta/Todo-app"
+      ]
+    },
+    {
+      "capacidad": "La interfaz se puede usar en una pantalla móvil",
+      "candidatos": [
+        "zaidmukaddam/vif"
+      ],
+      "con_indicios": [
+        "zaidmukaddam/vif"
+      ]
+    },
+    {
+      "capacidad": "La interfaz está en español",
+      "candidatos": [],
+      "con_indicios": []
+    },
+    {
+      "capacidad": "Crear tareas con título obligatorio y descripción opcional",
+      "candidatos": [],
+      "con_indicios": []
+    },
+    {
+      "capacidad": "Editar el título de una tarea",
+      "candidatos": [
+        "zaidmukaddam/vif"
+      ],
+      "con_indicios": [
+        "zaidmukaddam/vif"
+      ]
+    },
+    {
+      "capacidad": "Marcar tareas como pendientes o completadas",
+      "candidatos": [
+        "Nirmalkoswatta/Todo-app"
+      ],
+      "con_indicios": [
+        "Nirmalkoswatta/Todo-app"
+      ]
+    },
+    {
+      "capacidad": "Eliminar tareas",
+      "candidatos": [
+        "Nirmalkoswatta/Todo-app"
+      ],
+      "con_indicios": [
+        "Nirmalkoswatta/Todo-app"
+      ]
+    },
+    {
+      "capacidad": "Filtrar tareas: todas, pendientes o completadas",
+      "candidatos": [
+        "Nirmalkoswatta/Todo-app"
+      ],
+      "con_indicios": [
+        "Nirmalkoswatta/Todo-app"
+      ]
+    },
+    {
+      "capacidad": "Guardar los datos localmente para conservarlos al recargar y reiniciar la aplicación",
+      "candidatos": [
+        "Nirmalkoswatta/Todo-app",
+        "zaidmukaddam/vif"
+      ],
+      "con_indicios": [
+        "Nirmalkoswatta/Todo-app",
+        "zaidmukaddam/vif"
+      ]
+    }
+  ],
+  "final_reason": "Hay dos fuentes públicas pertinentes y clasificadas, Nirmalkoswatta/Todo-app y zaidmukaddam/vif, con referencias completas para que el Evaluador compare bases web existentes. Los fragmentos aportan indicios estáticos de edición, cambio de estado, eliminación, filtros, persistencia local y adaptación móvil, aunque la cobertura varía entre fuentes. Siguen sin confirmarse la creación con título obligatorio y descripción opcional, y la interfaz en español. El encabezado MIT y el script build observados en vif requieren evaluación posterior; no se han comprobado licencia integral, compilación, seguridad ni funcionamiento. Otra operación tiene poco valor para esta etapa frente a las alternativas y carencias ya documentadas.",
+  "relevant_sources": [
+    {
+      "repo": "Nirmalkoswatta/Todo-app",
+      "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a",
+      "license_metadata": "MIT",
+      "reason": "App.tsx y TodoForm.tsx contienen indicios estáticos de creación con título no vacío, cambio de estado, eliminación y filtrado. El hook lee y escribe tareas en localStorage. La persistencia efectiva tras reiniciar, la licencia y la compilación requieren evaluación; no hay evidencia de descripción opcional ni edición del título.",
+      "capabilities": [
+        "Marcar tareas como pendientes o completadas",
+        "Eliminar tareas",
+        "Filtrar tareas: todas, pendientes o completadas",
+        "Guardar los datos localmente para conservarlos al recargar y reiniciar la aplicación",
+        "Se puede cambiar una tarea entre pendiente y completada",
+        "Se puede eliminar una tarea",
+        "Los filtros muestran correctamente todas las tareas, solo las pendientes o solo las completadas",
+        "Las tareas y sus estados se conservan tras recargar y reiniciar la aplicación local"
+      ],
+      "references": [
+        {
+          "id": "E97e34b13421c01a11263",
+          "ruta": "src/App.tsx",
+          "desde": 1,
+          "hasta": 91,
+          "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a"
+        },
+        {
+          "id": "E109c152f3b7928f75ada",
+          "ruta": "src/components/TodoForm.tsx",
+          "desde": 1,
+          "hasta": 36,
+          "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a"
+        },
+        {
+          "id": "E87eca87146eed2ae313e",
+          "ruta": "src/components/TodoItem.tsx",
+          "desde": 1,
+          "hasta": 33,
+          "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a"
+        },
+        {
+          "id": "Ee7b3468b2c885fc9b92b",
+          "ruta": "src/components/TodoFilter.tsx",
+          "desde": 1,
+          "hasta": 49,
+          "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a"
+        },
+        {
+          "id": "Ed83500e666790c76eda2",
+          "ruta": "src/hooks/useLocalStorage.ts",
+          "desde": 1,
+          "hasta": 30,
+          "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a"
+        },
+        {
+          "id": "E7ee0f92d792c9b6bfef7",
+          "ruta": "package.json",
+          "desde": 1,
+          "hasta": 33,
+          "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a"
+        }
+      ]
+    },
+    {
+      "repo": "zaidmukaddam/vif",
+      "commit": "797d51836a543516fd384a9a74795170861e90ec",
+      "license_metadata": "MIT",
+      "reason": "Base web alternativa con indicios estáticos de edición del texto de tareas, almacenamiento local y adaptación a pantallas móviles. El encabezado de LICENSE indica MIT y package.json declara un script build; esto no verifica la licencia integral, la compilación ni el funcionamiento. La creación con descripción opcional y la interfaz en español siguen sin confirmarse.",
+      "capabilities": [
+        "Se puede editar el título de una tarea existente",
+        "Editar el título de una tarea",
+        "Guardar los datos localmente para conservarlos al recargar y reiniciar la aplicación",
+        "La interfaz se puede usar en una pantalla móvil"
+      ],
+      "references": [
+        {
+          "id": "E4eab2d035262f3591fa8",
+          "ruta": "LICENSE",
+          "desde": 1,
+          "hasta": 21,
+          "commit": "797d51836a543516fd384a9a74795170861e90ec"
+        },
+        {
+          "id": "Eda319d02724c7ef72045",
+          "ruta": "package.json",
+          "desde": 1,
+          "hasta": 12,
+          "commit": "797d51836a543516fd384a9a74795170861e90ec"
+        },
+        {
+          "id": "E10389e31359fb29a217d",
+          "ruta": "hooks/use-local-storage.ts",
+          "desde": 9,
+          "hasta": 34,
+          "commit": "797d51836a543516fd384a9a74795170861e90ec"
+        },
+        {
+          "id": "E4b16e3b1778ec4542ac8",
+          "ruta": "README.md",
+          "desde": 1,
+          "hasta": 16,
+          "commit": "797d51836a543516fd384a9a74795170861e90ec"
+        },
+        {
+          "id": "Ef812fb96ddfc33950bea",
+          "ruta": "hooks/use-local-storage.ts",
+          "desde": 37,
+          "hasta": 60,
+          "commit": "797d51836a543516fd384a9a74795170861e90ec"
+        },
+        {
+          "id": "E45be57ce05610d7a0e02",
+          "ruta": "components/todo/index.tsx",
+          "desde": 417,
+          "hasta": 446,
+          "commit": "797d51836a543516fd384a9a74795170861e90ec"
+        },
+        {
+          "id": "Ec473a9e121e02f9242ea",
+          "ruta": "components/todo/TodoList.tsx",
+          "desde": 16,
+          "hasta": 43,
+          "commit": "797d51836a543516fd384a9a74795170861e90ec"
+        }
+      ]
+    }
+  ],
+  "independent_read": {
+    "repo": "Nirmalkoswatta/Todo-app",
+    "commit": "2bb5644ef115c655ea27ed8183f2af6147cc462a",
+    "path": "src/App.tsx",
+    "range": [
+      1,
+      91
+    ],
+    "same_cached_excerpt": true
+  },
+  "stats": {
+    "total": 63,
+    "consultas": 4,
+    "fallidas": 0,
+    "consultas_distintas": 4,
+    "archivos_inspeccionados": 12,
+    "lecturas": 21,
+    "acciones": 44,
+    "turnos_ia": 14,
+    "lotes_ia": 10,
+    "cache_aciertos": 10,
+    "operaciones_github": 25,
+    "segundos_ia": 307.734,
+    "segundos_herramientas": 4.595,
+    "peticiones_http": 22,
+    "cache_local_aciertos": 5,
+    "mapas": 3
+  },
+  "classified": 2,
+  "usage": {
+    "entrada": 6976,
+    "salida": 6976,
+    "llamadas": 14,
+    "tope": 60000,
+    "agotado": false
+  },
+  "timing": {
+    "investigacion": {
+      "codex": {
+        "validacion_modelo_identidad": {
+          "llamadas": 14,
+          "errores": 0,
+          "segundos": 70.031
+        },
+        "proceso_inferencia": {
+          "llamadas": 14,
+          "errores": 0,
+          "segundos": 222.798
+        },
+        "adaptador": {
+          "llamadas": 14,
+          "errores": 0,
+          "segundos": 237.671
+        },
+        "total": {
+          "llamadas": 14,
+          "errores": 0,
+          "segundos": 307.702
+        }
+      }
+    }
+  },
+  "finished": "2026-12-14T22:58:55.821548+00:00"
+}

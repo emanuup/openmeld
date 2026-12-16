@@ -1,0 +1,97 @@
+{
+  "run_id": "eddbd0808270beb4",
+  "model": "gpt-6-sol",
+  "mode": "real_stages4_8_api",
+  "started": "2026-12-14T23:42:05.633774+00:00",
+  "status": "qa_blocked",
+  "events": [
+    {
+      "step": "native_connection_verified",
+      "seconds": 10.531,
+      "usage": {
+        "entrada": 17809,
+        "salida": 17809,
+        "llamadas": 35,
+        "tope": 60000,
+        "agotado": true
+      }
+    },
+    {
+      "step": "qa_budget_reconfigured",
+      "seconds": 10.656,
+      "previous": 60000,
+      "current": 120000,
+      "consumed": 35618
+    },
+    {
+      "step": "agent_event",
+      "seconds": 192.828,
+      "agent": "Investigador",
+      "event_status": "listo",
+      "stage": "investigacion",
+      "usage": {
+        "entrada": 20845,
+        "salida": 20845,
+        "llamadas": 42,
+        "tope": 120000,
+        "agotado": false
+      }
+    },
+    {
+      "step": "agent_event",
+      "seconds": 273.922,
+      "agent": "Evaluador",
+      "event_status": "error",
+      "stage": "proteccion",
+      "usage": {
+        "entrada": 22974,
+        "salida": 22974,
+        "llamadas": 44,
+        "tope": 120000,
+        "agotado": false
+      }
+    },
+    {
+      "step": "agent_event",
+      "seconds": 300.375,
+      "agent": "Evaluador",
+      "event_status": "error",
+      "stage": "proteccion",
+      "usage": {
+        "entrada": 23396,
+        "salida": 23396,
+        "llamadas": 45,
+        "tope": 120000,
+        "agotado": false
+      }
+    },
+    {
+      "step": "finished",
+      "seconds": 300.547,
+      "status": "qa_blocked",
+      "usage": {
+        "entrada": 23396,
+        "salida": 23396,
+        "llamadas": 45,
+        "tope": 120000,
+        "agotado": false
+      }
+    }
+  ],
+  "through": 6,
+  "reason": "AssertionError",
+  "usage": {
+    "entrada": 23396,
+    "salida": 23396,
+    "llamadas": 45,
+    "tope": 120000,
+    "agotado": false
+  },
+  "product_status": "error",
+  "product_stage": "proteccion",
+  "candidates": [],
+  "plan_checkpoint": false,
+  "product_error": "GitHub ha limitado las consultas. Puedes retomar cuando se restablezca su cuota.",
+  "source_unchanged": true,
+  "finished": "2026-12-14T23:47:06.190531+00:00"
+}

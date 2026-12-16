@@ -153,6 +153,59 @@ async def listar_llm_locales(request: Request, response: Response, x_sesion: str
     return await llm_locales.listar()
 
 
+class ProbarConexionBody(BaseModel):
+    modelo: str = Field(min_length=1, max_length=200, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]*$")
+
+
+@router.post("/{proveedor}/probar", summary="Comprobar respuesta real de la conexión y modelo elegidos")
+async def probar_conexion(proveedor: str, body: ProbarConexionBody, request: Request, response: Response, x_sesion: str | None = Header(default=None, alias="X-Sesion")):
+    # Explicit request only: this operation can consume provider quota.
+    # Never run it on catalogue refresh, auto-login or page load.
+    _local(request)
+    sid = _sid(x_sesion)
+    from . import ia
+    from .ia import diagnostico
+    conexion = {"proveedor": proveedor, "sesion": sid, "modelo": body.modelo}
+    response.headers["Cache-Control"] = "no-store"
+    if proveedor.startswith("api-"):
+        nombre = proveedor[4:]
+        if nombre not in claves.PROVEEDORES:
+            raise HTTPException(404, "Proveedor no disponible.")
+        cred = claves.obtener(sid, nombre)
+        if not cred:
+            raise HTTPException(409, "Conecta primero tu clave API.")
+        conexion["revision"] = cred.revision
+    elif proveedor not in ia.llm_locales.MOTORES:
+        p = _prov(proveedor, request)
+        try:
+            if not await asyncio.wait_for(p.conectado(sid), 40):
+                raise HTTPException(409, "La cuenta CLI no está conectada.")
+            bloqueo = await p.bloqueo_ejecucion(sid, body.modelo)
+            if bloqueo:
+                raise HTTPException(409, bloqueo)
+            revision = await asyncio.wait_for(p.revision_conexion(sid), 30)
+            if not revision:
+                raise HTTPException(409, "No se pudo verificar la cuenta CLI. Vuelve a autorizarla.")
+            conexion["revision"] = revision
+        except HTTPException:
+            raise
+        except Exception as exc:
+            raise HTTPException(409, diagnostico.mensaje(diagnostico.clasificar(exc), "CLI")) from None
+    uso = ia.uso_nuevo()
+    try:
+        with ia.conexion(conexion), ia.presupuesto(uso):
+            resultado = await asyncio.wait_for(ia.estructurado("entrevista",
+                "Comprobación de conexión de OpenMeld. No uses herramientas.",
+                'Responde únicamente {"ok":true}.', claves.Prueba, 512), 240)
+        if not resultado.ok:
+            raise diagnostico.ErrorConexion(("esquema",))
+    except ia.IAConexionInterrumpida as exc:
+        raise HTTPException(409, str(exc)) from None
+    except Exception as exc:
+        raise HTTPException(409, diagnostico.mensaje(diagnostico.clasificar(exc), "IA")) from None
+    return {"ok": True, "modelo": body.modelo, "entrada": uso["entrada"], "salida": uso["salida"]}
+
+
 @router.get("/{proveedor}/modelos", summary="Catálogo oficial de modelos de una conexión")
 async def modelos(proveedor: str, request: Request, response: Response, x_sesion: str | None = Header(default=None, alias="X-Sesion"), forzar: bool = True):
     _local(request)
@@ -230,7 +283,10 @@ def _local(request: Request):
     origenes = {f"http://{host}:{port}" for host in ("localhost", "127.0.0.1", "[::1]") for port in (5173, 8000)}
     if (not claves.habilitado() or not request.client or request.client.host not in ("127.0.0.1", "::1")
             or request.url.hostname not in ("localhost", "127.0.0.1", "::1")
-            or (origin is not None and origin not in origenes)):
+            or (origin is not None and origin not in origenes
+                # Electron binds an ephemeral loopback port. Its exact HTTP
+                # origin is allowed, but arbitrary loopback origins are not.
+                and not (request.url.scheme == "http" and origin == f"http://{request.url.netloc}"))):
         raise HTTPException(403, "Las claves personales solo están disponibles en OpenMeld local.")
 
 class ClaveBody(BaseModel):

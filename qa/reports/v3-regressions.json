@@ -1,0 +1,98 @@
+[
+  {
+    "script": "test_canal_cli.py",
+    "status": "pass",
+    "code": 0,
+    "seconds": 0.67
+  },
+  {
+    "script": "test_investigador_v3.py",
+    "status": "pass",
+    "code": 0,
+    "seconds": 1.89
+  },
+  {
+    "script": "test_investigador_lotes.py",
+    "status": "pass",
+    "code": 0,
+    "seconds": 5.25
+  },
+  {
+    "script": "test_investigador_autonomo.py",
+    "status": "pass",
+    "code": 0,
+    "seconds": 1.92
+  },
+  {
+    "script": "test_investigacion_credenciales.py",
+    "status": "pass",
+    "code": 0,
+    "seconds": 0.95
+  },
+  {
+    "script": "test_modelos_disponibles.py",
+    "status": "pass",
+    "code": 0,
+    "seconds": 1.47
+  },
+  {
+    "script": "test_antigravity_local.py",
+    "status": "pass",
+    "code": 0,
+    "seconds": 0.7,
+    "retest": "passed including no-login/native-only authorization refusal"
+  },
+  {
+    "script": "test_acp_catalogo.py",
+    "status": "pass",
+    "code": 0,
+    "seconds": 0.75
+  },
+  {
+    "script": "test_catalogo_cache.py",
+    "status": "pass",
+    "code": 0,
+    "seconds": 0.64
+  },
+  {
+    "script": "test_catalogo_exactitud.py",
+    "status": "pass",
+    "code": 0,
+    "seconds": 0.72
+  },
+  {
+    "script": "test_diagnostico_error_cli.py",
+    "status": "pass",
+    "code": 0,
+    "seconds": 0.7
+  },
+  {
+    "script": "test_entrevista_natural.py",
+    "status": "pass",
+    "code": 0,
+    "seconds": 1.5
+  },
+  {
+    "script": "test_store_atomic_windows.py",
+    "status": "pass",
+    "code": 0,
+    "seconds": 0.75
+  },
+  {
+    "script": "test_informe_ejecucion.py",
+    "status": "pass",
+    "code": 0,
+    "seconds": 9.95,
+    "first_attempt": {
+      "status": "fail",
+      "reason": "Vite cold navigation timeout 7000ms"
+    },
+    "retest": "navigation waited for DOM content and real controls, API and 1440x900/390x844 passed; repeated twice"
+  },
+  {
+    "script": "test_spari.py",
+    "status": "pass",
+    "code": 0,
+    "seconds": 1.99
+  }
+]

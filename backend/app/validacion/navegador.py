@@ -73,7 +73,7 @@ async def probar_componentes(url: str, tags: list[str]) -> dict:
 def requiere_prueba_especifica(criterio):
     import re,unicodedata
     criterio=unicodedata.normalize("NFKD",criterio.lower()).encode("ascii","ignore").decode()
-    return bool(re.search(r"\b(api|sso|oauth|oidc|jwt|token|tokens|autenticacion|autenticar|login|sesion|sesiones|seguridad|seguro|privacidad|permisos|roles|contrasena|base de datos|persistencia|persistir|guardar|guardado|pago|pagos|backend|servidor|cifrado|integracion externa|sincronizacion|disponibilidad|tiempo real|chatbot|inteligencia artificial)\b",criterio))
+    return bool(re.search(r"\b(api|sso|oauth|oidc|jwt|token|tokens|autenticacion|autenticar|login|sesion|sesiones|seguridad|seguro|privacidad|permisos|roles|contrasena|base de datos|persistencia|persistir|guardar|guardado|reiniciar|reinicio|recargar|recarga|pago|pagos|backend|servidor|cifrado|integracion externa|sincronizacion|disponibilidad|tiempo real|chatbot|inteligencia artificial)\b",criterio))
 
 
 async def probar_historias(url: str, historias: list[dict], datos_verificados=None) -> list[dict]:

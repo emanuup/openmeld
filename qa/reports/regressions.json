@@ -1,0 +1,188 @@
+{
+  "kind": "controlled_regressions",
+  "suite": "core",
+  "started": "2026-12-15T02:00:29.417424+00:00",
+  "cases": [
+    {
+      "stage": "1",
+      "test": "test_entrevista_natural.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 3.33
+    },
+    {
+      "stage": "1",
+      "test": "test_grill_libertad.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 3.14
+    },
+    {
+      "stage": "2",
+      "test": "test_investigador_autonomo.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 4.98
+    },
+    {
+      "stage": "2",
+      "test": "test_investigacion_credenciales.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 1.91
+    },
+    {
+      "stage": "3",
+      "test": "test_calificacion_autonoma.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 3.92
+    },
+    {
+      "stage": "4",
+      "test": "test_te_protege.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 5.58
+    },
+    {
+      "stage": "4",
+      "test": "test_guarddog_etapa4.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 1.56
+    },
+    {
+      "stage": "4",
+      "test": "test_sugerencias_seguras.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 15.86
+    },
+    {
+      "stage": "5",
+      "test": "test_orquestacion_multirepo.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 4.06
+    },
+    {
+      "stage": "6",
+      "test": "test_planificacion_autonoma.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 4.73
+    },
+    {
+      "stage": "6",
+      "test": "test_planificador_avance.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 12.02
+    },
+    {
+      "stage": "6",
+      "test": "test_trasplante.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 5.95
+    },
+    {
+      "stage": "6-7",
+      "test": "test_spari.py",
+      "args": [
+        "--trasplante"
+      ],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 5.66
+    },
+    {
+      "stage": "7",
+      "test": "test_construccion_autonoma.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 3.59
+    },
+    {
+      "stage": "7",
+      "test": "test_orquestacion_v2.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 2.61
+    },
+    {
+      "stage": "8",
+      "test": "test_tester_e2e.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 34.31
+    },
+    {
+      "stage": "8",
+      "test": "test_tester_autonomo.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 51.41
+    },
+    {
+      "stage": "8",
+      "test": "test_previa_privada.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 5.97
+    },
+    {
+      "stage": "8",
+      "test": "test_informe_ejecucion.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 17.23
+    },
+    {
+      "stage": "0-8",
+      "test": "test_historial_proyectos.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 2.59
+    },
+    {
+      "stage": "0-8",
+      "test": "test_eliminar_proyecto.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 2.2
+    },
+    {
+      "stage": "0",
+      "test": "test_origen_escritorio.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 5.23
+    }
+  ],
+  "finished": "2026-12-15T02:03:47.309282+00:00",
+  "passed": 22,
+  "total": 22
+}

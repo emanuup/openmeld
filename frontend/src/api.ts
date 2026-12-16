@@ -104,9 +104,9 @@ export type RolIA="orquestador"|"planificador"|"ejecutores"|"validador";
 export interface MotorRol { proveedor:string; modelo:string }
 export interface HistoriaPlan {
   id:string; criterio:string; repos:string[]; enfoque:string; archivos:string[]; nuevos?:string[]; depende:string[];
-  trasplante?:{estado:string;destinos:string[];fuentes:{repo:string;commit:string;estrategia:string;mapa:{semillas:string[];archivos:{ruta:string}[];sin_resolver:unknown[];compartidos:string[];pruebas:string[]};compatibilidad:{paquete:string;estado:string;origen:string[];destino:string[]}[]}[]};
+  trasplante?:{estado:string;destinos:string[];activos?:{repo:string;ruta:string;destino:string;commit:string;sha256:string;bytes:number;formato:string;licencia:string}[];fuentes:{repo:string;commit:string;estrategia:string;mapa:{semillas:string[];archivos:{ruta:string}[];sin_resolver:unknown[];compartidos:string[];pruebas:string[]};compatibilidad:{paquete:string;estado:string;origen:string[];destino:string[]}[]}[]};
   spari?:boolean;delta_propio?:string;evidencias_reuso?:{id:string;repo:string;commit:string;ruta:string;desde:number;hasta:number}[];
-  comprobacion?:{tipo:string;texto:string;boton:string;coleccion?:string;pasos?:{accion:string;rol:string;nombre:string;valor:string}[]}|null; tipo:string;
+  comprobacion?:{tipo:string;texto:string;boton:string;coleccion?:string;pasos?:{accion:string;rol:string;nombre:string;valor:string}[];argumentos?:string[];archivos?:{ruta:string;texto?:string;sha256?:string}[]}|null; tipo:string;
   subtareas?:{enfoque:string;referencias:string[];fragmentos:{archivo:string;desde:number;hasta:number}[]}[];
   modelo:MotorRol; estado:string; intentos:number; revision?:{decision:string;evidencia:string}|null;
   evidencia?:string|null; uso?:{entrada?:number;salida?:number;llamadas?:number};
@@ -114,13 +114,25 @@ export interface HistoriaPlan {
 export interface PlanIntegracion {
   esquema?:number; historias?:HistoriaPlan[];
   trasplante_version?:string;trasplante_hash?:string;
-  runtime?:{perfil:string;contrato:{colecciones:Record<string,unknown>}};
+  runtime?:{perfil:string;contrato:{colecciones?:Record<string,unknown>;modo?:string;recursos_aux?:{cpus:number;memoria_mib:number;timeout_seg:number};
+    servicios?:{nombre:string;imagen:string;comando?:string[];recursos_build?:{cpus:number;memoria_mib:number;timeout_seg:number};recursos_runtime?:{cpus:number;memoria_mib:number;timeout_seg:number}}[];
+    aprovisionamiento?:{servicio:string;declaraciones:string[];registros:string[];avisos?:{purl:string;licencia:string}[];licencias_dinamicas?:string[];lock_artefactos?:string|null;comando:string[];verificar:string[];resolver?:string[]|null}[]}};
   capacidades?:{modo:string;subagentes_nativos:boolean;escritura:string;lecturas_independientes:boolean;presupuesto:string;pruebas:string[]};
   version:string; ciclos?:number|null; aprobado:boolean; alcance:string; bloqueos:string[]; criterios:string[];
   componentes:{repo:string;commit:string;licencia:string;estrategia?:string;seguridad:{estado:string}}[];
   tareas:{id:string;titulo:string;componente:string;depende:string[];rol:RolIA;prueba:string;estado:string}[];
   propuesta:{resumen:string;cobertura:{requisito:string;repos:string[];enfoque:string}[];pendientes:string[];coordinacion?:{resumen:string;riesgos:string[]}};
   roles:Record<RolIA,MotorRol>;
+}
+export interface FuenteRecomendada {
+  repo:string; aporte:string; referencias:string[]; commit:string; licencia:string;
+  seguridad:string; autenticacion?:Candidato["autenticacion"]; evidencias:NonNullable<Candidato["evidencia_inspeccion"]>;
+}
+export interface RecomendacionIA {
+  estado:"lista"|"alternativas"|"sin_fuentes"|"pendiente"|"desactualizada"|"error";
+  origen:"ia"|"controles"; version?:string; fecha?:string; motivo:string;
+  integracion?:string; pendientes?:string[]; orientacion?:string;
+  base?:FuenteRecomendada|null; complementos?:FuenteRecomendada[];
 }
 export interface Proyecto {
   id: string;
@@ -130,6 +142,7 @@ export interface Proyecto {
   events: EventoAgente[];
   requisitos_confirmados?:boolean;
   proteccion_reintento?:boolean;
+  proteccion_repetible?:boolean;
   investigacion_reintento?:boolean;
   investigacion_detener?:boolean;
   preguntas?: Pregunta[];
@@ -152,6 +165,9 @@ export interface Proyecto {
   recomendado?: string | null;
   por_que?: string;
   motivo_calificacion?: string;
+  recomendacion_ia?:RecomendacionIA;
+  puede_generar_recomendacion?:boolean;
+  fuentes_admisibles_recomendacion?:string[];
   base?: string;
   adaptacion?: { resumen: string; cambios: Cambio[]; vista_previa: Cambio[]; con_modelo: boolean; corregido?: boolean };
   validacion?: Resultado[];
@@ -255,6 +271,7 @@ export interface CatalogoLocalCLI { estado: string; modelos: ModeloIA[]; selecci
 export interface ModeloLLMLocal extends ModeloIA { cargado: boolean; disponible: boolean }
 export interface MotorLLMLocal { id:string; nombre:string; instalado:boolean; activo:boolean; version:string|null; estado:string; modelos:ModeloLLMLocal[] }
 export const conexiones = {
+  probar: (p:string,modelo:string,signal?:AbortSignal) => pedir<{ok:boolean;modelo:string;entrada:number;salida:number}>(`/api/conexiones/${encodeURIComponent(p)}/probar`, {method:"POST",headers:cabeceras(),body:JSON.stringify({modelo}),cache:"no-store",signal:signal?AbortSignal.any([signal,AbortSignal.timeout(330000)]):AbortSignal.timeout(330000)}),
   llmLocales: (signal?:AbortSignal) => pedir<MotorLLMLocal[]>("/api/conexiones/llm-locales",{headers:cabeceras(),cache:"no-store",signal:signal?AbortSignal.any([signal,AbortSignal.timeout(18000)]):AbortSignal.timeout(18000)}),
   modelosLocalesCLI: (p:string,signal:AbortSignal) => pedir<CatalogoLocalCLI>(`/api/conexiones/modelos-locales-cli/${p}`,{headers:cabeceras(),cache:"no-store",signal:AbortSignal.any([signal,AbortSignal.timeout(35000)])}),
   versionesCLI: (forzar = false, signal?: AbortSignal) => pedir<VersionCLI[]>(`/api/conexiones/versiones-cli?forzar=${forzar}`, { headers: cabeceras(), cache: "no-store", signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(65000)]) : AbortSignal.timeout(65000) }),
@@ -305,19 +322,21 @@ export const api = {
       document.body.appendChild(a);a.click();a.remove();
     }finally{window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
   },
-  proyecto: (id: string) => pedir<Proyecto>(`/api/projects/${id}`),
+  proyecto: (id: string) => pedir<Proyecto>(`/api/projects/${encodeURIComponent(id)}`,{cache:"no-store",signal:AbortSignal.timeout(15000)}),
   reintentarInvestigacion:(id:string)=>enviar(`/api/projects/${encodeURIComponent(id)}/investigation/retry`,{}),
+  buscarAlternativas:(id:string,orientacion="")=>enviar(`/api/projects/${encodeURIComponent(id)}/investigation/alternatives`,{orientacion}),
+  recomendar:(id:string)=>enviar(`/api/projects/${encodeURIComponent(id)}/recommendation`,{}),
   detenerInvestigacion:(id:string)=>enviar(`/api/projects/${encodeURIComponent(id)}/investigation/stop`,{}),
-  reintentarProteccion:(id:string)=>enviar(`/api/projects/${encodeURIComponent(id)}/protection/retry`,{}),
+  reintentarProteccion:(id:string,repetir=false)=>enviar(`/api/projects/${encodeURIComponent(id)}/protection/retry${repetir?"?repetir=true":""}`,{}),
   responder: (id: string, respuestas: Record<string, string>, ajuste?: string) => enviar(`/api/projects/${id}/answers`, { respuestas, ...(ajuste ? {ajuste} : {}) }),
-  seleccion: (id:string,repos:string[])=>pedir<{ok:boolean}>(`/api/projects/${id}/selection`,{method:"PUT",headers:cabeceras(),body:JSON.stringify({repos})}),
+  seleccion: (id:string,repos:string[],recomendacion_version?:string)=>pedir<{ok:boolean}>(`/api/projects/${id}/selection`,{method:"PUT",headers:cabeceras(),body:JSON.stringify({repos,recomendacion_version})}),
   abrirOrquestacion: (id:string)=>enviar(`/api/projects/${id}/orchestration`,{}),
   plan: (id:string,roles:Partial<Record<RolIA,MotorRol>>,ajuste:string,ciclos:number|null=null)=>enviar(`/api/projects/${id}/plan`,{roles,ajuste,ciclos}),
   pausarPlan:(id:string)=>enviar(`/api/projects/${id}/pause`,{}),
   retomarPlan:(id:string)=>enviar(`/api/projects/${id}/resume`,{}),
   confirmarPlan: (id:string,version:string)=>enviar(`/api/projects/${id}/confirm-plan`,{version}),
   aprobar: (id: string, repo: string) => enviar(`/api/projects/${id}/approve`, { repo }),
-  eventos: (id: string) => new EventSource(`${API}/api/projects/${id}/events`),
+  eventos: (id: string) => new EventSource(`${API}/api/projects/${encodeURIComponent(id)}/events`),
   runtime:(id:string)=>pedir<EstadoRuntime>(`/api/projects/${encodeURIComponent(id)}/runtime`,{headers:cabeceras(),cache:"no-store"}),
   iniciarRuntime:(id:string)=>pedir<EstadoRuntime>(`/api/projects/${encodeURIComponent(id)}/runtime/start`,{method:"POST",headers:cabeceras()}),
   detenerRuntime:(id:string)=>pedir<EstadoRuntime>(`/api/projects/${encodeURIComponent(id)}/runtime/stop`,{method:"POST",headers:cabeceras()}),

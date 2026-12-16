@@ -58,7 +58,7 @@ async def run():
     with patch.object(ev.github,"archivo_json",AsyncMock(return_value=pkg)), patch.object(ev.github,"descargar",AsyncMock(side_effect=lambda repo,sha:repo.encode())), patch.object(ev.preflight,"archivo",side_effect=scan), patch.object(ca.gh,"leer",AsyncMock(return_value={"desde":1,"hasta":2,"lineas":[{"linea":1,"texto":"function Board() {}"}]})), patch.object(ia,"estructurado",side_effect=model):
         r=await ev.evaluar(rows,req,{},estado_calificacion=estado)
     by={f["repo"]:f for f in r["candidatos"]}
-    assert len(by)==7 and len(reports)==5 and estado["finalizada"]
+    assert len(by)==7 and len(reports)==6 and estado["finalizada"]
     assert by["fixture/repo0"]["sugerida"] and r["recomendado"]=="fixture/repo0"
     assert by["fixture/repo0"]["puntos"]==99 and by["fixture/repo0"]["calificacion"]["complementos"]==["fixture/repo1"]
     assert any(e["id"].startswith("C") for e in by["fixture/repo0"]["evidencia_inspeccion"])
@@ -68,8 +68,8 @@ async def run():
     assert not decisions
     with patch.object(ev.github,"archivo_json",AsyncMock(return_value=pkg)),patch.object(ev.github,"descargar",AsyncMock(side_effect=lambda repo,sha:repo.encode())),patch.object(ev.preflight,"archivo",side_effect=scan),patch.object(ia,"estructurado",AsyncMock(side_effect=AssertionError("No extra AI"))):
         r2=await ev.evaluar(rows,req,{},usar_modelo=False,estado_calificacion=estado)
-    assert r2["recomendado"]==r["recomendado"] and len(reports)==10
-    print("OK: unrestricted catalog and five scans, old/large/zero-star candidate recommended, validated references and complements, license/security gates, ungraded pending, retry without AI")
+    assert r2["recomendado"]==r["recomendado"] and len(reports)==12
+    print("OK: unrestricted catalog and six diagnostic scans, including a license-excluded source, old/large/zero-star candidate recommended, validated references and complements, license/security gates, ungraded pending, retry without AI")
     interrupted=ca.nuevo_estado()
     saved=[]
     async def progress(s):

@@ -1,0 +1,20 @@
+{
+  "scope": "native_docker_dependency_cache",
+  "model": "none",
+  "scanners": "real",
+  "no_paid_ai": true,
+  "package": [
+    "pkg:golang/github.com/google/uuid@v1.6.0"
+  ],
+  "volume_bytes": 110496,
+  "files": 37,
+  "first_download": true,
+  "reuse_without_download": true,
+  "offline_compile": true,
+  "read_only_mount": true,
+  "clean_zip_rebuild": true,
+  "tamper_rejected": true,
+  "zip": ".openmeld\\qa-docker-deps\\qa-docker-deps-3fbdc3f58c532143\\delivery.zip",
+  "zip_bytes": 1590493,
+  "zip_sha256": "f4198f6ca013965085d2881ad85a117e95ebcdbaa841a3e3f4fa541104ed9380"
+}

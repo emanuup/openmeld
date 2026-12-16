@@ -45,6 +45,15 @@ caso=t.Caso(escenario="eliminar",pasos=pasos)
 
 async def run(trace_dir):
     global modo
+    # The CLI previously produced a negative-case assertion with an empty
+    # locator. Reject this in the wire contract, but preserve empty field values.
+    from pydantic import ValidationError
+    try:t.Generacion.model_validate({"casos":[{"escenario":"negativo","pasos":[{"accion":"ausente","rol":"texto","nombre":""}]}]})
+    except ValidationError:pass
+    else:raise AssertionError("Empty UI locator accepted")
+    for paso in ({"accion":"rellenar","rol":"textbox","nombre":"Titulo","valor":""}, {"accion":"recargar"}, {"accion":"viewport_movil"}):
+        dto=t.Generacion.model_validate({"casos":[{"escenario":"x","pasos":[paso]}]}).casos[0]
+        t.Caso.model_validate(dto.model_dump())
     h=historia("Eliminar productos del inventario")
     # Exact audit reproducer: static text does not qualify for functional requirement,
     # even if the proposed reviewer would approve and explorer immediately finishes.
@@ -70,7 +79,10 @@ async def run(trace_dir):
             assert tarea=="orquestacion"
             revisiones.append(ctx)
             return schema(suficiente=len(revisiones)>1,escenarios_cubiertos=["eliminar"] if len(revisiones)>1 else [],motivo="Comprobar estado real; un aviso no basta." if len(revisiones)==1 else "A desaparece y B se conserva.")
-        if schema==ex.Decision:return schema(accion="finalizar",motivo="Exploracion concluida.")
+        if schema==ex.Decision:
+            context=json.loads(prompt)
+            assert context["e2e_verificada"]["casos_ejecutados"] and all(x["estado"]=="ok" for x in context["e2e_verificada"]["casos_ejecutados"])
+            return schema(accion="finalizar",motivo="Exploracion concluida.")
         raise AssertionError(schema)
     async def guardar(h,suite):
         guardadas.append(copy.deepcopy(suite))

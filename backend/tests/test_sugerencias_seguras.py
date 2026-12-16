@@ -38,7 +38,7 @@ async def main():
             return {"repo":"fixture/"+name,"rama":"main","descripcion":"fixture","pertinente":pertinente,
                     "estrellas":20,"licencia":lic,"ultimo_cambio":"2026-12-01","tamano_kb":100,"archivado":False}
         rows=[cand("safe"),cand("unsafe"),cand("pending"),cand("other",False),cand("unknown",True,"NOASSERTION")]
-        reports=[{"estado":s,"pruebas":[check("AV",s)],"autenticacion":auth} for s in ("sin_hallazgos","bloqueado","pendiente")]
+        reports=[{"estado":s,"pruebas":[check("AV",s)],"autenticacion":auth} for s in ("sin_hallazgos","bloqueado","pendiente","sin_hallazgos")]
         with patch.object(evaluador.github,"archivo_json",new=AsyncMock(return_value={"dependencies":{"vite":"*"},"scripts":{"build":"vite build"}})),patch.object(evaluador.github,"commit",new=AsyncMock(return_value="a"*40)),patch.object(evaluador.github,"descargar",new=AsyncMock(return_value=b"fixture")) as download,patch.object(preflight,"archivo",new=AsyncMock(side_effect=reports)),patch.object(ia,"estructurado",new=AsyncMock(side_effect=AssertionError("No model in scanner-only test"))):
             result=await evaluador.evaluar(rows,{},categorias.CATEGORIAS["general"],usar_modelo=False)
             by={r["repo"]:r for r in result["candidatos"]}

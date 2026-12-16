@@ -187,7 +187,16 @@ async def iniciar(pid,version,image,prueba=False,huella_esperada=None):
     if runtime_multiservicio.existe(pid,version):
         if not prueba:await asyncio.to_thread(runtime_multiservicio.detener_prueba,pid,version)
         return await runtime_multiservicio.iniciar(pid,version,prueba,huella_esperada)
-    m=await asyncio.to_thread(_arrancar,pid,version,image,prueba,huella_esperada)
+    from . import runtime_admission
+    old=await asyncio.to_thread(_leer,pid)
+    async with runtime_admission.reserve(_docker,(1.0,256),replace_token=old["token"] if old else None,wait_seconds=runtime_admission.runtime_policy.contention_wait()):
+        return await _iniciar_local(pid,version,image,prueba,huella_esperada)
+
+
+async def _iniciar_local(pid,version,image,prueba,huella_esperada):
+    from . import runtime_admission
+    m=await runtime_admission.blocking(_arrancar,pid,version,image,prueba,huella_esperada,
+        on_cancel=lambda _:detener(pid))
     try:
         async with httpx.AsyncClient(timeout=3,trust_env=False,follow_redirects=False) as c:
             for _ in range(30):

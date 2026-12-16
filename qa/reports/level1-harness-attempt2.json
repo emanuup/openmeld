@@ -1,0 +1,146 @@
+{
+  "case": "QA-L1-REAL",
+  "mode": "real",
+  "expected": [
+    "Crear tarea con título",
+    "Editar título",
+    "Marcar pendiente o completada",
+    "Eliminar tarea",
+    "Filtrar todas/pendientes/completadas",
+    "Persistencia después de recarga y reinicio",
+    "Reutilización atribuible"
+  ],
+  "budget_estimated": 60000,
+  "deadline_seconds": 900,
+  "started": "2026-12-14T21:35:45.574448+00:00",
+  "events": [
+    {
+      "seconds": 8.2,
+      "step": "connection_verified",
+      "provider": "codex",
+      "model": "gpt-6-sol",
+      "catalog": "listado"
+    },
+    {
+      "seconds": 28.1,
+      "step": "ui_project_created",
+      "spari": true,
+      "transplant": true,
+      "budget": 60000
+    },
+    {
+      "seconds": 28.2,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "entrevista",
+      "agent": "Entrevistador",
+      "events": 1,
+      "calls": 0,
+      "tokens": 0,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 42.3,
+      "step": "project_state",
+      "status": "entrevista",
+      "stage": null,
+      "agent": "Entrevistador",
+      "events": 2,
+      "calls": 1,
+      "tokens": 172,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 43.4,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "entrevista",
+      "agent": "Entrevistador",
+      "events": 3,
+      "calls": 1,
+      "tokens": 172,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 65.5,
+      "step": "project_state",
+      "status": "entrevista",
+      "stage": null,
+      "agent": "Entrevistador",
+      "events": 4,
+      "calls": 2,
+      "tokens": 874,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 65.5,
+      "step": "requirements_incomplete",
+      "missing": [
+        "persist|guard|almacen"
+      ],
+      "compatible": true
+    },
+    {
+      "seconds": 66.7,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "entrevista",
+      "agent": "Entrevistador",
+      "events": 5,
+      "calls": 2,
+      "tokens": 874,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 82.8,
+      "step": "project_state",
+      "status": "trabajando",
+      "stage": "entrevista",
+      "agent": "Entrevistador",
+      "events": 6,
+      "calls": 3,
+      "tokens": 1024,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 102.9,
+      "step": "project_state",
+      "status": "entrevista",
+      "stage": null,
+      "agent": "Entrevistador",
+      "events": 7,
+      "calls": 4,
+      "tokens": 1878,
+      "budget_exhausted": false
+    },
+    {
+      "seconds": 102.9,
+      "step": "requirements_incomplete",
+      "missing": [
+        "persist|guard|almacen"
+      ],
+      "compatible": true
+    },
+    {
+      "seconds": 103.2,
+      "step": "pilot_finished",
+      "result": "blocked",
+      "reason": "RuntimeError: Requirements still do not cover the original brief"
+    }
+  ],
+  "status": "blocked",
+  "model": "gpt-6-sol",
+  "usage": {
+    "entrada": 939,
+    "salida": 939,
+    "llamadas": 4,
+    "tope": 60000,
+    "agotado": false
+  },
+  "last_product_state": {
+    "status": "entrevista",
+    "stage": null
+  },
+  "reason": "RuntimeError: Requirements still do not cover the original brief",
+  "finished": "2026-12-14T21:37:28.760199+00:00"
+}

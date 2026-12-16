@@ -1,0 +1,81 @@
+{
+  "run_id": "eddbd0808270beb4",
+  "model": "gpt-6-sol",
+  "mode": "real_stages4_8_api",
+  "started": "2026-12-14T23:40:08.560894+00:00",
+  "status": "no_eligible_source",
+  "events": [
+    {
+      "step": "native_connection_verified",
+      "seconds": 9.531,
+      "usage": {
+        "entrada": 16485,
+        "salida": 16485,
+        "llamadas": 31,
+        "tope": 60000,
+        "agotado": false
+      }
+    },
+    {
+      "step": "agent_event",
+      "seconds": 96.812,
+      "agent": "Investigador",
+      "event_status": "error",
+      "stage": "investigacion",
+      "usage": {
+        "entrada": 17809,
+        "salida": 17809,
+        "llamadas": 35,
+        "tope": 60000,
+        "agotado": true
+      }
+    },
+    {
+      "step": "alternatives_result",
+      "seconds": 97.015,
+      "status": "error",
+      "usage": {
+        "entrada": 17809,
+        "salida": 17809,
+        "llamadas": 35,
+        "tope": 60000,
+        "agotado": true
+      }
+    },
+    {
+      "step": "stage4_result",
+      "seconds": 97.015,
+      "status": "error",
+      "candidates": [],
+      "recommended": null
+    },
+    {
+      "step": "finished",
+      "seconds": 97.203,
+      "status": "no_eligible_source",
+      "usage": {
+        "entrada": 17809,
+        "salida": 17809,
+        "llamadas": 35,
+        "tope": 60000,
+        "agotado": true
+      }
+    }
+  ],
+  "through": 5,
+  "candidates": [],
+  "stage4": false,
+  "usage": {
+    "entrada": 17809,
+    "salida": 17809,
+    "llamadas": 35,
+    "tope": 60000,
+    "agotado": true
+  },
+  "product_status": "error",
+  "product_stage": "investigacion",
+  "plan_checkpoint": false,
+  "product_error": "No queda presupuesto estimado para esta tarea.",
+  "source_unchanged": true,
+  "finished": "2026-12-14T23:41:45.769902+00:00"
+}

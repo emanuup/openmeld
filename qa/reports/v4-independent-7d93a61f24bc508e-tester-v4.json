@@ -1,0 +1,163 @@
+{
+  "scope": "independent_real_zip_rebuild",
+  "no_ai": true,
+  "criteria": [
+    {
+      "id": "H001",
+      "state": "ok",
+      "detail": "Dos tareas reales; intento vacio no produce fila CSV adicional."
+    },
+    {
+      "id": "H002",
+      "state": "ok",
+      "detail": "Encabezado exacto, filas y escape CSV comprobados con parser independiente."
+    }
+  ],
+  "status": "independent_zip_functional_and_provenance_passed",
+  "zip_sha256": "2b3ed313b8ac2354b5ab124c147fc2faf079d91ed9fe3d47f4623daad44dbd6e",
+  "sources": [
+    {
+      "repo": "ahmed62001/react-todo-app",
+      "commit": "4a42a6171c522ca949a5ac70dd6d01875bebb8c8",
+      "sha256": "2a287c39b447ad6067f26ffc642221ce3f4316699fddc189ef2f561e6a26f7a3",
+      "licencia": "MIT",
+      "estrategia": "base"
+    },
+    {
+      "repo": "JomsCode21/JSON-to-CSV-lite",
+      "commit": "511be0a85be8240c538a46778f8e52596b65448e",
+      "sha256": "5998b2136dad46196673639bdd7ad4a5fd5e7a57a7aa1ec7fb6d58dfdd24cffc",
+      "licencia": "MIT",
+      "estrategia": "fuente"
+    }
+  ],
+  "attributions": [
+    {
+      "repo": "JomsCode21/JSON-to-CSV-lite",
+      "commit": "511be0a85be8240c538a46778f8e52596b65448e",
+      "ruta": "src/index.js",
+      "desde": 0,
+      "hasta": 2354,
+      "sha256_texto": "213689c063997f1d58161d559a91933eda649c9a96569fc2de72d8d34e8c5993",
+      "tipo": "codigo",
+      "archivo_destino": "src/utils/csv.js",
+      "modo": "adaptacion_revisada",
+      "exact_text_in_destination": false,
+      "escape_function_verified": true,
+      "escape_function_normalized_sha256": "0cb25a96ea22397578f29910a4a3f226eff67f20a9df2e544940cf866a61545e"
+    }
+  ],
+  "donor_proof": "adapted_function_verified",
+  "base_csv_code_mentions": [],
+  "build_controls": [
+    {
+      "id": "licencia",
+      "estado": "ok",
+      "herramienta": "OpenForge"
+    },
+    {
+      "id": "preflight_0",
+      "estado": "ok",
+      "herramienta": "Manifiesto npm"
+    },
+    {
+      "id": "preflight_1",
+      "estado": "ok",
+      "herramienta": "Antivirus"
+    },
+    {
+      "id": "preflight_2",
+      "estado": "ok",
+      "herramienta": "Semgrep"
+    },
+    {
+      "id": "preflight_3",
+      "estado": "ok",
+      "herramienta": "Trivy"
+    },
+    {
+      "id": "preflight_4",
+      "estado": "ok",
+      "herramienta": "OpenSSF Malicious Packages"
+    },
+    {
+      "id": "instalacion",
+      "estado": "ok",
+      "herramienta": "npm ci --ignore-scripts"
+    },
+    {
+      "id": "av_deps",
+      "estado": "ok",
+      "herramienta": "Antivirus"
+    },
+    {
+      "id": "npm_audit",
+      "estado": "ok",
+      "herramienta": "npm audit"
+    },
+    {
+      "id": "licencias_dependencias",
+      "estado": "ok",
+      "herramienta": "Inventario npm"
+    },
+    {
+      "id": "eslint",
+      "estado": "omitida",
+      "herramienta": "ESLint"
+    },
+    {
+      "id": "build",
+      "estado": "ok",
+      "herramienta": "npm run build"
+    },
+    {
+      "id": "pruebas",
+      "estado": "omitida",
+      "herramienta": "npm test"
+    },
+    {
+      "id": "av_dist",
+      "estado": "ok",
+      "herramienta": "Antivirus"
+    }
+  ],
+  "initial_observation": "- main:\n  - paragraph: PERSONAL PRODUCTIVITY\n  - heading \"TaskFlow\" [level=1]\n  - paragraph: Small steps. Clear focus. Better days.\n  - button \"Switch to dark theme\": 🌙\n  - text: Task title\n  - textbox \"Task title\":\n    - /placeholder: What needs to be done?\n  - combobox \"Priority\":\n    - option \"High priority\"\n    - option \"Medium priority\" [selected]\n    - option \"Low priority\"\n  - textbox \"Due date\"\n  - button \"Add task\"\n  - textbox \"Search tasks\":\n    - /placeholder: Search tasks...\n  - group \"Task filters\":\n    - button \"All\" [pressed]\n    - button \"Active\"\n    - button \"Completed\"\n  - text: 0 active 0 completed\n  - button \"Clear completed\" [disabled]\n  - list:\n    - listitem: No tasks here yet. Add your first task above!\n  - region \"CSV export\":\n    - button \"Export CSV\"\n  - text: Built with React and localStorage by\n  - link \"Ahmed\":\n    - /url: https://github.com/ahmed62001",
+  "tester_v4": {
+    "reference_count": 14,
+    "controls": [
+      "Add task",
+      "Export CSV",
+      "Task title"
+    ],
+    "reservations": [
+      {
+        "history": "H001",
+        "planner_reserve": 10205,
+        "would_fit_nominal_remaining": true
+      },
+      {
+        "history": "H002",
+        "planner_reserve": 10342,
+        "would_fit_nominal_remaining": true
+      }
+    ],
+    "budget_guard_exhausted": false,
+    "deterministic_csv_passed": true,
+    "verified_csv_output_locator": {
+      "rol": "textbox",
+      "nombre": "CSV"
+    }
+  },
+  "csv_rows": [
+    [
+      "titulo"
+    ],
+    [
+      "QA segunda tarea"
+    ],
+    [
+      "QA, \"comillas\""
+    ]
+  ],
+  "private_db_unchanged": true
+}

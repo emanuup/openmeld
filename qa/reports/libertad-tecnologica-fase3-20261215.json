@@ -1,0 +1,147 @@
+{
+  "fecha": "2026-12-15",
+  "alcance": "Fase 3: endurecimiento operativo local; plan integral aun abierto",
+  "head": "33c94e8d17d25f5036b0915a1faa957d27c44a96",
+  "ia_pagada": false,
+  "commit": false,
+  "push": false,
+  "despliegue": false,
+  "baseline": {
+    "verificados": 18,
+    "alterados": 0,
+    "archivo": "qa/reports/libertad-tecnologica-baseline-20261215.json"
+  },
+  "implementado": [
+    "Capacidad Docker real para todos los contratos, tambien legados, y overhead de proxy y ayudantes",
+    "Admision local por contenedores OpenMeld activos y reservas pendientes; cancelacion de cliente bloqueante retiene reserva hasta finalizar",
+    "QA de archivos con volumen tmpfs acotado, sin bind escribible del host, ayudante fijo auditado, inspeccion antes de copiar, antivirus y hash",
+    "Margen de espacio libre para copias relevantes",
+    "Sin fallback local para ejecutar codigo de proyectos; health separa API disponible y daemon",
+    "Checkpoints nuevos con staging y restauracion previa a reemplazo, fsync DB, recuperacion_pendiente y reanudacion serializada"
+  ],
+  "pruebas": [
+    {
+      "script": "test_capacidad_operativa.py --docker",
+      "exit": 0,
+      "casos": "capacidad legacy, proxy, concurrencia, cancelacion, disco insuficiente, copia fallida, Docker real, cuota 1 MiB vs 2 MiB, enlace rechazado, limpieza"
+    },
+    {
+      "script": "test_recuperacion_operativa.py",
+      "exit": 0,
+      "casos": "health, fallo cleanup, bloqueo de resume, reintento, duplicado, restauracion"
+    },
+    {
+      "script": "test_store_atomic_windows.py",
+      "exit": 0,
+      "casos": "bloqueo real de comparticion y denegacion persistente"
+    },
+    {
+      "script": "test_orquestacion_v2.py",
+      "exit": 0
+    },
+    {
+      "script": "test_libertad_tecnologica.py --docker",
+      "exit": 0
+    },
+    {
+      "job": 33,
+      "exit": 0,
+      "scripts": [
+        "test_runtime_docker_general.py",
+        "test_runtime_multiservicio.py",
+        "test_runtime_local_docker.py",
+        "test_sandbox_interrupcion.py",
+        "test_constructor_workspace_v2.py"
+      ]
+    },
+    {
+      "job": 34,
+      "exit": 0,
+      "artefactos": {
+        "controles": 12,
+        "archivo": "qa/reports/qa-artifacts-bf7c7ee854ef6ea5.json",
+        "zip_sha256": "a10e70b632da8bbb68d920b6cc708fc3fa25bfa1d7734b073836c7e4f3b45e24"
+      },
+      "dependencias": {
+        "controles": 13,
+        "archivo": "qa/reports/qa-dynamic-deps-99c373a6c8dd3538.json",
+        "zip_sha256": "c837d707531cc2e26815a2de64631ddf502d9622cc05c21da5a18f5cc7d88bbc"
+      }
+    },
+    {
+      "job": 35,
+      "exit": 1,
+      "fuente": [
+        "pkg:maven/org.apache.commons/commons-lang3@3.20.0"
+      ],
+      "cache_purls": [],
+      "rootfs_exit": 1,
+      "bloqueo": "No se confirma identidad instalada. Se conserva gate, no se ejecuta Java."
+    }
+  ],
+  "compilacion_python": 13,
+  "diff_check": "ok; aviso LF/CRLF",
+  "etapas": [
+    {
+      "id": 1,
+      "estado": "completa"
+    },
+    {
+      "id": 2,
+      "estado": "parcial",
+      "pendiente": "toolchains personalizadas BuildKit"
+    },
+    {
+      "id": 3,
+      "estado": "parcial",
+      "pendiente": "otros formatos de evidencia, Maven bloqueado"
+    },
+    {
+      "id": 4,
+      "estado": "parcial",
+      "pendiente": "activos donantes binarios y trasplante real Java/C++"
+    },
+    {
+      "id": 5,
+      "estado": "parcial",
+      "pendiente": "cuotas duras persistentes, otros procesos y workers"
+    },
+    {
+      "id": 6,
+      "estado": "parcial",
+      "pendiente": "despliegue alojado autenticado y seguridad integral"
+    },
+    {
+      "id": 7,
+      "estado": "parcial",
+      "pendiente": "recuperacion de todos los huerfanos tras caida abrupta"
+    },
+    {
+      "id": 8,
+      "estado": "pendiente",
+      "pendiente": "GUI/GPU, plataformas nativas, pruebas tecnologicas y seis pilotos"
+    }
+  ],
+  "decisiones": [
+    "512 MiB de margen de espacio configurable via OPENMELD_MAX_RESERVA_DISCO_MIB",
+    "1 CPU (si posible) y 1 GiB de RAM de margen del host; helper de cache contabilizado de forma conservadora",
+    "QA output tmpfs toma el menor de tmpfs_mib y MAX_UNPACKED; no fallback bind",
+    "Admision para una API local de un worker, no scheduler distribuido",
+    "El despliegue alojado historico no es apto para construccion sin arquitectura de workers validada"
+  ],
+  "regresion_final": {
+    "artefactos": {
+      "controles": 12,
+      "archivo": "qa/reports/qa-artifacts-ec1d1e504e3e723a.json",
+      "zip_sha256": "12cbf9b85d2e246354a74d2465e51e9b43b2a2b13f872ba67bc6ca756a28a599"
+    },
+    "runtime_general": "ok",
+    "dependencias": {
+      "controles": 13,
+      "archivo": "qa/reports/qa-dynamic-deps-961913d0798fdc15.json",
+      "zip_sha256": "ff06baca8a8ad70bee7b73faa53d1b4aa229db0d7bcfa29384d2c5b74ef5d40a"
+    },
+    "job": 36,
+    "exit": 0
+  }
+}

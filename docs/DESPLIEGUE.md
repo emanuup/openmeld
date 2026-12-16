@@ -1,5 +1,7 @@
 # Cómo poner OpenForge en línea
 
+> **Estado de produccion (15 dic 2026):** esta receta alojada es historica. La API web puede estar sana sin que la construccion este disponible. El backend actual requiere Docker Linux real para ejecutar codigo de proyectos, y no tiene fallback local. El Dockerfile alojado con OPENFORGE_SANDBOX=local no habilita construccion; no expongas el socket Docker para desbloquearlo. La arquitectura de workers aislados, autenticacion multiusuario y despliegue alojado siguen pendientes de validacion. Para el modo escritorio utiliza el Docker local autorizado. Consulta ADR-0043 y el campo construccion de /api/health.
+
 Dos piezas: la **API** (Python + Node + Chromium, construye y prueba proyectos) y la **web** (React,
 estática). Opcional: **Supabase** para que los proyectos sobrevivan a un reinicio del servidor.
 Ningún secreto va en el repositorio: todos se ponen en el panel de cada servicio.

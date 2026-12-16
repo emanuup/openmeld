@@ -15,6 +15,7 @@ import tomllib
 from collections import deque
 from pathlib import Path
 from .validacion import preflight
+from . import trasplante_native
 from .herramientas.github_investigacion import _ruta, _ocultar_secretos
 
 VERSION = "transplant-v1"
@@ -28,6 +29,7 @@ MAX_TOTAL = 32 * 1024 * 1024
 MAX_TRACE = 600
 LIMITES = ["JS/TS: analisis lexico; aliases, imports dinamicos y convenciones pueden quedar sin resolver.",
            "Python: AST sin ejecutar; inyeccion de dependencias y carga dinamica no demostradas.",
+           "C/C++ y Java: includes/imports explicitos como indicios; rutas del compilador, macros, simbolos implicitos y classpath requieren herramientas nativas.",
            "Rutas, modelos y migraciones son indicios estaticos; no prueban autorizacion ni compatibilidad."]
 
 def huella(value):
@@ -48,7 +50,7 @@ def _textos(raiz):
     textos, omitidos, total = {}, [], 0
     for p in sorted(raiz.rglob("*")):
         rel = p.relative_to(raiz).as_posix()
-        if not _safe(rel) or not p.is_file() or p.suffix.lower() not in EXT and p.name not in {"requirements.txt", "pyproject.toml"}:
+        if not _safe(rel) or not p.is_file():
             continue
         if p.is_symlink() or not p.resolve().is_relative_to(raiz.resolve()):
             raise ValueError("Ruta de analisis no segura.")
@@ -61,7 +63,7 @@ def _textos(raiz):
         except UnicodeError:
             omitidos.append(rel)
             continue
-        if "\x00" in t or any(oculta for _, oculta in _ocultar_secretos(t)):
+        if any(ord(c)<32 and c not in "\n\r\t\f" for c in t) or any(oculta for _, oculta in _ocultar_secretos(t)):
             omitidos.append(rel)
             continue
         textos[rel] = t
@@ -88,7 +90,7 @@ def _python(spec, level, rel, textos):
     roots = [posixpath.join(base, stem)] if level else [stem, "src/" + stem, posixpath.join(parent, stem)]
     return next((x for root in roots for x in (root + ".py", root.rstrip("/") + "/__init__.py") if x in textos), None)
 
-def _imports(rel, text, textos):
+def _imports(rel, text, textos, indice_nativo=None):
     internal, external, unknown = set(), set(), set()
     ext = Path(rel).suffix.lower()
     if ext in JS or ext in {".css", ".scss"}:
@@ -136,6 +138,12 @@ def _imports(rel, text, textos):
                     unknown.add("import_relativo:" + spec)
                 elif spec.split(".")[0] not in sys.stdlib_module_names:
                     external.add("python:" + spec.split(".")[0])
+    else:
+        nativo=trasplante_native.rastrear(rel,text,textos,indice_nativo)
+        if nativo is not None:return nativo
+        if ext not in {".md",".txt",".json",".yaml",".yml",".xml",".toml",".lock",".html",".svg",".sql",".prisma"}:
+            # Unknown formats remain valid textual evidence, not proven closure.
+            unknown.add("dependencias_requieren_inspeccion_del_agente")
     return internal, external, unknown
 
 def _surface(paths, textos):
@@ -214,7 +222,8 @@ def analizar(raiz, semillas, consulta="", *, ind=None):
     if len(set(semillas))>MAX_TRACE:raise ValueError("Demasiadas semillas para un solo rastreo; divide el criterio.")
     if any(not _safe(x) or x not in textos for x in semillas):
         raise ValueError("Semilla no disponible para analisis estatico.")
-    grafo={r:_imports(r,t,textos) for r,t in textos.items()}
+    indice_nativo=trasplante_native._java_index(textos)
+    grafo={r:_imports(r,t,textos,indice_nativo) for r,t in textos.items()}
     reverse={r:set() for r in textos}
     for r,(internos,_,_) in grafo.items():
         for x in internos:
@@ -313,7 +322,7 @@ nuevas, lee un candidato existente, cambia de fuente, define el criterio con P r
 o declara la carencia; solo vuelve a buscar si necesitas evidencia distinta.
 Usa rastrear(repo, referencias de lecturas P reales, pagina, cantidad)
 para seguir imports, paquetes, infraestructura compartida y superficie API/datos. Es
-evidencia estatica parcial, no compatibilidad ni permiso para instalar. Para definir,
+evidencia estatica parcial, no compatibilidad ni permiso para instalar. En otros lenguajes y cuando existan simbolos sin resolver, preve comprobaciones con compilador y herramientas nativas dentro del entorno aprobado. Para definir,
 incluye referencias por fuente, archivos destino/subtareas, delta y comprobacion del
 comportamiento. Declara carencias; no inventes archivos ni contratos. El servidor
 deriva el mapa de trasplante de las fuentes aprobadas. Si necesitas mas archivos,
@@ -330,15 +339,18 @@ def contrato_criterio(c, repos, raices, base, cache=None):
             cache[key]=analizar(raices[repo],list(key[1]))
         return cache[key]
     destino=trace(base, [])
+    from . import trasplante_activos
+    activos=trasplante_activos.contratos(c,repos,raices,base)
     fuentes=[]
     for repo in dict.fromkeys(c["repos"]):
         componente=repos[repo]
         refs=[e for e in c.get("evidencias_reuso",[]) if e["repo"]==repo]
-        if not refs or any(e["commit"]!=componente["commit"] for e in refs):
+        usa_activos=any(a["repo"]==repo for a in activos)
+        if (not refs and not usa_activos) or any(e["commit"]!=componente["commit"] for e in refs):
             raise ValueError("Trasplante requiere evidencia del commit seleccionado.")
-        semillas=sorted({e["ruta"] for e in refs if Path(e["ruta"]).suffix.lower() in EXT or Path(e["ruta"]).name in {"requirements.txt","pyproject.toml"}})
-        if not semillas:
-            raise ValueError("Trasplante requiere al menos un archivo de codigo o contrato analizable por fuente.")
+        semillas=sorted({e["ruta"] for e in refs if _safe(e["ruta"]) and preflight.texto_inspeccionable(raices[repo]/e["ruta"])})
+        if not semillas and not usa_activos:
+            raise ValueError("Trasplante requiere evidencia textual o un activo verificable por fuente.")
         mapa=trace(repo,semillas)
         cal=componente.get("calificacion") or {}
         decisiones=[d for d in cal.get("decisiones_reuso",[]) if d.get("capacidad")==c["requisito"]]
@@ -349,6 +361,7 @@ def contrato_criterio(c, repos, raices, base, cache=None):
     return {"version":VERSION,"criterio":c["requisito"],"base":base,"comportamiento":c["enfoque"],
             "destinos":sorted(set(c["archivos"]+c["nuevos"])),"delta_propio":c.get("delta_propio",""),
             "comprobacion":c.get("comprobacion"),"fuentes":fuentes,
+            **({"activos":activos} if activos else {}),
             "estado":"pendiente" if not fuentes else "parcial" if any(resumen(f["mapa"])["estado"]=="parcial" for f in fuentes) else "indicios",
             "nota":"Contrato de alcance, no certificado funcional. Las dependencias nuevas requieren autorizacion del motor existente."}
 
@@ -370,7 +383,7 @@ def verificar_atribucion(h, antes, despues, refs):
         if not f or ref["commit"]!=f["commit"] or ref["ruta"] not in rutas_fuente(contrato,ref["repo"]) or ref["archivo_destino"] not in cambios:
             raise ValueError("Atribucion fuera del contrato de trasplante.")
     requeridas={r for r,f in fuentes.items() if f["estrategia"]=="fuente"}
-    if requeridas and cambios and requeridas-{r["repo"] for r in refs}:
+    if requeridas and cambios and requeridas-{r["repo"] for r in refs}-{a["repo"] for a in contrato.get("activos",[])}:
         raise ValueError("Falta atribucion real de las fuentes de trasplante.")
 
 def inventario_publicable(inventario):

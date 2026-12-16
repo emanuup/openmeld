@@ -1,0 +1,10 @@
+{
+  "scope": "V2 native pip resolution and diagnostic",
+  "reviewer": "controlled",
+  "scanners": "real",
+  "actual_native_resolution": true,
+  "native_offline_diagnostic": true,
+  "original_unchanged": true,
+  "lock_sha256": "a8393f2ec2109a40a3ba9593da0ba861151f8f9102b9972e99a5440e6608edaa",
+  "no_paid_ai": true
+}

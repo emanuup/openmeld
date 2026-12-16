@@ -33,6 +33,28 @@ with tempfile.TemporaryDirectory(prefix="openmeld-grill-libertad-") as tmp:
             await ia.estructurado("entrevista","fixture","fixture",e.Entrevista,100)
             assert run.await_count==2 and not uso["agotado"] and uso["entrada"]==120034
         print("Legacy 80000 ceiling removed, recorded usage preserved, optional budget and removal verified")
+        # No hidden 8000-token response clamp; explicit provider limits and
+        # owner-selected project budgets remain independent.
+        with patch.dict(os.environ,{"OPENFORGE_TOKENS_POR_LLAMADA":""}):
+            assert ia._tope_configurado() is None
+        with patch.dict(os.environ,{"OPENFORGE_TOKENS_POR_LLAMADA":"6000"}):
+            assert ia._tope_configurado()==6000
+        fresh=ia.uso_nuevo()
+        with patch.object(ia,"TOPE_POR_LLAMADA",None),ia.conexion(motor),ia.presupuesto(fresh),patch.object(llm_locales,"estructurado",AsyncMock(return_value=(result,17,5))) as run:
+            await ia.estructurado("entrevista","fixture","fixture",e.Entrevista,16000)
+            assert run.await_args.args[-1]==16000
+            assert fresh["entrada"]==17 and fresh["salida"]==5
+            ia.fijar_presupuesto(fresh,10000)
+            try:await ia.estructurado("entrevista","fixture","fixture",e.Entrevista,16000)
+            except ia.IAConexionInterrumpida:pass
+            else:raise AssertionError("explicit owner budget bypassed")
+            assert run.await_count==1 and fresh["agotado"]
+            ia.fijar_presupuesto(fresh,None)
+            with patch.object(ia,"TOPE_POR_LLAMADA",6000):
+                await ia.estructurado("entrevista","fixture","fixture",e.Entrevista,16000)
+                assert run.await_args.args[-1]==6000
+            assert fresh["entrada"]==34 and fresh["salida"]==10
+        print("No default response clamp; explicit configuration and owner budget preserved")
         # Exercise compaction at a deliberately low byte threshold, not hundreds of turns.
         qs=[{"id":f"q{i}","pregunta":f"Detalle {i}"} for i in range(1,4)]
         answers={t["id"]:"Dato original "+t["id"]+" "+("x"*55) for t in qs}

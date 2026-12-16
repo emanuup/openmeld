@@ -1,0 +1,167 @@
+{
+  "scope": "reviewed_checkpoint_probe",
+  "source": "ahmed62001/react-todo-app",
+  "commit": "4a42a6171c522ca949a5ac70dd6d01875bebb8c8",
+  "image": "sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070",
+  "criteria": [
+    {
+      "id": "H001",
+      "state": "ok",
+      "detail": ""
+    },
+    {
+      "id": "H002",
+      "state": "ok",
+      "detail": ""
+    },
+    {
+      "id": "H003",
+      "state": "ok",
+      "detail": ""
+    },
+    {
+      "id": "H004",
+      "state": "ok",
+      "detail": ""
+    },
+    {
+      "id": "H005",
+      "state": "ok",
+      "detail": ""
+    },
+    {
+      "id": "H006",
+      "state": "ok",
+      "detail": ""
+    },
+    {
+      "id": "H007",
+      "state": "ok",
+      "detail": ""
+    },
+    {
+      "id": "H008",
+      "state": "ok",
+      "detail": ""
+    }
+  ],
+  "no_ai": true,
+  "status": "checkpoint_eight_criteria_passed_not_delivery",
+  "checkpoint": "checkpoint-ccb378e008374185498b9bd9",
+  "source_sha256": "d0a98e50f1a0be681c8735e537ffc3cf8d255fbc2cf4f9059261ab60cfb1e9dc",
+  "build_controls": [
+    {
+      "id": "licencia",
+      "nombre": "Aviso de licencia conservado",
+      "categoria": "Licencias",
+      "herramienta": "OpenForge",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_0",
+      "nombre": "Manifiesto npm",
+      "categoria": "Seguridad",
+      "herramienta": "Manifiesto npm",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_1",
+      "nombre": "Antivirus",
+      "categoria": "Seguridad",
+      "herramienta": "Antivirus",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_2",
+      "nombre": "Semgrep",
+      "categoria": "Seguridad",
+      "herramienta": "Semgrep",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_3",
+      "nombre": "Trivy",
+      "categoria": "Seguridad",
+      "herramienta": "Trivy",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "preflight_4",
+      "nombre": "OpenSSF Malicious Packages",
+      "categoria": "Seguridad",
+      "herramienta": "OpenSSF Malicious Packages",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "instalacion",
+      "nombre": "Instalación de dependencias",
+      "categoria": "Construcción",
+      "herramienta": "npm ci --ignore-scripts",
+      "estado": "ok",
+      "segundos": 12
+    },
+    {
+      "id": "av_deps",
+      "nombre": "Antivirus de dependencias",
+      "categoria": "Seguridad",
+      "herramienta": "Antivirus",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "npm_audit",
+      "nombre": "Vulnerabilidades conocidas",
+      "categoria": "Seguridad",
+      "herramienta": "npm audit",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "licencias_dependencias",
+      "nombre": "Licencias de dependencias instaladas",
+      "categoria": "Licencias",
+      "herramienta": "Inventario npm",
+      "estado": "ok",
+      "segundos": 0
+    },
+    {
+      "id": "eslint",
+      "nombre": "Calidad del código",
+      "categoria": "Calidad",
+      "herramienta": "ESLint",
+      "estado": "omitida",
+      "segundos": 0
+    },
+    {
+      "id": "build",
+      "nombre": "Construcción",
+      "categoria": "Construcción",
+      "herramienta": "npm run build",
+      "estado": "ok",
+      "segundos": 7
+    },
+    {
+      "id": "pruebas",
+      "nombre": "Pruebas del proyecto",
+      "categoria": "Pruebas",
+      "herramienta": "npm test",
+      "estado": "omitida",
+      "segundos": 0
+    },
+    {
+      "id": "av_dist",
+      "nombre": "Antivirus de resultado",
+      "categoria": "Seguridad",
+      "herramienta": "Antivirus",
+      "estado": "ok",
+      "segundos": 0
+    }
+  ],
+  "spanish_observation": "- main:\n  - paragraph: PRODUCTIVIDAD PERSONAL\n  - heading \"TaskFlow\" [level=1]\n  - paragraph: Pasos pequeños. Enfoque claro. Mejores días.\n  - button \"Cambiar al tema oscuro\": 🌙\n  - text: Título\n  - textbox \"Título\":\n    - /placeholder: ¿Qué necesitas hacer?\n  - text: Descripción\n  - textbox \"Descripción\"\n  - combobox \"Prioridad\":\n    - option \"Prioridad alta\"\n    - option \"Prioridad media\" [selected]\n    - option \"Prioridad baja\"\n  - textbox \"Fecha de vencimiento\"\n  - button \"Agregar tarea\"\n  - textbox \"Buscar tareas\":\n    - /placeholder: Buscar tareas...\n  - group \"Filtros de tareas\":\n    - button \"Todas\" [pressed]\n    - button \"Activas\"\n    - button \"Completadas\"\n  - text: 1 activa 0 completadas\n  - button \"Eliminar completadas\" [disabled]\n  - list:\n    - listitem:\n      - 'checkbox \"Marcar como completada: Idioma QA\"'\n      - strong: Idioma QA\n      - text: Media\n      - button \"Editar Idioma QA\": Editar\n      - button \"Eliminar Idioma QA\": Eliminar\n  - text: Hecho con React y localStorage por\n  - link \"Ahmed\":\n    - /url: https://github.com/ahmed62001"
+}

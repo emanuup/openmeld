@@ -1,0 +1,47 @@
+﻿[
+    {
+        "exit":  0,
+        "seconds":  2.799,
+        "test":  "test_investigador_lotes.py"
+    },
+    {
+        "exit":  0,
+        "seconds":  1.246,
+        "test":  "test_investigador_autonomo.py"
+    },
+    {
+        "exit":  0,
+        "seconds":  0.578,
+        "test":  "test_investigacion_credenciales.py"
+    },
+    {
+        "exit":  0,
+        "seconds":  1.078,
+        "test":  "test_entrevista_natural.py"
+    },
+    {
+        "exit":  0,
+        "seconds":  0.64,
+        "test":  "test_calificacion_autonoma.py"
+    },
+    {
+        "exit":  0,
+        "seconds":  0.83,
+        "test":  "test_guarddog_etapa4.py"
+    },
+    {
+        "exit":  0,
+        "seconds":  2.517,
+        "test":  "test_planificador_avance.py"
+    },
+    {
+        "exit":  0,
+        "seconds":  1.35,
+        "test":  "test_spari.py"
+    },
+    {
+        "exit":  0,
+        "seconds":  5.348,
+        "test":  "test_informe_ejecucion.py"
+    }
+]

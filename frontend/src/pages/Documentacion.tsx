@@ -80,12 +80,12 @@ export default function Documentacion() {
         </header>
         <section id="introduccion">
           <h2>Qué es OpenMeld</h2>
-          <p>OpenMeld combina el software de código abierto que ya existe con agentes de inteligencia artificial. En lugar de generar todo desde cero, investiga qué partes de tu idea pueden reutilizarse, las integra y comprueba el resultado.</p>
-          <p>Tu papel es explicar lo que necesitas, confirmar los requisitos, elegir qué repositorios reutilizar y autorizar el plan. El trabajo de programación, pruebas y correcciones corresponde a los agentes, dentro del alcance autorizado.</p>
+          <p>OpenMeld combina software de código abierto con agentes de inteligencia artificial. Con nuestra propuesta de Vibe Assembly, los agentes investigan qué partes de tu idea pueden reutilizarse, adaptan las que encajan, desarrollan lo que falta y comprueban el resultado.</p>
+          <p>Tu papel es explicar lo que necesitas, confirmar los requisitos, elegir qué repositorios reutilizar y autorizar el plan. El trabajo de programación, pruebas y correcciones corresponde a los agentes, dentro del alcance autorizado. Puedes leer más sobre <Link to="/blog/vibe-assembly">Vibe Assembly</Link> y su fundamento metodológico.</p>
         </section>
         <section id="alcance">
           <h2>¿Me sirve para mi proyecto?</h2>
-          <p>La versión actual está orientada a aplicaciones web compatibles con el motor de integración y validación. No necesitas elegir un sector de negocio predeterminado.</p>
+          <p>La versión actual está orientada a aplicaciones web compatibles con el motor de integración y validación. No necesitas elegir un sector de negocio predeterminado. El constructor V2 puede elegir herramientas y gestores nativos de dependencias dentro de Docker, sin una lista cerrada de tecnologías. Eso no implica compatibilidad demostrada con todos los lenguajes y arquitecturas: pip cuenta con una prueba completa de aprovisionamiento y reconstrucción; Go tiene bloqueos de seguridad en las imágenes evaluadas, y otros gestores requieren validación específica.</p>
           <h3>Ideas que puedes explorar</h3>
           <ul>
             <li>Un tablero para organizar tareas y prioridades.</li>
@@ -177,7 +177,7 @@ export default function Documentacion() {
             <dt>Modo personalizado</dt><dd>Puedes seleccionar modelos distintos para coordinar, planificar, construir y validar, según las conexiones disponibles.</dd>
             <dt>Presupuesto opcional</dt><dd>Puedes establecer un límite estimado de tokens del proyecto y consultar el consumo registrado. Si no estableces un límite interno, siguen aplicando las cuotas y restricciones de tu proveedor. Consulta <Link to="/documentacion#presupuesto-ia">cómo aplicar un presupuesto</Link>.</dd>
           </dl>
-          <p>Reutilizar código busca reducir la generación innecesaria. Investigar, integrar y probar también consume tokens. No hay una cifra garantizada de ahorro ni una tarifa de OpenMeld definida en esta alpha. La lectura de esta documentación no utiliza IA.</p>
+          <p>El propósito de reutilizar código es evitar reconstruir funcionalidades existentes, no garantizar un ahorro de tokens. Investigar, integrar, corregir y probar también consume IA; el consumo total puede ser igual o mayor que generar desde cero. No se ha demostrado un ahorro general ni hay una tarifa de OpenMeld definida en esta alpha. La lectura de esta documentación no utiliza IA.</p>
         </section>
         <section id="presupuesto-ia">
           <h2>Cómo aplicar un presupuesto de IA</h2>
@@ -200,7 +200,7 @@ export default function Documentacion() {
           <p>Antes de realizar una llamada de IA gestionada por OpenMeld, el motor comprueba el consumo registrado y reserva una cantidad estimada para la siguiente solicitud. Si la reserva supera el presupuesto restante, bloquea la nueva llamada. Esto puede ocurrir antes de llegar a la cifra exacta elegida. Cuando el presupuesto impida continuar, puedes ampliarlo o quitarlo y retomar el proceso según las opciones disponibles en el proyecto.</p>
           <div className="om-docs-note">
             <h3>Qué garantiza y qué no garantiza</h3>
-            <p>El control preventivo y la modificación del presupuesto han superado pruebas controladas. La contabilidad depende de lo que informe cada proveedor; algunas integraciones CLI utilizan estimaciones y las llamadas fallidas pueden no quedar contabilizadas. No es un límite exacto de facturación ni garantiza detener una llamada que ya está en curso. Las cuotas, costos y ventanas de contexto del proveedor siguen aplicándose incluso si no configuras un límite interno. La validación integral con IA real sigue pendiente.</p>
+            <p>El control preventivo y la modificación del presupuesto han superado pruebas controladas. La contabilidad depende de lo que informe cada proveedor; algunas integraciones CLI utilizan estimaciones y las llamadas fallidas pueden no quedar contabilizadas. No es un límite exacto de facturación ni garantiza detener una llamada que ya está en curso. Las cuotas, costos y ventanas de contexto del proveedor siguen aplicándose incluso si no configuras un límite interno. El control de presupuesto también intervino en el piloto real de ensamblaje: se bloqueó una solicitud cuando la reserva estimada excedía el presupuesto restante y el trabajo se retomó tras una ampliación autorizada. Esto no constituye una validación de todas las conexiones o proveedores.</p>
           </div>
         </section>
         <section id="seguridad">
@@ -231,7 +231,7 @@ export default function Documentacion() {
             <dt>Se detuvo la construcción.</dt><dd>Consulta el motivo registrado y el informe disponible. Los agentes intentan corregir errores dentro de los permisos y recursos autorizados; si no pueden continuar, OpenMeld conserva el avance y muestra el bloqueo.</dd>
             <dt>¿Por qué no puedo abrir la aplicación?</dt><dd>Los planes actuales protegen la entrega hasta comprobar los requisitos. Si falta evidencia, no se presenta como lista. Si existe un entorno local detenido, revisa los controles de inicio que aparezcan en tu entrega.</dd>
           </dl>
-          <p>La versión alpha ha superado pruebas controladas, pero sigue pendiente el piloto integral con IA real. Consulta también las <Link to="/faq">preguntas frecuentes</Link> y, si deseas detalles del código, el proyecto en GitHub desde el pie de página.</p>
+          <p>La versión alpha ya completó un piloto de ensamblaje con IA real: seis escenarios funcionales aprobados y dos criterios superados en una reconstrucción independiente desde el ZIP. Las pruebas del constructor V2 y del aprovisionamiento Docker tienen alcances específicos; aún se requiere ampliar la evidencia con otros proyectos y proveedores. Consulta el <Link to="/blog/reutilizacion-inteligente-evidencia">estudio experimental</Link> y las <Link to="/faq">preguntas frecuentes</Link> y, si deseas detalles del código, el proyecto en GitHub desde el pie de página.</p>
         </section>
         <section id="ods" aria-labelledby="ods-title">
           <p className="oml-kicker">Nuestro compromiso como equipo</p>

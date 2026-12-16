@@ -1,0 +1,26 @@
+{
+  "mode": "offline_reservation_measurement_and_API_guard_on_copy",
+  "calls": 0,
+  "used": 105202,
+  "cap": 120000,
+  "reservations": [
+    {
+      "role": "adaptacion",
+      "reservation": 16832,
+      "remaining": 14798,
+      "fits": false,
+      "story": "H005"
+    },
+    {
+      "role": "adaptacion",
+      "reservation": 19729,
+      "remaining": 14798,
+      "fits": false,
+      "story": "H006"
+    }
+  ],
+  "owner_resume_http": 409,
+  "foreign_resume_http": 404,
+  "build_invoked": false,
+  "private_db_unchanged": true
+}

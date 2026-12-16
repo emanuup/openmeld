@@ -1,0 +1,13 @@
+{
+  "scope": "reviewed_checkpoint_probe",
+  "source": "ahmed62001/react-todo-app",
+  "commit": "4a42a6171c522ca949a5ac70dd6d01875bebb8c8",
+  "image": "sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070",
+  "criteria": [],
+  "no_ai": true,
+  "status": "blocked",
+  "checkpoint": "checkpoint-ccb378e008374185498b9bd9",
+  "source_sha256": "d0a98e50f1a0be681c8735e537ffc3cf8d255fbc2cf4f9059261ab60cfb1e9dc",
+  "reason": "OSError",
+  "detail": "[WinError 1920] El sistema no tiene acceso al archivo: 'C:\\\\Users\\\\Felipe\\\\AppData\\\\Local\\\\Temp\\\\openmeld-qa-independent-ge9kbap9\\\\source\\\\node_modules\\\\.bin\\\\nanoid'"
+}

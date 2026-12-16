@@ -8,7 +8,7 @@ import {
   InputGroupTextarea,
 } from "@/components/ui/input-group";
 import { Separator } from "@/components/ui/separator";
-import { api } from "../api";
+import { api, conexiones } from "../api";
 import HistorialProyectos from "@/components/HistorialProyectos";
 import ConectarIA, { type EleccionIA } from "@/components/ConectarIA";
 import { SiteHeader, SiteFooter } from "@/components/SiteChrome";
@@ -42,11 +42,30 @@ export default function Inicio() {
   const [enviando, setEnviando] = useState(false);
   const [enviado, setEnviado] = useState(false);
   const [error, setError] = useState("");
+  const [probandoIA, setProbandoIA] = useState(false);
+  const [resultadoIA, setResultadoIA] = useState<{ proveedor:string; modelo:string; ok:boolean; texto:string } | null>(null);
+  const pruebaActual = resultadoIA?.proveedor === iaElegida && resultadoIA?.modelo === modeloElegido ? resultadoIA : null;
+
+  async function probarIA() {
+    if (!iaElegida || !modeloElegido || probandoIA || enviando) return;
+    const proveedor = iaElegida, modelo = modeloElegido;
+    setResultadoIA(null);
+    setProbandoIA(true);
+    try {
+      const r = await conexiones.probar(proveedor, modelo);
+      if (!r.ok || r.modelo !== modelo) throw new Error("No se confirmó una respuesta del modelo elegido.");
+      setResultadoIA({proveedor, modelo, ok:true, texto:"El modelo respondió correctamente."});
+    } catch (e) {
+      setResultadoIA({proveedor, modelo, ok:false, texto:e instanceof Error ? e.message : "No se pudo comprobar la conexión."});
+    } finally {
+      setProbandoIA(false);
+    }
+  }
   const ir = useNavigate();
   const formRef = useRef<HTMLFormElement>(null);
   const ideaLista = descripcion.trim().length >= 10;
   const iaLista = !!iaElegida && !!modeloElegido;
-  const listo = ideaLista && iaLista && !presupuestoPendiente;
+  const listo = ideaLista && iaLista && !presupuestoPendiente && !probandoIA;
 
   useEffect(() => {
     const anterior = document.title;
@@ -68,7 +87,7 @@ export default function Inicio() {
 
   async function empezar(e?: FormEvent) {
     e?.preventDefault();
-    if (enviando || !ideaLista || presupuestoPendiente) return;
+    if (enviando || probandoIA || !ideaLista || presupuestoPendiente) return;
     if (!iaLista) { setError("Elige un motor de IA y un modelo antes de buscar soluciones."); return; }
     setEnviado(true);
     setEnviando(true);
@@ -131,7 +150,7 @@ export default function Inicio() {
                 />
                 <InputGroupAddon align="block-end" className="flex-wrap gap-2 px-3 pb-3">
                   <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                    <ConectarIA valor={iaElegida} onElegir={elegirIA} modeloElegido={modeloElegido} onModelo={setModeloElegido} disabled={enviando} />
+                    <ConectarIA valor={iaElegida} onElegir={elegirIA} modeloElegido={modeloElegido} onModelo={setModeloElegido} disabled={enviando || probandoIA} />
                   </div>
                   <div className="flex items-center gap-1.5">
                     <button
@@ -152,9 +171,20 @@ export default function Inicio() {
                 </InputGroupAddon>
               </InputGroup>
 
+              {iaLista && <div className="rounded-xl border border-border px-3 py-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="flex-1 min-w-0 text-muted-foreground" role="status" aria-live="polite">
+                    {probandoIA ? "Comprobando una respuesta real de tu IA…" : pruebaActual?.texto ?? "Modelo seleccionado. Su primera respuesta se comprobará al iniciar."}
+                  </span>
+                  <Button type="button" variant="outline" size="sm" disabled={probandoIA || enviando} onClick={probarIA}>
+                    {probandoIA ? "Comprobando…" : pruebaActual?.ok ? "Probar de nuevo" : "Probar conexión"}
+                  </Button>
+                </div>
+                <p className="mt-1 text-muted-foreground">La prueba opcional hace una llamada breve al modelo y puede usar cuota de tu proveedor. No crea un proyecto.</p>
+              </div>}
               <p className="text-xs text-muted-foreground">{!iaLista ? "Elige un motor y un modelo de IA para comenzar. " : ""}Revisaremos las licencias de las bases que encontremos.</p>
-              <label className="flex items-start gap-2 rounded-xl border border-border px-3 py-2 text-sm"><input type="checkbox" checked={spari} onChange={e=>setSpari(e.target.checked)} disabled={enviando} className="mt-1 accent-current"/><span>Reutilización inteligente (SPARI, experimental)<span className="block text-xs text-muted-foreground">Desactiva para usar el motor original.</span></span></label>
-              <label className="flex items-start gap-2 rounded-xl border border-border px-3 py-2 text-sm"><input type="checkbox" checked={spari && trasplante} onChange={e=>setTrasplante(e.target.checked)} disabled={enviando || !spari} className="mt-1 accent-current"/><span>Trasplante de funcionalidades (experimental)<span className="block text-xs text-muted-foreground">Analiza dependencias y vincula los cambios a un contrato revisable. Requiere SPARI.</span></span></label>
+              <label className="flex items-start gap-2 rounded-xl border border-border px-3 py-2 text-sm"><input type="checkbox" checked={spari} onChange={e=>setSpari(e.target.checked)} disabled={enviando} className="mt-1 accent-current"/><span>Reutilización inteligente (SPARI, experimental) <span className="text-xs font-medium text-muted-foreground">· Recomendado</span><span className="block text-xs text-muted-foreground">Recomendamos mantenerlo activo para aprovechar la reutilización inteligente. Desactívalo para usar el motor original.</span></span></label>
+              <label className="flex items-start gap-2 rounded-xl border border-border px-3 py-2 text-sm"><input type="checkbox" checked={spari && trasplante} onChange={e=>setTrasplante(e.target.checked)} disabled={enviando || !spari} className="mt-1 accent-current"/><span>Trasplante de funcionalidades (experimental) <span className="text-xs font-medium text-muted-foreground">· Recomendado</span><span className="block text-xs text-muted-foreground">Analiza dependencias y vincula los cambios a un contrato revisable. Requiere SPARI.</span></span></label>
               <details ref={presupuestoRef} className="rounded-xl border border-border bg-background px-3 py-2 text-sm">
                 <summary className="cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-ring">
                   <span className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1">
@@ -164,6 +194,7 @@ export default function Inicio() {
                       {presupuestoPendiente ? "Cambios sin aplicar" : resumenPresupuesto}
                     </span>
                   </span>
+                  <span className="mt-1 block text-xs text-muted-foreground">Si no necesitas un tope de consumo, recomendamos dejarlo vacío. Se aplican las cuotas y posibles cargos de tu proveedor de IA.</span>
                 </summary>
                 <div className="mt-3 space-y-2">
                   <label className="block font-medium" htmlFor="presupuesto-inicio">Límite estimado de tokens del proyecto</label>
@@ -173,7 +204,7 @@ export default function Inicio() {
                       Aplicar presupuesto
                     </Button>
                   </div>
-                  <p id="presupuesto-ayuda" className="text-xs text-muted-foreground">Déjalo vacío para continuar sin límite interno. El consumo es estimado y depende del proveedor. El presupuesto se guarda al crear el proyecto.</p>
+                  <p id="presupuesto-ayuda" className="text-xs text-muted-foreground">Déjalo vacío para continuar sin límite interno. Esto no equivale a $0: el límite se mide en tokens estimados, no en dinero. El presupuesto se guarda al crear el proyecto.</p>
                   {!presupuestoValido && <p role="alert" className="text-xs text-destructive">Escribe un entero positivo o déjalo vacío.</p>}
                   <p id="presupuesto-estado" className="text-xs text-muted-foreground">{presupuestoPendiente ? "Aplica los cambios antes de buscar soluciones." : `Configurado para el nuevo proyecto: ${resumenPresupuesto}.`}</p>
                 </div>
@@ -232,7 +263,7 @@ export default function Inicio() {
               <span className="om-sent-dot" aria-hidden="true">
                 <i />
               </span>
-              Preparando las preguntas sobre tu idea…
+              Comprobando tu conexión y preparando tu proyecto…
             </div>
           </div>
         )}

@@ -1,0 +1,20 @@
+{
+  "kind": "controlled_regressions",
+  "suite": "docker",
+  "started": "2026-12-15T02:00:27.461051+00:00",
+  "cases": [
+    {
+      "stage": "6-8",
+      "test": "test_construccion_entrega_docker.py",
+      "args": [
+        "--trasplante"
+      ],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 157.28
+    }
+  ],
+  "finished": "2026-12-15T02:03:04.754228+00:00",
+  "passed": 1,
+  "total": 1
+}

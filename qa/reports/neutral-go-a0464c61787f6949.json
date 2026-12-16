@@ -1,0 +1,138 @@
+{
+  "scope": "controlled_fixture_real_go_docker_zip",
+  "run": "a0464c61787f6949",
+  "model": "controlled",
+  "scanners": "controlled",
+  "no_paid_ai": true,
+  "public_pilot": false,
+  "runtime": "Go CLI",
+  "agent_operations": 5,
+  "criteria": [
+    {
+      "criterio": "Con argumento 2, la calculadora CLI devuelve exactamente 250",
+      "estado": "verificada",
+      "evidencia": "Comando real ejecutado; salida exacta y cobertura revisadas.",
+      "prueba_especifica": "docker-general-comando",
+      "comando": {
+        "argumentos": [
+          "2"
+        ],
+        "codigo": 0,
+        "salida": "250",
+        "ok": true,
+        "truncado": false,
+        "entrada": "cli",
+        "argv": [
+          "./quote"
+        ]
+      },
+      "cobertura_comando": {
+        "suficiente": true,
+        "escenarios_cubiertos": [
+          "H001"
+        ],
+        "motivo": "Cobertura del argumento y salida exacta del fixture"
+      }
+    },
+    {
+      "criterio": "Con argumento 3, la calculadora CLI devuelve exactamente 375",
+      "estado": "verificada",
+      "evidencia": "Comando real ejecutado; salida exacta y cobertura revisadas.",
+      "prueba_especifica": "docker-general-comando",
+      "comando": {
+        "argumentos": [
+          "3"
+        ],
+        "codigo": 0,
+        "salida": "375",
+        "ok": true,
+        "truncado": false,
+        "entrada": "cli",
+        "argv": [
+          "./quote"
+        ]
+      },
+      "cobertura_comando": {
+        "suficiente": true,
+        "escenarios_cubiertos": [
+          "H002"
+        ],
+        "motivo": "Cobertura del argumento y salida exacta del fixture"
+      }
+    }
+  ],
+  "image": {
+    "id": "sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59",
+    "digest": "golang@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59"
+  },
+  "independent_rebuild": true,
+  "independent_controls": [
+    {
+      "id": "licencia",
+      "nombre": "Aviso de licencia conservado",
+      "categoria": "Licencias",
+      "herramienta": "OpenMeld",
+      "estado": "ok",
+      "detalle": "LICENSE",
+      "segundos": 0
+    },
+    {
+      "id": "instalacion",
+      "nombre": "Im\u00e1genes Docker preparadas",
+      "categoria": "Construcci\u00f3n",
+      "herramienta": "Docker + Trivy",
+      "estado": "ok",
+      "detalle": "Im\u00e1genes fijadas y comprobadas; no se descargaron paquetes arbitrarios.",
+      "segundos": 0
+    },
+    {
+      "id": "build",
+      "nombre": "Preparaci\u00f3n del artefacto",
+      "categoria": "Construcci\u00f3n",
+      "herramienta": "Docker",
+      "estado": "ok",
+      "detalle": "1 comandos de construcci\u00f3n completados; 0 significa ejecuci\u00f3n directa de fuente.",
+      "segundos": 0
+    },
+    {
+      "id": "av_runtime",
+      "nombre": "Antivirus del artefacto",
+      "categoria": "Seguridad",
+      "herramienta": "Antivirus",
+      "estado": "ok",
+      "detalle": "scanner fixture",
+      "segundos": 0
+    },
+    {
+      "id": "artefacto_audit",
+      "nombre": "Auditor\u00eda del artefacto",
+      "categoria": "Seguridad",
+      "herramienta": "Trivy + OSV",
+      "estado": "ok",
+      "detalle": "fixture",
+      "segundos": 0
+    },
+    {
+      "id": "runtime_multi",
+      "nombre": "Ejecucion de comandos",
+      "categoria": "Pruebas",
+      "herramienta": "Docker Compose",
+      "estado": "ok",
+      "detalle": "Comandos de entrada ejecutados en contenedores aislados.",
+      "segundos": 0
+    },
+    {
+      "id": "humo",
+      "nombre": "Resultado de consola",
+      "categoria": "Pruebas",
+      "herramienta": "Docker",
+      "estado": "ok",
+      "detalle": "2/2 casos exactos de consola.",
+      "segundos": 0
+    }
+  ],
+  "negative_mismatch_rejected": true,
+  "zip": ".openmeld\\qa-neutral-go\\a0464c61787f6949\\delivery.zip",
+  "zip_sha256": "4e7ad82686769422eebbda2f463d83d4f5dd863ebb6f16b7691ade7ad1818e4e",
+  "bytes": 1376193
+}

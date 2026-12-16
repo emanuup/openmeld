@@ -44,7 +44,7 @@ def detectar(repo: Path) -> dict:
 
 async def validar(repo: Path, base: str, dist_destino: Path, url_vista_previa: str,
                   nombre_negocio: str = "", captura: Path | None = None, despliegue: Path | None = None,
-                  inventario_destino: Path | None = None, runtime_datos: bool=False) -> list[dict]:
+                  inventario_destino: Path | None = None, runtime_datos: bool=False, herramientas_vite: bool=False) -> list[dict]:
     info = detectar(repo)
     res: list[dict] = []
     licencia = next((p.name for p in repo.iterdir() if p.name.upper().startswith(("LICENSE", "LICENCE", "COPYING"))), None)
@@ -98,7 +98,8 @@ async def validar(repo: Path, base: str, dist_destino: Path, url_vista_previa: s
 
     if inventario_destino is not None:
         from .. import dependencias_integracion
-        filas=dependencias_integracion.inventariar(repo,inventario_destino)
+        if herramientas_vite:dependencias_integracion.validar_herramientas_vite(repo)
+        filas=dependencias_integracion.inventariar(repo,inventario_destino,herramientas_vite=herramientas_vite)
         res.append(_r("licencias_dependencias","Licencias de dependencias instaladas","Licencias","Inventario npm","ok",
                       f"{len(filas)} paquetes revisados, con avisos conservados."))
     # 2. Calidad

@@ -1,0 +1,50 @@
+{
+  "kind": "controlled_regressions",
+  "suite": "v4",
+  "started": "2026-12-15T02:21:51.423373+00:00",
+  "cases": [
+    {
+      "stage": "7",
+      "test": "test_ensamblaje_v4.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 0.83
+    },
+    {
+      "stage": "7",
+      "test": "test_construccion_contexto_v3.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 0.58
+    },
+    {
+      "stage": "7",
+      "test": "test_construccion_autonoma.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 1.5
+    },
+    {
+      "stage": "7",
+      "test": "test_orquestacion_v2.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 1.33
+    },
+    {
+      "stage": "6-8",
+      "test": "test_ensamblaje_v4_docker.py",
+      "args": [],
+      "exit": 0,
+      "status": "passed",
+      "seconds": 74.42
+    }
+  ],
+  "finished": "2026-12-15T02:23:10.113622+00:00",
+  "passed": 5,
+  "total": 5
+}

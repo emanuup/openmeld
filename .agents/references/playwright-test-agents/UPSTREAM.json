@@ -1,0 +1,51 @@
+[
+  {
+    "repo": "microsoft/playwright",
+    "commit": "3c14ce782706e0a5c474a7034e5eafbd4fe0b7a4",
+    "source": "LICENSE",
+    "file": "LICENSE",
+    "sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb"
+  },
+  {
+    "repo": "microsoft/playwright",
+    "commit": "3c14ce782706e0a5c474a7034e5eafbd4fe0b7a4",
+    "source": "packages/playwright/src/agents/playwright-test-planner.agent.md",
+    "file": "playwright-test-planner.agent.md",
+    "sha256": "bf4baa68205aa04c4512a80bcc6a5362d3aaa76ae9165f05a9d5a29e1d34c0fd"
+  },
+  {
+    "repo": "microsoft/playwright",
+    "commit": "3c14ce782706e0a5c474a7034e5eafbd4fe0b7a4",
+    "source": "packages/playwright/src/agents/playwright-test-generator.agent.md",
+    "file": "playwright-test-generator.agent.md",
+    "sha256": "3ba34ef877c6d8c1d0fb70975d96062b33c0ba138a8bbe9eb837585d31ffb045"
+  },
+  {
+    "repo": "microsoft/playwright",
+    "commit": "3c14ce782706e0a5c474a7034e5eafbd4fe0b7a4",
+    "source": "packages/playwright/src/agents/playwright-test-healer.agent.md",
+    "file": "playwright-test-healer.agent.md",
+    "sha256": "b3e1d85219df5ead7e3ef0dc69959b0263cc16e885f71d5b64bafdf97e6f9215"
+  },
+  {
+    "repo": "microsoft/playwright",
+    "commit": "3c14ce782706e0a5c474a7034e5eafbd4fe0b7a4",
+    "source": "packages/playwright-core/src/tools/backend/snapshot.ts",
+    "file": "snapshot.ts",
+    "sha256": "7ec95d1e4d8f5a275cfeb16522b798fe1ebf5907d9f3bf326834c435752d991e"
+  },
+  {
+    "repo": "microsoft/playwright-mcp",
+    "commit": "6d2551e5868811e31f022f841de0edd282483dd2",
+    "source": "LICENSE",
+    "file": "LICENSE-MCP",
+    "sha256": "9a7110fc2d2f964038e5dc49128f908f29f47a574c961cba16085914e879cbda"
+  },
+  {
+    "repo": "microsoft/playwright-mcp",
+    "commit": "6d2551e5868811e31f022f841de0edd282483dd2",
+    "source": "README.md",
+    "file": "MCP-README.md",
+    "sha256": "e58908ba109842cbbc4ae8f6c1eeb5cc36aa394288c1b9d466b5389098ede0f5"
+  }
+]

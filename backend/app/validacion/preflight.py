@@ -7,6 +7,7 @@ is stored in the project or sent to the model.
 import asyncio
 import io
 import json
+import logging
 import os
 import re
 import shutil
@@ -23,6 +24,53 @@ MAX_FILES = 12000
 MAX_FILE = 25 * 1024 * 1024
 
 
+def texto_inspeccionable(p: Path) -> bool:
+    """A text file is eligible by content, never by a language whitelist."""
+    from ..herramientas.github_investigacion import _ocultar_secretos
+    try:
+        if p.is_symlink() or not p.is_file() or p.stat().st_size>MAX_FILE:return False
+        t=p.read_text(encoding="utf-8")
+        return not any(ord(c)<32 and c not in "\n\r\t\f" for c in t) and not any(x for _,x in _ocultar_secretos(t))
+    except (OSError,UnicodeError):
+        return False
+
+class FuenteNoAdmitida(ValueError):
+    """The source breaks an intake rule.
+
+    ``bloqueante`` separates a policy violation (final verdict, the source is blocked)
+    from a resource limit (the source could not be reviewed, so it stays pending).
+    """
+    def __init__(self, mensaje, bloqueante=True):
+        super().__init__(mensaje)
+        self.bloqueante = bloqueante
+
+
+def _nombre_visible(ruta, maximo=80):
+    """Repository-controlled name made safe and short for display."""
+    limpio = re.sub(r"[^\w./@+ -]", "?", str(ruta))
+    return limpio if len(limpio) <= maximo else limpio[:maximo - 1] + "…"
+
+
+def _mensaje_enlaces(nombres):
+    rutas = ["/".join(PurePosixPath(n).parts[1:]) or n for n in nombres]
+    muestra = ", ".join(_nombre_visible(r) for r in rutas[:2])
+    if len(rutas) == 1:
+        detalle = f"un enlace simbólico ({muestra})"
+    else:
+        resto = len(rutas) - 2
+        detalle = f"{len(rutas)} enlaces simbólicos ({muestra}" + (f" y {resto} más)" if resto > 0 else ")")
+    return (f"El repositorio contiene {detalle}. Por seguridad no se extraen ni se siguen enlaces, "
+            "así que la fuente no se admite.")
+
+
+def _informe_no_admitida(exc):
+    """An explicit verdict for a source that cannot enter review, instead of an exception."""
+    estado = "bloqueado" if exc.bloqueante else "pendiente"
+    return {"estado": estado, "pruebas": [_prueba("Admisión de la fuente", estado, str(exc))],
+            "autenticacion": {"sso": "pendiente", "api": "pendiente", "evidencia_sso": [], "evidencia_api": []},
+            "stack": []}
+
+
 def extraer(zip_bytes: bytes, destino: Path) -> None:
     """Extract a GitHub zipball into an empty directory with bounded, safe paths."""
     destino.mkdir(parents=True, exist_ok=True)
@@ -34,7 +82,10 @@ def extraer(zip_bytes: bytes, destino: Path) -> None:
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as z:
         entries = z.infolist()
         if len(entries) > MAX_FILES:
-            raise ValueError("Demasiados archivos en el repositorio.")
+            raise FuenteNoAdmitida("Demasiados archivos en el repositorio para revisarlo.", bloqueante=False)
+        enlaces = [i.filename for i in entries if stat.S_ISLNK(i.external_attr >> 16)]
+        if enlaces:
+            raise FuenteNoAdmitida(_mensaje_enlaces(enlaces))
         root = None
         for info in entries:
             raw = info.filename
@@ -44,26 +95,26 @@ def extraer(zip_bytes: bytes, destino: Path) -> None:
                 re.fullmatch(r"(?i)(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?", p)
                 for p in parts
             ):
-                raise ValueError("Ruta no admitida en el repositorio.")
+                raise FuenteNoAdmitida("Ruta no admitida en el repositorio.")
             root = root or parts[0]
             if parts[0] != root:
-                raise ValueError("Archivo sin una raíz común.")
+                raise FuenteNoAdmitida("Archivo sin una raíz común.")
             if stat.S_ISLNK(info.external_attr >> 16):
-                raise ValueError("Enlaces simbólicos no admitidos.")
+                raise FuenteNoAdmitida("Enlaces simbólicos no admitidos.")
             if info.is_dir():
                 continue
             if len(parts) < 2 or any(p.casefold() in (".git", "node_modules") for p in parts[1:]):
-                raise ValueError("Contenido de repositorio no admitido.")
+                raise FuenteNoAdmitida("Contenido de repositorio no admitido (.git o node_modules).")
             key = "/".join(parts[1:]).casefold()
             if key in vistos:
-                raise ValueError("Rutas duplicadas en el repositorio.")
+                raise FuenteNoAdmitida("Rutas duplicadas en el repositorio.")
             vistos.add(key)
             total += info.file_size
             if total > MAX_UNPACKED or info.file_size > MAX_FILE:
-                raise ValueError("El archivo supera el límite de extracción.")
+                raise FuenteNoAdmitida("El repositorio supera el límite de tamaño para revisarlo.", bloqueante=False)
             out = destino.joinpath(*parts[1:]).resolve()
             if not out.is_relative_to(raiz):
-                raise ValueError("Ruta fuera del destino.")
+                raise FuenteNoAdmitida("Ruta fuera del destino.")
             out.parent.mkdir(parents=True, exist_ok=True)
             with z.open(info) as src, out.open("xb") as dst:
                 shutil.copyfileobj(src, dst)
@@ -309,11 +360,18 @@ def apta(estado):
     return estado in ("sin_hallazgos","con_avisos")
 
 def estado_controles(comprobaciones):
-    # GuardDog is advisory only; all other controls remain mandatory.
-    obligatorios=[p["estado"] for p in comprobaciones if p["nombre"]!="GuardDog"]
-    if "bloqueado" in obligatorios:return "bloqueado"
-    if not obligatorios or any(e!="ok" for e in obligatorios):return "pendiente"
-    return "con_avisos" if any(p["nombre"]=="GuardDog" and p["estado"]!="ok" for p in comprobaciones) else "sin_hallazgos"
+    # GuardDog is advisory only. Require one result for every mandatory
+    # control: a partial (or duplicate) successful response is not evidence.
+    if not isinstance(comprobaciones, list) or any(not isinstance(p, dict) for p in comprobaciones):
+        return "pendiente"
+    obligatorios = [p for p in comprobaciones if p.get("nombre") != "GuardDog"]
+    if any(p.get("estado") == "bloqueado" for p in obligatorios):
+        return "bloqueado"
+    nombres = ["Manifiesto" if p.get("nombre") in ("Manifiesto npm", "Manifiesto de fuente") else p.get("nombre") for p in obligatorios]
+    requeridos = {"Manifiesto", "Antivirus", "Semgrep", "Trivy", "OpenSSF Malicious Packages"}
+    if len(nombres) != len(requeridos) or set(nombres) != requeridos or any(p.get("estado") != "ok" for p in obligatorios):
+        return "pendiente"
+    return "con_avisos" if any(p.get("nombre") == "GuardDog" and p.get("estado") != "ok" for p in comprobaciones) else "sin_hallazgos"
 
 async def revisar(repo: Path, progreso=None, *, incluir_guarddog=True):
     repo = repo.resolve()
@@ -335,8 +393,20 @@ async def revisar(repo: Path, progreso=None, *, incluir_guarddog=True):
                     r=await func(repo,Path(d)) if id!="openssf" else await func(repo)
                     if r.get("estado") not in (("ok","aviso","pendiente") if id=="guarddog" else ("ok","bloqueado","pendiente")):
                         raise ValueError("Resultado no verificable")
-                except Exception:
-                    r=_prueba(nombre,"pendiente","El control no pudo completar el análisis.")
+                except Exception as exc:
+                    # Fail closed, but keep the cause diagnosable: only the exception type is
+                    # stored (messages may carry paths); the traceback stays in the server log.
+                    logging.getLogger(__name__).warning("El control %s no devolvió un resultado verificable.", nombre, exc_info=True)
+                    r=_prueba(nombre,"pendiente",f"El control no pudo completar el análisis ({type(exc).__name__}).")
+                if r["estado"] == "pendiente":
+                    # Preserve the fail-closed verdict; retry transient scanner failures once.
+                    try:
+                        await asyncio.sleep(1)
+                        nuevo=await func(repo,Path(d)) if id!="openssf" else await func(repo)
+                        if nuevo.get("estado") in (("ok","aviso","pendiente") if id=="guarddog" else ("ok","bloqueado","pendiente")):
+                            r=nuevo
+                    except Exception:
+                        pass
                 await publicar(id,r["estado"],r)
                 return r
             funciones=(antivirus,semgrep,trivy,cadena_suministro.guarddog,cadena_suministro.openssf)
@@ -351,7 +421,10 @@ async def archivo(zip_bytes: bytes, progreso=None, *, incluir_guarddog=True):
     workspace.inicializar()
     with tempfile.TemporaryDirectory(prefix="repo-", dir=workspace.CUARENTENA) as d:
         repo = Path(d)/"source"
-        extraer(zip_bytes, repo)
+        try:
+            extraer(zip_bytes, repo)
+        except FuenteNoAdmitida as exc:
+            return _informe_no_admitida(exc)
         if not incluir_guarddog:
             return await revisar(repo,progreso,incluir_guarddog=False)
         return await revisar(repo,progreso) if progreso is not None else await revisar(repo)

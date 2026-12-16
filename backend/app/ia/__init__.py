@@ -19,13 +19,31 @@ from typing import TypeVar
 
 from pydantic import BaseModel
 
-from . import claude, otros, claves, llm_locales
+from . import claude, otros, claves, llm_locales, telemetria, diagnostico
 from .proveedores import CLIS
+from .proveedores.base import ErrorEjecucionCLI
+from .proveedores import canal
 
 T = TypeVar("T", bound=BaseModel)
 
 TOPE_POR_PROYECTO = None  # No mandatory project token ceiling.
-TOPE_POR_LLAMADA = int(os.getenv("OPENFORGE_TOKENS_POR_LLAMADA", "8000"))
+# The default output request is not a global ceiling. Only an explicit
+# deployment configuration may impose one; model/API limits still apply.
+TOKENS_RESPUESTA_DEFAULT = 8000
+
+def _tope_configurado():
+    valor=os.getenv("OPENFORGE_TOKENS_POR_LLAMADA", "").strip()
+    if not valor:return None
+    tope=int(valor)
+    if tope<=0:raise ValueError("OPENFORGE_TOKENS_POR_LLAMADA debe ser positivo o quedar vacio.")
+    return tope
+
+TOPE_POR_LLAMADA = _tope_configurado()
+
+def tokens_respuesta(max_tokens):
+    if not isinstance(max_tokens,int) or isinstance(max_tokens,bool) or max_tokens<=0:
+        raise ValueError("max_tokens debe ser un entero positivo.")
+    return min(max_tokens,TOPE_POR_LLAMADA) if TOPE_POR_LLAMADA is not None else max_tokens
 TAREAS = ("entrevista", "investigacion", "evaluacion", "adaptacion", "pruebas")
 
 
@@ -79,6 +97,7 @@ def estado() -> dict:
                 "disponible": p.disponible(),
                 "aviso": p.AVISO,
                 "login_publico": getattr(p, "LOGIN_PUBLICO", True),
+                "capacidades_transporte": canal.capacidades(p),
             }
             for k, p in CLIS.items()
         ],  # solo cursor + gemini
@@ -137,7 +156,7 @@ def conexion(c: dict | None):
 
 
 async def estructurado(tarea: str, system: str, prompt: str, schema: type[T],
-                       max_tokens: int = TOPE_POR_LLAMADA) -> T:
+                       max_tokens: int = TOKENS_RESPUESTA_DEFAULT) -> T:
     rol=_ROL_TAREA.get(tarea)
     principal=_conexion.get()
     c=(principal.get("roles",{}).get(rol,principal) if principal else None)
@@ -148,13 +167,14 @@ async def estructurado(tarea: str, system: str, prompt: str, schema: type[T],
         if uso is not None and uso.get("tope") is not None:
             # Conservative input estimate (UTF-8 bytes + schema/framing), not a provider guarantee.
             import json
-            reserva=len((system+prompt+json.dumps(schema.model_json_schema())).encode("utf-8"))+1024+min(max_tokens,TOPE_POR_LLAMADA)
+            reserva=len((system+prompt+json.dumps(schema.model_json_schema())).encode("utf-8"))+1024+tokens_respuesta(max_tokens)
             if supera_presupuesto(uso,reserva):
                 uso["agotado"]=True
                 raise IAConexionInterrumpida("No queda presupuesto estimado para esta tarea.")
             uso["reserva_actual"]=reserva
         try:
-            return await _estructurado(c,tarea,system,prompt,schema,max_tokens)
+            with telemetria.traza(uso,tarea,c.get("proveedor") if c else proveedor_para(tarea)), telemetria.medir("total"):
+                return await _estructurado(c,tarea,system,prompt,schema,max_tokens)
         finally:
             if uso is not None:
                 uso.pop("reserva_actual",None)
@@ -185,7 +205,7 @@ def _registrar_motor(uso,tarea,proveedor,modelo,entrada,salida):
     fila["llamadas"]+=1
 
 async def _estructurado(c,tarea,system,prompt,schema,max_tokens):
-    max_tokens = min(max_tokens, TOPE_POR_LLAMADA)
+    max_tokens = tokens_respuesta(max_tokens)
     uso = _uso.get()
 
     if c and c.get("proveedor") == "prueba":
@@ -210,8 +230,8 @@ async def _estructurado(c,tarea,system,prompt,schema,max_tokens):
             raise IAConexionInterrumpida("La conexión API cambió. No se ejecutó la llamada.")
         try:
             obj, entrada, salida = await claves.ejecutar(replace(cred,modelo=modelo), system, prompt, schema, max_tokens)
-        except Exception:
-            raise IAConexionInterrumpida("La llamada API no pudo completarse. Revisa permisos, cuota y modelo. No se cambió de motor.") from None
+        except Exception as exc:
+            raise IAConexionInterrumpida(diagnostico.mensaje(diagnostico.clasificar(exc), "API")) from None
         if uso is not None:
             uso["entrada"] += entrada
             uso["salida"] += salida
@@ -224,8 +244,8 @@ async def _estructurado(c,tarea,system,prompt,schema,max_tokens):
             raise IAConexionInterrumpida("Se alcanzó el tope de tokens del proyecto; no se cambiará de motor automáticamente.")
         try:
             obj, entrada, salida = await llm_locales.estructurado(c["proveedor"], c.get("modelo"), system, prompt, schema, max_tokens)
-        except Exception:
-            raise IAConexionInterrumpida("El LLM local no pudo completar la llamada. Comprueba el servidor, el modelo y la memoria disponible. No se cambió de motor.") from None
+        except Exception as exc:
+            raise IAConexionInterrumpida(diagnostico.mensaje(diagnostico.clasificar(exc), "IA local")) from None
         if uso is not None:
             uso["entrada"] += entrada
             uso["salida"] += salida
@@ -240,20 +260,28 @@ async def _estructurado(c,tarea,system,prompt,schema,max_tokens):
             uso["agotado"] = True
             raise IAConexionInterrumpida("Se alcanzó el tope de tokens del proyecto; no se cambiará de motor automáticamente.")
         from . import modelos_disponibles
+        from .proveedores.catalogo_cli import huella_binario
         try:
-            modelo = c.get("modelo") or await prov.modelo_configurado(c["sesion"])
-            revision = c.get("revision")
-            if not revision:
-                raise ValueError("Autorización sin vínculo")
-            await modelos_disponibles.validar(c["sesion"],c["proveedor"],modelo,revision_esperada=revision)
-            if await prov.revision_conexion(c["sesion"]) != revision:
-                raise ValueError("Autorización distinta")
+            with telemetria.medir("validacion_modelo_identidad"):
+                firma=huella_binario(c["proveedor"])
+                modelo = c.get("modelo") or await prov.modelo_configurado(c["sesion"])
+                revision = c.get("revision")
+                if not revision:
+                    raise ValueError("Autorización sin vínculo")
+                await modelos_disponibles.validar(c["sesion"],c["proveedor"],modelo,revision_esperada=revision)
+                if await prov.revision_conexion(c["sesion"]) != revision:
+                    raise ValueError("Autorización distinta")
+                if huella_binario(c["proveedor"])!=firma:
+                    raise PermissionError("Cambio el ejecutable durante la validacion.")
         except Exception:
             raise IAConexionInterrumpida("No se pudo confirmar el modelo CLI elegido. Actualiza el catálogo y revisa la conexión.") from None
         try:
-            obj, entrada, salida = await prov.estructurado(c["sesion"], system, prompt, schema, max_tokens, modelo=modelo)
-        except Exception:
-            raise IAConexionInterrumpida("La CLI no pudo completar la llamada. Revisa la conexión, el modelo y sus permisos. No se cambió de motor.") from None
+            with telemetria.medir("adaptador"), canal.validado(prov,c["sesion"],modelo,revision,firma):
+                obj, entrada, salida = await prov.estructurado(c["sesion"], system, prompt, schema, max_tokens, modelo=modelo)
+        except Exception as exc:
+            categorias = diagnostico.clasificar(exc)
+            indicio = ", ".join(categorias) or "sin clasificar"
+            raise IAConexionInterrumpida(diagnostico.mensaje(categorias, "CLI") + " Indicio de diagnóstico: " + indicio + ".") from None
         if uso is not None:
             uso["entrada"] += entrada
             uso["salida"] += salida

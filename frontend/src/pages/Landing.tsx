@@ -107,7 +107,7 @@ export default function Landing() {
               <em>OpenMeld lo convierte en tu aplicación.</em>
             </h1>
             <p className="oml-lead">
-              Describe tu idea. Los agentes de OpenMeld encuentran software en GitHub, lo verifican, integran, prueban y corrigen para entregarte una aplicación comprobada, lista para usar.
+              Describe tu idea. Los agentes de OpenMeld buscan software de código abierto en GitHub, lo adaptan, integran y prueban. Si el resultado supera las comprobaciones requeridas, recibes una aplicación funcional.
             </p>
             <div className="oml-actions">
               <Btn to="/inicio">
@@ -115,20 +115,20 @@ export default function Landing() {
               </Btn>
               <a href="#sistema" className={buttonVariants({ size: "lg", variant: "secondary", className: "oml-cta" })}>Cómo funciona</a>
             </div>
-            <p className="oml-hero-note">Sin empezar desde cero. Tú eliges qué reutilizar; los agentes hacen el trabajo técnico. Versión alpha: entrega sujeta a las comprobaciones de cada proyecto.</p>
+            <p className="oml-hero-note">Reutiliza antes de crear. Tú eliges qué reutilizar; los agentes hacen el trabajo técnico. Versión alpha: entrega sujeta a las comprobaciones de cada proyecto.</p>
           </div>
         </section>
 
         <section className="oml-shell oml-section oml-purpose" aria-labelledby="purpose-title">
-          <Reveal><p className="oml-kicker">No reinventes. Ensambla.</p><h2 id="purpose-title">Más allá de generar código.</h2><p className="oml-section-lead">Antes de pedirle a la IA que escriba una aplicación desde cero, OpenMeld investiga qué partes ya existen. Reutiliza lo que encaja, genera solo lo necesario y comprueba el resultado. El objetivo: menos trabajo repetido y menos consumo innecesario de tokens.</p></Reveal>
+          <Reveal><p className="oml-kicker">No reinventes. Ensambla.</p><h2 id="purpose-title">Más allá de generar código.</h2><p className="oml-section-lead">A esta propuesta la llamamos Vibe Assembly: antes de generar código, los agentes investigan qué funcionalidades ya existen, adaptan las que encajan y construyen lo que falta. El objetivo es evitar reinventar software, no ahorrar tokens. Investigar, integrar y verificar también consume IA; el consumo total puede ser igual o mayor.</p></Reveal>
           <div className="oml-purpose-grid">
             <article><span>Reutilización inteligente</span><h3>No vuelvas a resolver lo resuelto.</h3><p>Los agentes investigan GitHub y evalúan componentes según tus requisitos, no solo por su popularidad.</p></article>
             <article><span>Autonomía</span><h3>Tu idea, no tu trabajo de programación.</h3><p>Los agentes integran, prueban y corrigen dentro del alcance autorizado, sin pedirte que supervises cada cambio.</p></article>
-            <article><span>Seguridad</span><h3>Verificar antes de ejecutar.</h3><p>Revisión de licencias, fuentes y dependencias, construcción aislada y bloqueo ante riesgos no resueltos.</p></article>
+            <article><span>Seguridad</span><h3>Verificar antes de ejecutar.</h3><p>Revisión de licencias, fuentes y dependencias, construcción aislada y bloqueo cuando no se superan los controles obligatorios.</p></article>
             <article><span>Transparencia</span><h3>El resultado y sus evidencias.</h3><p>Cuando se comprueban los requisitos, recibes acceso a la aplicación, su código fuente y el informe de ejecución.</p></article>
           </div>
-          <p className="oml-section-lead">El sistema actual se centra en aplicaciones web y reutilización compatible con sus capacidades. El piloto integral y la medición del ahorro de tokens están pendientes; no prometemos un ahorro fijo ni compatibilidad universal.</p>
-          <Link to="/nosotros" className="oml-codex-cta">Conoce nuestra visión <ArrowRight size={16}/></Link>
+          <p className="oml-section-lead">El sistema actual se centra en aplicaciones web compatibles. No prometemos que funcione con cualquier proyecto ni que reduzca el coste, el tiempo o el consumo de IA.</p>
+          <Link to="/blog/vibe-assembly" className="oml-codex-cta">Descubre Vibe Assembly <ArrowRight size={16}/></Link>
         </section>
 
         {/* 2 · Escenario Codex — producto al centro (no mock inventado: foto real) */}
@@ -192,8 +192,8 @@ export default function Landing() {
                 ["03", "Califica", "Evalúa cobertura, arquitectura, compatibilidad y licencias."],
                 ["04", "Verificador", "Analiza riesgos en fuentes y dependencias antes de construir."],
                 ["05", "Eliges", "Tú decides qué repositorios utilizar."],
-                ["06", "Orquestación", "Los agentes preparan el plan y coordinan el trabajo."],
-                ["07", "Construye e integra", "Reutilizan, adaptan y conectan los componentes compatibles."],
+                ["06", "Orquestación", "Los agentes preparan el plan; tú autorizas su alcance antes de construir."],
+                ["07", "Construye e integra", "Reutilizan, adaptan y conectan los componentes compatibles, y preparan las dependencias en Docker según el entorno del proyecto."],
                 ["08", "Lo prueba como cliente", "Ejecutan pruebas E2E, corrigen defectos y repiten las comprobaciones."]
               ].map(([n,t,d])=><li key={n}><article><span>{n}</span><h3>{t}</h3><p>{d}</p></article></li>)}
             </ol>
@@ -208,7 +208,9 @@ export default function Landing() {
             </div>
             <Btn to="/inicio">Crear mi proyecto <ArrowRight aria-hidden="true" /></Btn>
           </div>
-          <p className="oml-section-lead">OpenMeld está en alpha. Una entrega comprobada dentro de su alcance no equivale a una certificación de seguridad ni de producción.</p>
+          <p className="oml-section-lead"><strong>Ya existe una prueba real de este enfoque.</strong> Un piloto con IA integró dos repositorios públicos para añadir exportación CSV a un gestor de tareas. Superó 6/6 escenarios funcionales y 2/2 criterios al reconstruir el ZIP de forma independiente.</p>
+          <Link to="/blog/reutilizacion-inteligente-evidencia" className="oml-codex-cta">Conoce la evidencia del piloto <ArrowRight size={16}/></Link>
+          <p className="oml-section-lead">OpenMeld está en alpha. Este caso demuestra la viabilidad del enfoque, no garantiza otros proyectos. Una entrega comprobada dentro de su alcance no equivale a una certificación de seguridad ni de producción.</p>
 
         </section>
 

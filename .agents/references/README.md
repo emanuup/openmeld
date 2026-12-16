@@ -26,3 +26,8 @@ No ejecutar scripts, instalar dependencias, ni aplicar permisos de estos reposit
 - Licencia: [MIT](opencode-ralph/LICENSE)
 - Archivos originales: 12
 - SHA-256 del ZIP de origen: `642f3083a203a5f64d7271b2ab67dccf28e26a02d79da1a3cc975f16d9a494bf`
+
+
+## Playwright Test Agents y Playwright MCP
+- Fuentes: microsoft/playwright v1.66.0 (3c14ce782706e0a5c474a7034e5eafbd4fe0b7a4) y microsoft/playwright-mcp (6d2551e5868811e31f022f841de0edd282483dd2).
+- Copia selectiva de Planner/Generator/Healer, herramienta snapshot y README MCP. Licencias Apache-2.0 y huellas por archivo: [UPSTREAM.json](playwright-test-agents/UPSTREAM.json). Referencia para ADR-0037; no ejecutar scripts o permisos originales, ni usar test.fixme para aprobar.

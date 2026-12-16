@@ -1,0 +1,16 @@
+{
+  "mode": "controlled_latency_fixture",
+  "same_repositories_evidence_and_coverage": true,
+  "single": {
+    "turns": 10,
+    "seconds": 0.75,
+    "peak_remote_concurrency": 1,
+    "tool_calls": 9
+  },
+  "batched": {
+    "turns": 4,
+    "seconds": 0.328,
+    "peak_remote_concurrency": 3,
+    "tool_calls": 9
+  }
+}

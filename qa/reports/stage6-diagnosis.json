@@ -1,0 +1,132 @@
+{
+  "scope": "read-only checkpoint replay and metadata-only offline Docker probe",
+  "source": {
+    "repo": "ahmed62001/react-todo-app",
+    "commit": "4a42a6171c522ca949a5ac70dd6d01875bebb8c8",
+    "archive_verified": true
+  },
+  "criteria": 8,
+  "references": 9,
+  "explicit_checks": 1,
+  "usage": {
+    "estimated": 62938,
+    "cap": 120000,
+    "exhausted": false
+  },
+  "telemetry": {
+    "planificacion": {
+      "codex": {
+        "validacion_modelo_identidad": {
+          "llamadas": 24,
+          "errores": 0,
+          "segundos": 139.498
+        },
+        "proceso_inferencia": {
+          "llamadas": 24,
+          "errores": 4,
+          "segundos": 446.343
+        },
+        "adaptador": {
+          "llamadas": 24,
+          "errores": 4,
+          "segundos": 477.688
+        },
+        "total": {
+          "llamadas": 24,
+          "errores": 4,
+          "segundos": 617.186
+        }
+      }
+    },
+    "orquestacion": {
+      "codex": {
+        "validacion_modelo_identidad": {
+          "llamadas": 1,
+          "errores": 0,
+          "segundos": 5.219
+        },
+        "proceso_inferencia": {
+          "llamadas": 1,
+          "errores": 1,
+          "segundos": 4.437
+        },
+        "adaptador": {
+          "llamadas": 1,
+          "errores": 1,
+          "segundos": 5.703
+        },
+        "total": {
+          "llamadas": 1,
+          "errores": 1,
+          "segundos": 10.922
+        }
+      }
+    }
+  },
+  "last_action": {
+    "accion": "finalizar",
+    "ms": 37828
+  },
+  "proposal_bytes": 41322,
+  "final_saved": true,
+  "plan_approved": false,
+  "same_inputs_new_session_changes_checkpoint_key": true,
+  "saved_proposal_replay_without_inference": true,
+  "coordination": {
+    "prompt_bytes": 42012,
+    "system_bytes": 972,
+    "schema_bytes": 395,
+    "conservative_reservation": 47403,
+    "remaining_estimate": 57062
+  },
+  "local_history_validation": {
+    "passed": true,
+    "count": 8,
+    "note": "No actual coordination or approval; structural validation only."
+  },
+  "tester_capabilities": {
+    "actions": [
+      "pulsar",
+      "rellenar",
+      "seleccionar",
+      "marcar",
+      "desmarcar",
+      "visible",
+      "ausente",
+      "valor",
+      "cantidad",
+      "marcado",
+      "tecla",
+      "recargar",
+      "volver"
+    ],
+    "restart_action": false,
+    "viewport_action": false,
+    "technical_gate_for_actual_persistence": false,
+    "dynamic_suites": true,
+    "browser_context_default": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "offline_install_probe": {
+    "exit_code": 1,
+    "seconds": 4.62,
+    "lock_entries": 47,
+    "image": "node:22-bookworm-slim",
+    "diagnostic_codes": [
+      "ENOTCACHED"
+    ],
+    "scripts_disabled": true,
+    "network_disabled": true,
+    "metadata_only": true
+  },
+  "original_checkpoint_unchanged": true,
+  "coordination_projection_offline": {
+    "original_bytes": 42012,
+    "projected_bytes": 12390,
+    "reduction_pct": 70.51,
+    "all_criteria_preserved": true,
+    "not_real_inference": true
+  }
+}

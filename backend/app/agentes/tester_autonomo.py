@@ -2,7 +2,7 @@
 import hashlib
 import json
 from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 from .. import ia
 from ..validacion import navegador, interacciones
 
@@ -29,7 +29,7 @@ hallazgos concretos y lo que queda por comprobar. Ante un defecto, establece pri
 
 class Decision(BaseModel):
     accion: Literal["observar","interactuar","finalizar","bloqueo"]
-    paso: interacciones.Paso | None = None
+    paso: interacciones.PasoWire | None = None
     desde: int = Field(default=0,ge=0)
     motivo: str = Field(default="",max_length=1000)
     memoria: str = Field(default="",max_length=4000)
@@ -39,7 +39,7 @@ def firma(x):
     return hashlib.sha256(json.dumps(x,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 
 
-async def explorar(browser,url,h,pausa=None):
+async def explorar(browser,url,h,pausa=None,contexto_verificado=None):
     # Separate disposable browser state; exploratory requests are read-only on the server.
     ctx=await interacciones.contexto(browser,url)
     registro=[]
@@ -50,25 +50,40 @@ async def explorar(browser,url,h,pausa=None):
         ultimo=None
         memoria=""
         vistos=set()
+        repetidos_notificados=set()
+        reparaciones=[]
         mutaciones=0
+        sistema=SISTEMA
+        if contexto_verificado is not None:
+            sistema+="""
+Exploracion complementaria: la evidencia E2E adjunta procede de una suite protegida, revisada independientemente y ejecutada con exito por el navegador en esta misma validacion. No la generes, repitas ni sustituyas. Examina la observacion actual y busca un riesgo funcional del criterio literal que no haya sido cubierto. Si existe, explora solo ese riesgo con datos ficticios y comprueba el resultado. Si no queda un caso relevante no cubierto, finaliza explicando por que; no inventes nuevas obligaciones. Si falla un caso real o no puedes comprobarlo, comunica el bloqueo; no declares que paso. El historial de acciones indica lo ya ejecutado, evita repetir una accion sin cambio de estado. cantidad con nombre vacio solo cuenta todos los row/listitem; texto exacto dentro de row/listitem sin nombre es valido solo para aserciones. csv_filas compara encabezado y todas las filas sin exigir orden. referencias_verificadas contiene roles y nombres de controles reales del estado ACTUAL. Usa esos valores exactos, no numeros de referencia. Una linea listitem: texto NO da nombre accesible al listitem; usa rol texto dentro_rol listitem y dentro_nombre vacio para aserciones de registro. No uses nombre de region como nombre del campo hijo. Si una decision se rechaza por repeticion, no la repitas."""
         while True:
             if pausa and await pausa():return None
-            d=await ia.estructurado("pruebas",SISTEMA,json.dumps({
+            referencias=[]
+            if contexto_verificado is not None:
+                from . import tester_playwright
+                referencias=list((await tester_playwright.capturar(page))["referencias"].values())
+            d=await ia.estructurado("pruebas",sistema,json.dumps({
                 "criterio":h["criterio"],"enfoque":h.get("enfoque",""),
                 "comprobacion_aprobada":h.get("comprobacion"),"observacion":vista,
                 "ultimo_resultado":ultimo,"memoria":memoria,
-                "acciones_ejecutadas":len(registro)},ensure_ascii=False),Decision,max_tokens=2500)
+                "acciones_ejecutadas":len(registro),
+                **({"e2e_verificada":contexto_verificado,"historial_acciones":registro,"referencias_verificadas":referencias,"reparaciones_localizador":reparaciones} if contexto_verificado is not None else {})},ensure_ascii=False),Decision,max_tokens=2500)
             memoria=interacciones.limpio(d.memoria)
             k=firma([vista,d.model_dump(exclude={"memoria","motivo"}),mutaciones if d.accion=="observar" else None])
             if k in vistos:
-                return {"estado":"pendiente_revision","detalle":"Exploracion detenida por repeticion sin avance.","pasos":registro}
+                if contexto_verificado is not None and k not in repetidos_notificados:
+                    repetidos_notificados.add(k)
+                    ultimo={"estado":"rechazada","detalle":"Decision repetida sin avance; no se ejecuto. Considera el historial, las pruebas verificadas y la vista actual. Elige una comprobacion nueva pertinente o concluye explicando cobertura; un fallo real sigue pendiente."}
+                    continue
+                return {"estado":"pendiente_revision","detalle":"Exploracion detenida por repeticion sin avance.","pasos":registro,"reparaciones_localizador":reparaciones}
             vistos.add(k)
             if d.accion in ("finalizar","bloqueo"):
                 if not d.motivo.strip():
                     ultimo={"estado":"rechazada","detalle":"Explica el resultado."}
                     continue
                 return {"estado":"pendiente_revision" if d.accion=="bloqueo" or errores or any(p["estado"]=="fallo" for p in registro) else "explorada",
-                        "detalle":interacciones.limpio(d.motivo),"pasos":registro}
+                        "detalle":interacciones.limpio(d.motivo),"pasos":registro,"reparaciones_localizador":reparaciones}
             if d.accion=="observar":
                 vista=await interacciones.observar(page,d.desde)
                 ultimo={"estado":"ok","detalle":"Observacion obtenida."}
@@ -77,7 +92,16 @@ async def explorar(browser,url,h,pausa=None):
             if not p:
                 ultimo={"estado":"rechazada","detalle":"Selecciona una accion concreta."}
                 continue
+            try:p=interacciones.Paso.model_validate(p.model_dump())
+            except ValidationError as exc:
+                ultimo={"estado":"rechazada","detalle":"Paso no ejecutado: "+"; ".join(e["msg"] for e in exc.errors(include_input=False,include_context=False,include_url=False)[:4])[:500]}
+                continue
             try:
+                if contexto_verificado is not None and not errores:
+                    nuevo=await tester_playwright.resolver_objetivo_en_vivo(page,p)
+                    if nuevo is not None:
+                        reparaciones.append({"original":p.model_dump(),"observado":nuevo.model_dump()})
+                        p=nuevo
                 await interacciones.ejecutar(page,p)
                 if errores:raise ValueError("Error JavaScript.")
                 estado="ok"

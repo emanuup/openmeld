@@ -1,0 +1,269 @@
+{
+  "query": "todo-app vite localstorage license:mit pushed:>2026-10-01",
+  "candidates": [
+    {
+      "source": {
+        "repo": "ejbpz/todo-app",
+        "url": "https://github.com/ejbpz/todo-app",
+        "descripcion": "Simple and modular ToDo app built with HTML, CSS (BEM), and Vanilla JS. Features localStorage persistence, responsive design, and Vite tooling.",
+        "estrellas": 1,
+        "licencia": "MIT",
+        "ultimo_cambio": "2026-11-28",
+        "tamano_kb": 118,
+        "rama": "main",
+        "archivado": false,
+        "lenguaje": "JavaScript",
+        "temas": [
+          "bem",
+          "cookies",
+          "crud",
+          "css",
+          "dom-manipulation",
+          "html",
+          "javascript",
+          "localstorage",
+          "pnpm",
+          "reactive-ui",
+          "todo-list",
+          "vite"
+        ]
+      },
+      "commit": "24f656fb3e1d7953a84c51f29a41c3ca15bc8167",
+      "sha256": "7d40c82cfcbe5d631b4d555b86560ab4a86a624197fcac1e6660ae87f1944810",
+      "security": {
+        "estado": "pendiente",
+        "pruebas": [
+          {
+            "nombre": "Manifiesto de fuente",
+            "estado": "pendiente",
+            "detalle": "Manifiesto npm anidado sin lock reproducible."
+          }
+        ],
+        "autenticacion": {
+          "sso": "no_detectado",
+          "api": "no_detectado",
+          "evidencia_sso": [],
+          "evidencia_api": []
+        },
+        "stack": [
+          "JavaScript",
+          "Vite",
+          "npm"
+        ]
+      },
+      "evidence": {
+        "host_vite": true,
+        "avisos": [
+          "LICENSE"
+        ],
+        "editables": [
+          "README.md",
+          "index.html",
+          "main.js",
+          "src/components/render-add-input/render-add-input.css",
+          "src/components/render-add-input/render-add-input.js",
+          "src/components/render-completed-tasks/render-completed-tasks.js",
+          "src/components/render-footer/render-footer.css",
+          "src/components/render-footer/render-footer.js",
+          "src/components/render-todo-tasks/render-todo-tasks.js",
+          "src/config/initSettings.js",
+          "src/factories/createTask.css",
+          "src/factories/createTask.js",
+          "src/helpers/dom-helpers.js",
+          "src/store/cookies-storage.js",
+          "src/store/tasks-storage.js",
+          "src/todo-app.js",
+          "src/use-cases/cange-task.js",
+          "src/use-cases/change-language.js",
+          "src/use-cases/change-theme.js",
+          "src/use-cases/delete-task.js",
+          "src/use-cases/save-task.js",
+          "src/validators/validateInput.js",
+          "styles.css",
+          "vite.config.js"
+        ],
+        "datos": null,
+        "datos_error": false
+      },
+      "seconds": 1.39
+    },
+    {
+      "source": {
+        "repo": "HisnameisSky/ts-todo-app",
+        "url": "https://github.com/HisnameisSky/ts-todo-app",
+        "descripcion": "TypeScript + Vite Todo App with LocalStorage",
+        "estrellas": 1,
+        "licencia": "MIT",
+        "ultimo_cambio": "2026-11-29",
+        "tamano_kb": 31,
+        "rama": "main",
+        "archivado": false,
+        "lenguaje": "TypeScript",
+        "temas": []
+      },
+      "commit": "96dd26a18f6bc95dbc7a9eb55fb6163922be7371",
+      "sha256": "d0c04564fba82f0e9e088fcb65aac85394cc54f2d360c7ba4f88f597353d353a",
+      "security": {
+        "estado": "bloqueado",
+        "pruebas": [
+          {
+            "nombre": "Manifiesto npm",
+            "estado": "ok",
+            "detalle": "Manifiesto y lockfile presentes; orígenes npm públicos declarados."
+          },
+          {
+            "nombre": "Antivirus",
+            "estado": "ok",
+            "detalle": "Defender: sin amenazas detectadas en el análisis."
+          },
+          {
+            "nombre": "Semgrep",
+            "estado": "pendiente",
+            "detalle": "Análisis de código no concluyente."
+          },
+          {
+            "nombre": "Trivy",
+            "estado": "bloqueado",
+            "detalle": "1 vulnerabilidades altas/críticas, 8 de otras severidades y 0 posibles secretos. Los secretos no se muestran; estos hallazgos no confirman malware. Identificadores: CVE-2026-112942."
+          },
+          {
+            "nombre": "GuardDog",
+            "estado": "aviso",
+            "detalle": "2 indicios heurísticos en el análisis estático local; requieren revisión y no confirman malware. Reglas: capability-network-download, capability-network-outbound. Se recomienda revisar o evitar esta fuente; GuardDog no decide el bloqueo."
+          },
+          {
+            "nombre": "OpenSSF Malicious Packages",
+            "estado": "ok",
+            "detalle": "60 versiones npm contrastadas con OSV; 0 avisos MAL (paquetes reportados como maliciosos)."
+          }
+        ],
+        "autenticacion": {
+          "sso": "no_detectado",
+          "api": "no_detectado",
+          "evidencia_sso": [],
+          "evidencia_api": []
+        },
+        "stack": [
+          "Python",
+          "TypeScript",
+          "Vite",
+          "npm"
+        ]
+      },
+      "evidence": {
+        "host_vite": true,
+        "avisos": [
+          "LICENSE"
+        ],
+        "editables": [
+          "README.md",
+          "index.html",
+          "main.py",
+          "src/app.ts",
+          "src/components/AiAssistant.ts",
+          "src/components/CalendarView.ts",
+          "src/logic/todoLogic.ts",
+          "src/services/api.ts",
+          "src/todoLogic.ts",
+          "src/types/todo.ts",
+          "styles.css"
+        ],
+        "datos": null,
+        "datos_error": false
+      },
+      "seconds": 37.49
+    },
+    {
+      "source": {
+        "repo": "ahmed62001/react-todo-app",
+        "url": "https://github.com/ahmed62001/react-todo-app",
+        "descripcion": "TaskFlow — Responsive React + Vite todo app with priorities, due dates, search, themes, and localStorage persistence",
+        "estrellas": 0,
+        "licencia": "MIT",
+        "ultimo_cambio": "2026-11-30",
+        "tamano_kb": 19,
+        "rama": "main",
+        "archivado": false,
+        "lenguaje": "JavaScript",
+        "temas": [
+          "css",
+          "frontend",
+          "github-pages",
+          "javascript",
+          "localstorage",
+          "react",
+          "todo-app",
+          "vite"
+        ]
+      },
+      "commit": "4a42a6171c522ca949a5ac70dd6d01875bebb8c8",
+      "sha256": "2a287c39b447ad6067f26ffc642221ce3f4316699fddc189ef2f561e6a26f7a3",
+      "security": {
+        "estado": "sin_hallazgos",
+        "pruebas": [
+          {
+            "nombre": "Manifiesto npm",
+            "estado": "ok",
+            "detalle": "Manifiesto y lockfile presentes; orígenes npm públicos declarados."
+          },
+          {
+            "nombre": "Antivirus",
+            "estado": "ok",
+            "detalle": "Defender: sin amenazas detectadas en el análisis."
+          },
+          {
+            "nombre": "Semgrep",
+            "estado": "ok",
+            "detalle": "0 hallazgos de código potencialmente inseguro; no equivalen a malware confirmado."
+          },
+          {
+            "nombre": "Trivy",
+            "estado": "ok",
+            "detalle": "0 vulnerabilidades altas/críticas, 0 de otras severidades y 0 posibles secretos. Los secretos no se muestran; estos hallazgos no confirman malware."
+          },
+          {
+            "nombre": "GuardDog",
+            "estado": "ok",
+            "detalle": "Análisis estático local sin hallazgos en las reglas ejecutadas (no certifica ausencia de malware)."
+          },
+          {
+            "nombre": "OpenSSF Malicious Packages",
+            "estado": "ok",
+            "detalle": "46 versiones npm contrastadas con OSV; 0 avisos MAL (paquetes reportados como maliciosos)."
+          }
+        ],
+        "autenticacion": {
+          "sso": "no_detectado",
+          "api": "no_detectado",
+          "evidencia_sso": [],
+          "evidencia_api": []
+        },
+        "stack": [
+          "JavaScript",
+          "React",
+          "Vite",
+          "npm"
+        ]
+      },
+      "evidence": {
+        "host_vite": true,
+        "avisos": [
+          "LICENSE"
+        ],
+        "editables": [
+          "README.md",
+          "index.html",
+          "src/App.css",
+          "src/App.jsx",
+          "src/hooks/useTodos.js",
+          "src/main.jsx",
+          "vite.config.js"
+        ],
+        "datos": null,
+        "datos_error": false
+      },
+      "seconds": 20.92
+    }
+  ],
+  "status": "eligible_source_found"
+}

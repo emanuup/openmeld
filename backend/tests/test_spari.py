@@ -42,28 +42,33 @@ with tempfile.TemporaryDirectory() as tmp:
     async def research():
         state=inv.nuevo_estado()
         def ref(repo): return next(k for k,v in state["evidencias"].items() if v["repo"]==repo)
-        def check_invalid(ctx):
-            assert "error" in ctx["ultimo_resultado"]["resultado"]
+        def check_free_search(ctx):
+            assert "error" not in ctx["ultimo_resultado"]["resultado"]
+            assert len(state["consultas"])==1 and not state["estrategia_spari"]
             return {"accion":"buscar","consulta":"kanban","capacidad":"Mover tareas","pregunta_decision":"Que componente mueve tareas","condicion_cierre":"Al hallar implementaciones comparables"}
         actions=[
             {"accion":"buscar","consulta":"sin estrategia"},
-            check_invalid,
+            check_free_search,
             {"accion":"leer","repo":A,"ruta":"src/board.js","desde":1,"hasta":1},
             {"accion":"leer","repo":B,"ruta":"src/board.js","desde":1,"hasta":1},
             {"accion":"clasificar","repo":A,"pertinente":True,"capacidades_encontradas":["Inventado"]},
-            lambda ctx: (assert_error(ctx["ultimo_resultado"]["resultado"]), {"accion":"clasificar","repo":A,"pertinente":True,"capacidades_encontradas":["Mover tareas"],"referencias":[ref(A)]})[1],
+            lambda ctx: (assert_unconfirmed_tag(ctx["ultimo_resultado"]["resultado"]), {"accion":"clasificar","repo":A,"pertinente":True,"capacidades_encontradas":["Mover tareas"],"referencias":[ref(A)]})[1],
             lambda ctx: {"accion":"clasificar","repo":B,"pertinente":True,"capacidades_encontradas":["Mover tareas"],"referencias":[ref(B)]},
             {"accion":"finalizar","motivo":"Mover tareas tiene indicios; exportar pendiente."}
         ]
         with patch.object(ia,"estructurado",side_effect=decision_model(actions)), patch.object(gh,"buscar",AsyncMock(return_value={"repos":CANDS})) as search, patch.object(gh,"fijar",AsyncMock(side_effect=lambda repo,rama:{"commit":SHAS[repo]})), patch.object(gh,"leer",AsyncMock(return_value={"desde":1,"hasta":1,"lineas":[{"linea":1,"texto":"export function move() {}"}]})):
             result=await inv.investigar(REQ,{},estado=state,spari=True)
-        assert not actions and search.await_count==1
+        assert not actions and search.await_count==2
         assert state["estrategia_spari"][0]["capacidad"]=="Mover tareas"
         assert result["cobertura_spari"]==[
             {"capacidad":"Mover tareas","candidatos":[A,B],"con_indicios":[A,B]},
             {"capacidad":"Exportar","candidatos":[],"con_indicios":[]}]
-        print("SPARI research: invalid query and invented capability rejected; two pinned source candidates and explicit gap")
+        print("SPARI research: free query without strategy, optional valid strategy, no invented coverage; two pinned candidates and explicit gap")
         return result
+
+    def assert_unconfirmed_tag(result):
+        assert "aviso" in result and result["clasificacion"]["pertinente"]
+        assert result["clasificacion"]["capacidades"]==[]
 
     def assert_error(result):
         assert "error" in result, result

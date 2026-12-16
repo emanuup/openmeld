@@ -45,6 +45,7 @@ class Despliegue(BaseModel):
 
 class SeleccionRepos(BaseModel):
     repos: list[str]  # Limited to actual eligible candidates by orquestacion.seleccionar.
+    recomendacion_version: str | None = Field(default=None,pattern=r"^[a-f0-9]{64}$")
 
     @field_validator("repos")
     @classmethod
@@ -58,6 +59,10 @@ class SeleccionRepos(BaseModel):
 class MotorRol(BaseModel):
     proveedor: str = Field(pattern=r"^[a-z][a-z0-9-]*$", max_length=64)
     modelo: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]*$", max_length=200)
+
+
+class SolicitudAlternativas(BaseModel):
+    orientacion: str = Field(default="",max_length=500)
 
 
 class SolicitudPlan(BaseModel):

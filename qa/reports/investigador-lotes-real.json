@@ -1,0 +1,192 @@
+{
+  "mode": "real_stage2_only",
+  "model": "gpt-6-sol",
+  "deadline_seconds": 90,
+  "budget_estimated": 25000,
+  "started": "2026-12-14T22:10:02.210870+00:00",
+  "baseline": "level1-real.json, same recorded requirements and model",
+  "events": [
+    {
+      "step": "same_model_verified",
+      "seconds": 7.17,
+      "model": "gpt-6-sol"
+    },
+    {
+      "step": "research_progress",
+      "seconds": 28.83,
+      "last_action": "lote",
+      "classified": 0,
+      "pinned": 0,
+      "stats": {
+        "total": 0,
+        "consultas": 3,
+        "fallidas": 0,
+        "consultas_distintas": 3,
+        "archivos_inspeccionados": 0,
+        "lecturas": 0,
+        "acciones": 3,
+        "turnos_ia": 1,
+        "lotes_ia": 1,
+        "cache_aciertos": 0,
+        "operaciones_github": 3,
+        "segundos_ia": 20.375,
+        "segundos_herramientas": 1.188
+      },
+      "tokens_estimated": 1228,
+      "batch_actions": [
+        "buscar",
+        "buscar",
+        "buscar"
+      ],
+      "batch_pending": 0
+    },
+    {
+      "step": "research_progress",
+      "seconds": 56.97,
+      "last_action": "lote",
+      "classified": 0,
+      "pinned": 0,
+      "stats": {
+        "total": 60,
+        "consultas": 5,
+        "fallidas": 0,
+        "consultas_distintas": 5,
+        "archivos_inspeccionados": 0,
+        "lecturas": 0,
+        "acciones": 6,
+        "turnos_ia": 2,
+        "lotes_ia": 2,
+        "cache_aciertos": 0,
+        "operaciones_github": 5,
+        "segundos_ia": 46.062,
+        "segundos_herramientas": 3.642
+      },
+      "tokens_estimated": 3058,
+      "batch_actions": [
+        "buscar",
+        "buscar",
+        "buscar"
+      ],
+      "batch_pending": 3
+    },
+    {
+      "step": "research_progress",
+      "seconds": 59.5,
+      "last_action": "lote",
+      "classified": 0,
+      "pinned": 0,
+      "stats": {
+        "total": 91,
+        "consultas": 8,
+        "fallidas": 0,
+        "consultas_distintas": 8,
+        "archivos_inspeccionados": 0,
+        "lecturas": 0,
+        "acciones": 9,
+        "turnos_ia": 2,
+        "lotes_ia": 2,
+        "cache_aciertos": 0,
+        "operaciones_github": 8,
+        "segundos_ia": 46.062,
+        "segundos_herramientas": 6.173
+      },
+      "tokens_estimated": 3058,
+      "batch_actions": [
+        "buscar",
+        "buscar",
+        "buscar",
+        "buscar",
+        "buscar",
+        "buscar"
+      ],
+      "batch_pending": 0
+    },
+    {
+      "step": "research_progress",
+      "seconds": 59.5,
+      "last_action": "lote",
+      "classified": 0,
+      "pinned": 0,
+      "stats": {
+        "total": 91,
+        "consultas": 8,
+        "fallidas": 0,
+        "consultas_distintas": 8,
+        "archivos_inspeccionados": 0,
+        "lecturas": 0,
+        "acciones": 9,
+        "turnos_ia": 3,
+        "lotes_ia": 2,
+        "cache_aciertos": 0,
+        "operaciones_github": 8,
+        "segundos_ia": 46.062,
+        "segundos_herramientas": 6.173
+      },
+      "tokens_estimated": 3058,
+      "batch_actions": [
+        "buscar",
+        "buscar",
+        "buscar",
+        "buscar",
+        "buscar",
+        "buscar"
+      ],
+      "batch_pending": 0
+    },
+    {
+      "step": "finished",
+      "seconds": 59.5,
+      "status": "model_interrupted",
+      "stats": {
+        "total": 91,
+        "consultas": 8,
+        "fallidas": 0,
+        "consultas_distintas": 8,
+        "archivos_inspeccionados": 0,
+        "lecturas": 0,
+        "acciones": 9,
+        "turnos_ia": 3,
+        "lotes_ia": 2,
+        "cache_aciertos": 0,
+        "operaciones_github": 8,
+        "segundos_ia": 46.062,
+        "segundos_herramientas": 6.173
+      },
+      "usage": {
+        "entrada": 1529,
+        "salida": 1529,
+        "llamadas": 2,
+        "tope": 25000,
+        "agotado": true
+      }
+    }
+  ],
+  "status": "model_interrupted",
+  "reason": "No queda presupuesto estimado para esta tarea.",
+  "research_seconds": 52.24,
+  "stats": {
+    "total": 91,
+    "consultas": 8,
+    "fallidas": 0,
+    "consultas_distintas": 8,
+    "archivos_inspeccionados": 0,
+    "lecturas": 0,
+    "acciones": 9,
+    "turnos_ia": 3,
+    "lotes_ia": 2,
+    "cache_aciertos": 0,
+    "operaciones_github": 8,
+    "segundos_ia": 46.062,
+    "segundos_herramientas": 6.173
+  },
+  "classified": 0,
+  "pinned": 0,
+  "usage": {
+    "entrada": 1529,
+    "salida": 1529,
+    "llamadas": 2,
+    "tope": 25000,
+    "agotado": true
+  },
+  "finished": "2026-12-14T22:11:01.722276+00:00"
+}
