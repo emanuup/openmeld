@@ -50,17 +50,18 @@ async def auditar_fuente_seleccionada(pid,p,c,sha,archivo):
     return seg,info
 
 
-def seleccionar(p, repos):
+def seleccionar(p, repos, *, preparar_plan=False):
     if len(set(repos))!=len(repos):
         raise ValueError("No repitas repositorios.")
     candidatos={c["repo"]:c for c in p.get("candidatos",[])}
     elegidos=[]
     for repo in repos:
         c=candidatos.get(repo)
-        if not c or c.get("excluido") or (c.get("seguridad") or {}).get("estado")=="bloqueado":
-            raise ValueError("Selecciona únicamente repositorios evaluados y no bloqueados.")
-        if licencias.revisar(c)["veredicto"]=="excluida":
-            raise ValueError("La licencia de un repositorio no permite la adaptación automática.")
+        if not c:
+            raise ValueError("El repositorio no está en el proyecto.")
+        bloqueo=preflight.bloqueo_seleccion(c)
+        if bloqueo:
+            raise ValueError(f"{repo} · {bloqueo}")
         elegidos.append(c)
     return elegidos
 
@@ -141,7 +142,7 @@ async def preparar(pid, ajuste="", roles=None, ciclos=None):
         await store.update(pid,conexion=config)
         with ia.conexion(config),ia.presupuesto(uso):
             componentes=[]
-            for c in seleccionar(p,p["seleccion"]):
+            for c in seleccionar(p,p["seleccion"],preparar_plan=True):
                 await _evento(pid,"Planificador","trabajando",f"Inspeccionando {c['repo']} sin ejecutar código.")
                 sha=c.get("commit") or await github.commit(c["repo"],c["rama"])
                 if not re.fullmatch(r"[a-f0-9]{40}",sha): raise ValueError("Commit no verificable.")
@@ -163,14 +164,21 @@ async def preparar(pid, ajuste="", roles=None, ciclos=None):
                     seg,info=await auditar_fuente_seleccionada(pid,store.get_project(pid),c,sha,archivo)
                     seguridad={**seg,"sha256_fuente":huella}
                     candidatos=[{**fila,"commit":sha,"seguridad":seguridad,
-                        "sugerida":bool(fila.get("sugerida") and preflight.apta(seg["estado"])),
-                        "excluido":bool(fila.get("excluido") or seg["estado"]=="bloqueado")}
+                        "bloqueo_seleccion":preflight.bloqueo_seleccion({**fila,"seguridad":seguridad})}
                         if fila["repo"]==c["repo"] else fila for fila in p["candidatos"]]
                     p={**p,"candidatos":candidatos}
                     await store.update(pid,candidatos=candidatos,etapa_orquestacion="plan",proteccion_en_plan=False)
                     await _evento(pid,"Planificador","trabajando",f"Diagnóstico de {c['repo']} incorporado al plan.")
                 else:
                     seg,info=await ensamblaje.evidencia(archivo,guarddog_previo=guarddog_previo)
+                bloqueo=preflight.bloqueo_seleccion({**c,"seguridad":seg})
+                if bloqueo:
+                    candidatos=[{**fila,"seguridad":{**seg,"sha256_fuente":huella},"sugerida":False}
+                                if fila["repo"]==c["repo"] else fila for fila in p["candidatos"]]
+                    await store.update(pid,status="orquestacion",etapa_orquestacion="plan",proteccion_en_plan=False,
+                        candidatos=candidatos,uso=uso,plan_integracion=None,error_plan=f"{c['repo']} · {bloqueo} Cambia la selección.")
+                    await _evento(pid,"Planificador","esperando",bloqueo)
+                    return
                 if preflight.apta(seg["estado"]): workspace.original(pid,sha,archivo)
                 componentes.append({"repo":c["repo"],"commit":sha,"licencia":c["licencia"],
                     "constructor":c.get("constructor"),"seguridad":seg,"evidencia":info,
@@ -192,9 +200,9 @@ async def preparar(pid, ajuste="", roles=None, ciclos=None):
             estatico=bool(os.getenv("OPENMELD_CONSTRUCTOR_UNIVERSAL")=="1" and p.get("trasplante") and v3.elegible_workspace(componentes,runtime))
             pasos=tareas(componentes)
             req=p["requisitos"]
-            # Do not ask a model to approve sources with incomplete scans.
+            # The planner may analyze selected sources with warnings; plan blockers still prevent approval/build.
             propuesta={"resumen":"Revisión previa de la selección.","cobertura":[],"pendientes":[]}
-            if not bloqueos:
+            if componentes:
                 # Keep exact lock evidence in the plan, not in every model prompt.
                 import copy
                 contexto=copy.deepcopy(componentes)
@@ -233,30 +241,31 @@ async def preparar(pid, ajuste="", roles=None, ciclos=None):
                 guardado["estado"]=estado if estado is not None else guardado.get("estado")
                 guardado["fase"]="preparacion"
                 await store.update(pid,estado_planificacion=guardado,uso=uso)
-                preparacion=await v3.preparar_dependencias(propuesta,componentes,lambda c:fuente(pid,c),runtime,imagen_build,guardado,estatico=estatico,workspace_v2=bool(p.get("trasplante") and not estatico))
-                propuesta=preparacion["propuesta"]
-                bloqueos.extend(preparacion["bloqueos"])
-                imagen_build=preparacion["imagen_build"]
-                if preparacion["preparacion"]:propuesta["preparacion"]=preparacion["preparacion"]
-                guardado["preparacion"]=preparacion["preparacion"]
-                await store.update(pid,estado_planificacion=guardado,uso=uso)
-                if propuesta.get("infraestructura") and not bloqueos:
-                    from . import runtime_multiservicio, runtime_docker
-                    try:
-                        config_runtime=propuesta["infraestructura"]
-                        if config_runtime["perfil"]==runtime_docker.PROFILE:
-                            runtime=await asyncio.to_thread(runtime_docker.planificar,config_runtime)
-                            propuesta["infraestructura"]=runtime["contrato"]
-                            imagen_build=None
-                        else:
-                            runtime=await asyncio.to_thread(runtime_multiservicio.planificar,config_runtime)
-                            imagen_build=runtime["imagen"]
-                            entrada=runtime["contrato"]["entrada"]
-                            autorizados=set(componentes[0]["evidencia"].get("editables",[]))|{r for x in propuesta["cobertura"] for r in x.get("nuevos",[])}
-                            if entrada not in autorizados:
-                                bloqueos.append("El plan no autoriza el archivo de entrada del servidor.")
-                    except (ValueError,RuntimeError) as exc:
-                        bloqueos.append("Infraestructura multiservicio no disponible: "+str(exc))
+                if componentes:
+                    preparacion=await v3.preparar_dependencias(propuesta,componentes,lambda c:fuente(pid,c),runtime,imagen_build,guardado,estatico=estatico,workspace_v2=bool(p.get("trasplante") and not estatico))
+                    propuesta=preparacion["propuesta"]
+                    bloqueos.extend(preparacion["bloqueos"])
+                    imagen_build=preparacion["imagen_build"]
+                    if preparacion["preparacion"]:propuesta["preparacion"]=preparacion["preparacion"]
+                    guardado["preparacion"]=preparacion["preparacion"]
+                    await store.update(pid,estado_planificacion=guardado,uso=uso)
+                    if propuesta.get("infraestructura") and not bloqueos:
+                        from . import runtime_multiservicio, runtime_docker
+                        try:
+                            config_runtime=propuesta["infraestructura"]
+                            if config_runtime["perfil"]==runtime_docker.PROFILE:
+                                runtime=await asyncio.to_thread(runtime_docker.planificar,config_runtime)
+                                propuesta["infraestructura"]=runtime["contrato"]
+                                imagen_build=None
+                            else:
+                                runtime=await asyncio.to_thread(runtime_multiservicio.planificar,config_runtime)
+                                imagen_build=runtime["imagen"]
+                                entrada=runtime["contrato"]["entrada"]
+                                autorizados=set(componentes[0]["evidencia"].get("editables",[]))|{r for x in propuesta["cobertura"] for r in x.get("nuevos",[])}
+                                if entrada not in autorizados:
+                                    bloqueos.append("El plan no autoriza el archivo de entrada del servidor.")
+                        except (ValueError,RuntimeError) as exc:
+                            bloqueos.append("Infraestructura multiservicio no disponible: "+str(exc))
                 if p.get("trasplante") and not bloqueos and runtime and runtime.get("perfil") in ("docker-general-v1","node-postgres-v1"):
                     propuesta["constructor_workspace"]="workspace-miniswe-v2"
                 if componentes[0].get("constructor")=="Docker" and not (runtime and runtime.get("perfil")=="docker-general-v1"):

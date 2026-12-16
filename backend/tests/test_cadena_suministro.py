@@ -42,8 +42,8 @@ async def main():
         assert c.interpretar_guarddog(0,json.dumps({"issues":0,"results":{"rule":{}},"errors":{"x":"failed"}}))["estado"]=="pendiente"
         (repo/"package-lock.json").write_text(json.dumps(benign),encoding="utf-8")
         # Keep existing scanners' tests separate: check aggregation without rerunning them here.
-        ok={"nombre":"fixture","estado":"ok","detalle":"fixture"}
-        with patch.object(preflight,"antivirus",AsyncMock(return_value=ok)),patch.object(preflight,"semgrep",AsyncMock(return_value=ok)),patch.object(preflight,"trivy",AsyncMock(return_value=ok)):
+        ok={"estado":"ok","detalle":"fixture"}
+        with patch.object(preflight,"manifiesto",lambda *args,**kwargs:{**ok,"nombre":"Manifiesto npm"}),patch.object(preflight,"antivirus",AsyncMock(return_value={**ok,"nombre":"Antivirus"})),patch.object(preflight,"semgrep",AsyncMock(return_value={**ok,"nombre":"Semgrep"})),patch.object(preflight,"trivy",AsyncMock(return_value={**ok,"nombre":"Trivy"})):
             r=await preflight.revisar(repo)
             assert r["estado"]=="sin_hallazgos",r
             assert {x["nombre"] for x in r["pruebas"]}>={"GuardDog","OpenSSF Malicious Packages"}

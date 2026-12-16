@@ -44,7 +44,8 @@ def _seccion(titulo,metricas=(),filas=(),nota=""):
 
 def disponible(p):
     # Interrupted attempts can be inspected; never present them as finished deliveries.
-    return p.get("status") in ("listo","error","pausado")
+    return p.get("status") in ("listo","error","pausado","esperando_aprobacion","orquestacion") or (
+        p.get("status")=="trabajando" and bool(p.get("requisitos_confirmados")))
 
 def crear(p):
     eventos=p.get("events") or []
@@ -76,9 +77,12 @@ def crear(p):
     elif status=="pausado":
         titulo="Ejecución pausada; no es una entrega definitiva"
         estado="pausado"
-    else:
+    elif status=="error":
         titulo="Ejecución interrumpida; entrega no aprobada"
         estado="error"
+    else:
+        titulo="Ejecución en curso; entrega aún no comprobada"
+        estado="en_curso"
     secciones=[]
     preguntas={}
     for e in eventos:
@@ -133,6 +137,52 @@ def crear(p):
         [_fila(c["repo"]+" / "+d["capacidad"],d["decision"]+": "+d["motivo"]+(" | Delta: "+d["delta_propio"] if d.get("delta_propio") else "")) for c in (candidatos or []) for d in (c.get("calificacion") or {}).get("decisiones_reuso",[])],"Los metadatos, licencia y stack no certifican las funcionalidades de un repositorio."))
     prot=next(((e.get("datos") or {}).get("proteccion") for e in reversed(eventos) if e.get("agente")=="Protección" and (e.get("datos") or {}).get("proteccion")),None)
     prot_rows=(prot.get("repositorios") or []) if prot else []
+    from . import auditoria_evidencias as audit
+    # Keep current-round rows and overlay completed local checkpoints.
+    filas_actuales={r["repo"]:r for r in prot_rows if r.get("repo")}
+    for c in candidatos or []:
+        r=(p.get("auditoria_fuentes") or {}).get(c["repo"]) or {}
+        if r.get("commit")==c.get("commit") and r.get("fila") and r.get("requisitos")==audit.huella(req):
+            filas_actuales[c["repo"]]=r["fila"]
+    prot_rows=list(filas_actuales.values())
+    if prot_rows and not prot:
+        prot={"estado":"parcial","total":audit.cobertura(p)["total"],"repositorios":prot_rows}
+    cierre=audit.dictamen(p)
+    filas_cierre=[_fila("Contraste por reglas",cierre["mensaje"],cierre["estado"])]
+    if p.get("recomendacion_ia"):
+        from .agentes import recomendacion
+        propuesta=recomendacion.vista(p)
+        revision=propuesta.get("revision_informe")
+        if revision:
+            detalle=revision["motivo"]+" | Decisión orientativa: "+revision["decision"]
+            if revision["fuentes"]:detalle+=" | Fuentes señaladas: "+", ".join(revision["fuentes"])
+            filas_cierre.append(_fila("Revisión IA del informe",detalle+" | Fecha: "+_texto(propuesta.get("fecha"))))
+    secciones.append(_seccion("Cobertura y contraste de evidencias",[
+        _metrica("Fuentes del catálogo",cierre["total"]),
+        _metrica("Calificaciones registradas",cierre["calificados"]),
+        _metrica("Fuentes sin calificar",cierre["sin_calificar"]),
+        _metrica("Diagnósticos concluyentes registrados",cierre["concluyentes"]),
+        _metrica("Fuentes con diagnóstico pendiente",cierre["pendientes"]),
+        _metrica("Diagnósticos con vigencia y procedencia registradas",cierre["vigentes"]),
+        _metrica("Diagnósticos por contrastar",cierre["por_contrastar"]),
+        _metrica("Fuentes con diagnóstico reutilizado en la última ronda",sum(bool(r.get("reutilizado")) for r in prot_rows))],
+        filas_cierre,
+        "El contraste lee evidencia guardada sin ejecutar IA ni escáneres. No certifica funcionalidad ni autoriza instalación."))
+    revision_evidencias=p.get("revision_evidencias") or {}
+    informe_revision=revision_evidencias.get("informe") or {}
+    if informe_revision:
+        consumo=informe_revision.get("consumo") or {}
+        secciones.append(_seccion("Revisión de evidencias en Eliges",[
+            _metrica("Fuentes recuperadas",informe_revision.get("fuentes_reutilizadas")),
+            _metrica("Fuentes revisadas",informe_revision.get("fuentes_revisadas")),
+            _metrica("Fuentes sin checkpoint completo",informe_revision.get("fuentes_sin_checkpoint")),
+            _metrica("Tokens de esta revisión",consumo.get("tokens")),
+            _metrica("Llamadas IA de esta revisión",consumo.get("llamadas")),
+        ],[
+            _fila("Veredicto",informe_revision.get("veredicto","")),
+            _fila("Conclusión",informe_revision.get("conclusion","")),
+            _fila("Estado de revisión",revision_evidencias.get("estado","")),
+        ],informe_revision.get("nota","Informe persistido de auditoría inicial; no certifica la aplicación final.")))
     def guard(r):
         c=next((c for c in r.get("controles",[]) if c.get("id")=="guarddog"),{})
         return c.get("estado","no_analizado")

@@ -74,7 +74,7 @@ def _consultar(proveedor,sid):
         t=threading.Thread(target=drenar,daemon=True)
         t.start()
         try:
-            hasta=time.monotonic()+10
+            hasta=time.monotonic()+20
             primero=None
             mejor=None
             while time.monotonic()<hasta and p.isalive():

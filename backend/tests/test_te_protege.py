@@ -50,13 +50,13 @@ with tempfile.TemporaryDirectory(prefix="openmeld-protection-") as d:
             q=store.get_project("fixture")
             assert q["status"]=="esperando_aprobacion" and q["proteccion_reintento"]
             assert len(calls)==4
-            assert [c["sugerida"] for c in q["candidatos"]]==[True,False,False,True,False]
-            assert q["candidatos"][1]["excluido"]
+            assert [c["sugerida"] for c in q["candidatos"]]==[True,True,False,True,False]  # OpenSSF sin MAL confirmado: advertencia, no descarte
+            assert not q["candidatos"][1]["excluido"] and not q["candidatos"][1].get("bloqueo_seleccion")
             events=q["events"]
             assert events[0]["agente"]=="Evaluador" and events[1]["estado"]=="listo"
             snapshots=[e["datos"]["proteccion"] for e in events if e["agente"]=="Protección"]
             assert snapshots[0]["repositorios"][0]["estado"]=="espera"
-            assert snapshots[-1]["estado"]=="finalizada" and snapshots[-1]["sugeridas"]==2
+            assert snapshots[-1]["estado"]=="finalizada" and snapshots[-1]["sugeridas"]==3
             assert [r["estado"] for r in snapshots[-1]["repositorios"]]==["sin_hallazgos","bloqueado","pendiente","sin_hallazgos"]
             assert events[-1]["agente"]=="Tú"
             assert all(len(s["repositorios"])==4 for s in snapshots)

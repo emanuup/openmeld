@@ -54,7 +54,7 @@ with tempfile.TemporaryDirectory(prefix="openmeld-informe-") as tmp:
         assert data["estado"]=="verificado"
         assert [m[k] for k in ("Peticiones HTTP reales","Reutilizaciones de datos locales","Mapas estructurales")]==[6,3,2]
         assert "Escenario E2E" in json.dumps(data,ensure_ascii=False)
-        assert [m[k] for k in ("Preguntas registradas","Respuestas guardadas","Criterios confirmados","Resultados recibidos por OpenMeld","GuardDog sin hallazgos","Todos los controles sin hallazgos","Bloqueados por seguridad","Opciones elegibles","Sugerencias","Seleccionados","Criterios comprobados","Pruebas omitidas","Total registrado","Llamadas sin atribución histórica")]==[2,2,2,4,2,1,1,3,1,1,2,1,172,2],m
+        assert [m[k] for k in ("Preguntas registradas","Respuestas guardadas","Criterios confirmados","Resultados recibidos por OpenMeld","GuardDog sin hallazgos","Todos los controles sin hallazgos","Bloqueados por seguridad","Opciones elegibles","Sugerencias","Seleccionados","Criterios comprobados","Pruebas omitidas","Total registrado","Llamadas sin atribución histórica")]==[2,2,2,4,2,1,1,4,1,1,2,1,172,2],m
         assert "not-used" not in r.text and sid not in r.text
         assert "fixture/pending" in r.text and "Seleccionable para revisión" in r.text
         md=c.get(base+"?formato=md",headers=h)
@@ -73,7 +73,8 @@ with tempfile.TemporaryDirectory(prefix="openmeld-informe-") as tmp:
         assert stale["estado"]=="error" and metricas(stale)["Pruebas correctas"] is None
         assert "Comentario registrado" not in json.dumps(stale)
         p["status"]="trabajando"
-        assert c.get(base,headers=h).status_code==409
+        live=c.get(base,headers=h)
+        assert live.status_code==200 and live.json()["estado"]=="en_curso"
         # Historical incomplete interview: don't turn unknown into zero.
         asyncio.run(store.put_project({"id":"hist","status":"error","descripcion":"Chatbot","conexion":motor,"events":[],"uso":ia.uso_nuevo(),"preguntas_previas":[{"id":"q1","pregunta":"Pregunta histórica"}],"respuestas_previas":{"q1":"Respuesta"}}))
         historic=c.get("/api/projects/hist/execution-report",headers=h).json()

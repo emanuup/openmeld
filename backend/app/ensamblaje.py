@@ -133,6 +133,9 @@ async def evidencia(archivo:bytes, guarddog_previo=None, progreso=None):
             seguridad=await preflight.revisar(raiz,incluir_guarddog=False)
             pruebas=[*seguridad["pruebas"],{**guarddog_previo,"reutilizado":True}]
             seguridad={**seguridad,"pruebas":pruebas,"estado":preflight.estado_controles(pruebas)}
+        destino=preflight.destino_ui(raiz)
+        if destino:
+            seguridad={**seguridad,"destino_ui":destino}
         return seguridad,inspeccionar(raiz)
 
 def atribuir_fuentes(destino:Path, fuentes):

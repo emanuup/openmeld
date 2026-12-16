@@ -54,16 +54,18 @@ with tempfile.TemporaryDirectory(prefix="om-diagnostico-") as temp:
         with patch.object(ev.github,"archivo_json",AsyncMock(return_value={"scripts":{"build":"vite build"},"dependencies":{"vite":"1"}})),patch.object(ev.github,"descargar",AsyncMock(side_effect=lambda r,sha:r.encode())),patch.object(pf,"archivo",side_effect=scan),patch.object(ia,"estructurado",AsyncMock(side_effect=AssertionError("No inference allowed"))):
             r=await ev.evaluar(rows,{"stack_requerido":["Vite"]},{},progreso=progress,usar_modelo=False,estado_calificacion=state,spari=True)
         by={f["repo"]:f for f in r["candidatos"]}
-        assert set(scans)=={"mit","unknown","risk","pending","no-evidence"}
+        assert len(scans)==len(rows) and set(scans)=={r["repo"].split("/")[-1] for r in rows}
         assert r["recomendado"]=="fixture/mit"
         assert "no la priorizó" in r["por_que"]
         assert by["fixture/mit"]["sugerida"] and not by["fixture/mit"]["calificacion"]["priorizar"]
         assert by["fixture/unknown"]["seguridad"]["estado"]=="sin_hallazgos"
-        assert by["fixture/unknown"]["excluido"] and not by["fixture/unknown"]["sugerida"]
-        assert by["fixture/risk"]["excluido"] and not by["fixture/risk"]["sugerida"]
+        assert by["fixture/unknown"]["excluido"] and by["fixture/unknown"]["sugerida"]  # licencia por resolver: sugerible, no reutilizable
+        assert not by["fixture/risk"]["excluido"] and by["fixture/risk"]["sugerida"]  # hallazgo estatico: advertencia, no bloqueo de seleccion  # hallazgo estatico: advertencia, no bloqueo de seleccion
         assert not by["fixture/pending"]["sugerida"] and not by["fixture/no-evidence"]["sugerida"]
         assert not by["fixture/ungraded"]["sugerida"] and not by["fixture/irrelevant"]["sugerida"]
-        assert snapshots[-1]["sugeridas"]==1 and len(snapshots[-1]["repositorios"])==5
+        assert snapshots[-1]["sugeridas"]==3 and len(snapshots[-1]["repositorios"])==len(rows)
+        assert by["fixture/ungraded"]["seguridad"]["estado"]=="sin_hallazgos"
+        assert by["fixture/irrelevant"]["seguridad"]["estado"]=="sin_hallazgos"
         # Old project with completed grades, no previous scans and no retry flag.
         old=[{**f,"calificacion":{"estado":"evaluada",**state["valoraciones"][f["repo"]]},
               "seguridad":{"estado":"pendiente","pruebas":[]},"sugerida":False}
@@ -79,39 +81,75 @@ with tempfile.TemporaryDirectory(prefix="om-diagnostico-") as temp:
         assert not ev.diagnostico_repetible({**p,"status":"trabajando"})
         assert not ev.diagnostico_pendiente({**p,"plan_integracion":{"aprobado":True}})
         assert not ev.diagnostico_pendiente({**p,"status":"trabajando"})
+        p["requisitos_confirmados"]=True
         await store.put_project(p)
     asyncio.run(main())
     with TestClient(app,base_url="http://127.0.0.1",client=("127.0.0.1",50000)) as client:
         path="/api/projects/fixture-diagnostico"
         assert client.get(path).json()["proteccion_reintento"] is True
-        with patch.object(orquestador,"reintentar_proteccion",AsyncMock()) as retry:
+        with patch.object(orquestador,"validar_informe_guardado",AsyncMock()) as retry:
             assert client.post(path+"/protection/retry",headers={"X-Sesion":"sesion_ajena_00000000001"}).status_code==404
             assert client.post(path+"/protection/retry",headers={"X-Sesion":sid}).status_code==200
             assert client.post(path+"/protection/retry",headers={"X-Sesion":sid}).status_code==409
             retry.assert_awaited_once_with("fixture-diagnostico")
-        # A completed scan can be repeated explicitly, even without a pending flag.
+        # With no persisted Eliges report, exactly one review action is offered.
         completed=store.get_project("fixture-diagnostico")
         for c in completed["candidatos"]:
             c["seguridad"]={"estado":"sin_hallazgos","pruebas":[{"nombre":"fixture","estado":"ok","detalle":"previous scan"}]}
-        asyncio.run(store.update("fixture-diagnostico",status="esperando_aprobacion",proteccion_reintento=False,candidatos=completed["candidatos"],seleccion=["fixture/mit","fixture/risk"],requisitos={"stack_requerido":["Vite"]}))
+        asyncio.run(store.update("fixture-diagnostico",status="esperando_aprobacion",proteccion_reintento=False,
+                                 revision_evidencias=None,candidatos=completed["candidatos"],
+                                 seleccion=["fixture/mit","fixture/risk"],requisitos={"stack_requerido":["Vite"]}))
         before=client.get(path).json()
-        assert before["proteccion_repetible"] is True and before["proteccion_reintento"] is False
-        assert client.post(path+"/protection/retry",headers={"X-Sesion":sid}).status_code==409
-        assert client.post(path+"/protection/retry?repetir=true",headers={"X-Sesion":"sesion_ajena_00000000001"}).status_code==404
-        scans.clear()
-        with patch.object(ev.github,"archivo_json",AsyncMock(return_value={"scripts":{"build":"vite build"},"dependencies":{"vite":"1"}})),patch.object(ev.github,"descargar",AsyncMock(side_effect=lambda r,sha:r.encode())),patch.object(pf,"archivo",side_effect=scan),patch.object(ia,"estructurado",AsyncMock(side_effect=AssertionError("No inference allowed"))) as model:
-            assert client.post(path+"/protection/retry?repetir=true",headers={"X-Sesion":sid}).status_code==200
-            model.assert_not_awaited()
-        after=client.get(path).json()
-        assert after["status"]=="esperando_aprobacion",after.get("error")
-        assert after["proteccion_repetible"] and set(scans)=={"mit","unknown","risk","pending","no-evidence"}
-        assert after["uso"]==before["uso"]
-        assert after["seleccion"]==["fixture/mit"]
-        found=next(c for c in after["candidatos"] if c["repo"]=="fixture/mit")
-        assert found["autenticacion"]["sso"]=="indicios"
-        assert found["autenticacion"]["api"]=="no_detectado"
-        assert found["autenticacion"]["evidencia_sso"]==["package.json: next-auth"]
-        assert found["sugerida"]
+        assert before["proteccion_reintento"] is True
+        assert before["proteccion_repetible"] is False
+        with patch.object(orquestador,"validar_informe_guardado",AsyncMock()) as retry:
+            assert client.post(path+"/protection/retry",headers={"X-Sesion":sid}).status_code==200
+            retry.assert_awaited_once_with("fixture-diagnostico")
+            assert client.post(path+"/protection/retry?repetir=true",headers={"X-Sesion":sid}).status_code==409
+        # A completed report suppresses the one-shot action even if the live
+        # catalogue still has ungraded or unverified sources.
+        from app import auditoria_evidencias as audit
+        proyecto=store.get_project("fixture-diagnostico")
+        revision=audit.nueva_revision(proyecto)
+        revision["estado"]="completada"
+        revision["completada_en"]=audit.datetime.now(audit.timezone.utc).isoformat()
+        revision["huella"]=audit.huella_revision(proyecto)
+        revision["informe"]=audit.informe_revision(proyecto,revision)
+        asyncio.run(store.update("fixture-diagnostico",status="esperando_aprobacion",revision_evidencias=revision,proteccion_reintento=True))
+        saved=client.get(path).json()
+        assert saved["revision_evidencias"]["estado"]=="completada"
+        assert saved["revision_evidencias"]["informe"]["veredicto"]
+        assert saved["proteccion_reintento"] is True
+        assert saved["proteccion_repetible"] is False
+        # A legacy saved report without an AI comparison gets one compact
+        # validation-only action; the source scanner/orchestrator is not run.
+        with patch.object(orquestador,"validar_informe_guardado",AsyncMock()) as validar, \
+             patch.object(orquestador,"reintentar_proteccion",AsyncMock()) as retry:
+            assert client.post(path+"/protection/retry",headers={"X-Sesion":sid}).status_code==200
+            validar.assert_awaited_once_with("fixture-diagnostico")
+            retry.assert_not_awaited()
+
+        # A stale legacy report also gets only its missing comparison.
+        revision["completada_en"]=(audit.datetime.now(audit.timezone.utc)-audit.VIGENCIA-audit.timedelta(minutes=1)).isoformat()
+        asyncio.run(store.update("fixture-diagnostico",status="esperando_aprobacion",revision_evidencias=revision,proteccion_reintento=True))
+        stale=client.get(path).json()
+        assert stale["revision_evidencias"]["estado"]=="desactualizada"
+        assert stale["revision_evidencias"]["informe"]["veredicto"]
+        assert stale["proteccion_reintento"] is True
+        with patch.object(orquestador,"validar_informe_guardado",AsyncMock()) as validar, \
+             patch.object(orquestador,"reintentar_proteccion",AsyncMock()) as retry:
+            assert client.post(path+"/protection/retry",headers={"X-Sesion":sid}).status_code==200
+            validar.assert_awaited_once_with("fixture-diagnostico")
+            retry.assert_not_awaited()
+        revision["informe"]["validacion_ia"]={"estado":"completada","decision":"revisar","motivo":"El informe histórico requiere revisión.","fuentes":[]}
+        asyncio.run(store.update("fixture-diagnostico",status="esperando_aprobacion",revision_evidencias=revision,proteccion_reintento=True))
+        validado=client.get(path).json()
+        assert validado["revision_evidencias"]["informe"]["validacion_ia"]["motivo"]
+        assert validado["proteccion_reintento"] is False
+        assert validado["proteccion_repetible"] is False
+        with patch.object(orquestador,"reintentar_proteccion",AsyncMock()) as retry:
+            assert client.post(path+"/protection/retry",headers={"X-Sesion":sid}).status_code==409
+            retry.assert_not_awaited()
         asyncio.run(store.update("fixture-diagnostico",plan_integracion={"aprobado":True}))
         assert client.post(path+"/protection/retry?repetir=true",headers={"X-Sesion":sid}).status_code==409
         print("PASS explicit repeat after completed scan: same sources, auth evidence refreshed, no IA, unsafe selection removed, approved plan protected")

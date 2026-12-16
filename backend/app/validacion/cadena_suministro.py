@@ -72,9 +72,12 @@ async def openssf(repo):
         items=paquetes(json.loads((repo/"package-lock.json").read_text(encoding="utf-8")))
         async with httpx.AsyncClient(timeout=15,trust_env=False,follow_redirects=False) as client:
             ids=await asyncio.wait_for(consultar(items,client),timeout=90)
-        return prueba("OpenSSF Malicious Packages","bloqueado" if ids else "ok",
+        resultado = prueba("OpenSSF Malicious Packages","bloqueado" if ids else "ok",
             f"{len(items)} versiones npm contrastadas con OSV; {len(ids)} avisos MAL (paquetes reportados como maliciosos)."+
             (" IDs: "+", ".join(sorted(ids)[:12]) if ids else ""))
+        if ids:
+            resultado["malware_confirmado"] = True
+        return resultado
     except (OSError,ValueError,TypeError,KeyError,AttributeError,httpx.HTTPError,asyncio.TimeoutError):
         return prueba("OpenSSF Malicious Packages","pendiente","No se pudo contrastar todo el lockfile con OSV.")
 

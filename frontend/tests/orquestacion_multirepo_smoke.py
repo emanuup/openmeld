@@ -6,7 +6,7 @@ def cand(name,suggested=True,excluded=False):
         "estrellas":10,"licencia":"MIT","licencia_veredicto":"aprobada","ultimo_cambio":"2026-12-01",
         "constructor":"Vite","riesgos":[],"criterios":[],"puntos":90,"excluido":excluded,
         "razon_exclusion":"Bloqueado" if excluded else None,"verificada":False,
-        "recomendado":suggested,"sugerida":suggested,"pertinente":suggested,
+        "calificacion":{"estado":"evaluada","puntos":75},"recomendado":suggested,"sugerida":suggested,"pertinente":suggested,
         "seguridad":{"estado":"bloqueado" if excluded else "sin_hallazgos","pruebas":[]}}
 with sync_playwright() as pw:
     try:b=pw.chromium.launch()
@@ -17,7 +17,7 @@ with sync_playwright() as pw:
         state={"id":"fixture-orq","descripcion":"Una web integrada","status":"esperando_aprobacion",
                "events":[],"uso":{"entrada":100,"salida":20,"llamadas":2,"tope":80000,"agotado":False},
                "entrega":False,"proveedor_ia":"codex","modelo_ia":"fixture","candidatos":candidates,
-               "seleccion":[],"recomendado":"fixture/base"}
+               "seleccion":[],"fuentes_admisibles_recomendacion":["fixture/base","fixture/widget"],"recomendado":"fixture/base"}
         calls=[]
         def action(r):
             url=r.request.url
@@ -54,13 +54,22 @@ with sync_playwright() as pw:
         first=page.get_by_role("checkbox",name="Seleccionar fixture/base")
         expect(first).to_be_enabled()
         first.click();expect(first).to_be_checked()
-        page.get_by_role("button",name="Todos (3)").click()
-        expect(page.get_by_role("checkbox",name="Seleccionar fixture/blocked")).to_be_disabled()
+        blocked=page.get_by_role("checkbox",name="Seleccionar fixture/blocked")
+        expect(blocked).to_be_enabled()
+        blocked.click();expect(blocked).to_be_checked()
         second=page.get_by_role("checkbox",name="Seleccionar fixture/widget")
         second.click();expect(second).to_be_checked()
+        expect(blocked).to_be_checked()
         page.reload();expect(first).to_be_checked()
-        page.get_by_role("button",name="Todos (3)").click();expect(second).to_be_checked()
-        expect(page.get_by_text("2 repositorios seleccionados")).to_be_visible()
+        expect(second).to_be_checked()
+        expect(blocked).to_be_checked()
+        selected=page.get_by_role("region",name="Tu selección")
+        if w<900:selected.get_by_role("button",name="Tu selecci\u00f3n (3)").click()
+        expect(selected.get_by_role("listitem")).to_have_count(3)
+        selected.get_by_role("listitem").filter(has_text="fixture/widget").get_by_role("button",name="Hacer base").click()
+        expect(selected.get_by_role("listitem").first).to_contain_text("fixture/widget")
+        selected.get_by_role("listitem").filter(has_text="fixture/base").get_by_role("button",name="Hacer base").click()
+        expect(selected.get_by_role("listitem").first).to_contain_text("fixture/base")
         page.get_by_role("button",name="Continuar a Orquestación").click()
         expect(page.get_by_role("heading",name="Orquestación",exact=True)).to_be_visible()
         expect(page.get_by_role("button",name="Automática")).to_have_attribute("aria-pressed","true")

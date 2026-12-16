@@ -125,7 +125,7 @@ async def inventario(repo,cwd,*,exigir_paquetes=True,instalado=False):
         grave+=g;sec+=s
     if exigir_paquetes and declaraciones(repo) and not packages:raise ValueError("Las declaraciones no produjeron un inventario de dependencias.")
     mode="fuente y artefactos instalados" if instalado else "fuente"
-    return cs.prueba("Trivy","bloqueado" if grave or sec else "ok",f"{mode}: {len(packages)} paquetes inventariados; {grave} hallazgos de vulnerabilidad altos/críticos y {sec} posibles secretos (pueden repetirse entre análisis)."),sorted(packages)
+    return cs.prueba("Trivy","aviso" if grave or sec else "ok",f"{mode}: {len(packages)} paquetes inventariados; {grave} hallazgos de vulnerabilidad altos/críticos y {sec} posibles secretos (pueden repetirse entre análisis)."),sorted(packages)
 
 async def osv_purls(items):
     ids=set()
@@ -147,33 +147,59 @@ async def osv_purls(items):
             if q:raise ValueError("Paginación OSV incompleta.")
     return ids
 
-async def revisar(repo,progreso=None,incluir_guarddog=True):
+async def revisar(repo,progreso=None,incluir_guarddog=True,*,controles_a_ejecutar=None,pruebas_previas=None):
     from . import preflight
-    checks=[]
+    seleccionados=set(controles_a_ejecutar) if controles_a_ejecutar is not None else {i for i,_ in preflight.CONTROLES}
+    previas=dict(pruebas_previas or {})
+    checks={}
     async def report(id,r):
-        checks.append(r)
+        checks[id]=r
         if progreso:await progreso(id,r["estado"],r)
     async def start(id):
         if progreso:await progreso(id,"analizando",None)
-    await start("manifiesto");await report("manifiesto",manifiesto(repo))
-    if checks[0]["estado"]=="ok":
+    if "manifiesto" in seleccionados or "manifiesto" not in previas:
+        await start("manifiesto");await report("manifiesto",manifiesto(repo))
+    else:
+        checks["manifiesto"]=previas["manifiesto"]
+    if checks["manifiesto"]["estado"]=="ok":
         with tempfile.TemporaryDirectory(prefix="openmeld-general-source-") as tmp:
             cwd=Path(tmp)
-            for id,fn in (("antivirus",preflight.antivirus),("semgrep",preflight.semgrep)):
-                await start(id);await report(id,await fn(repo,cwd))
-            await start("trivy")
-            packages=None
-            try:r,packages=await inventario(repo,cwd)
-            except (OSError,ValueError,TypeError,KeyError,AttributeError):r=cs.prueba("Trivy","pendiente","No se obtuvo inventario verificable de la fuente.")
-            await report("trivy",r)
+            inventario_cache={"packages":None}
+            async def get_or_run(id,fn):
+                if id not in seleccionados and id in previas:
+                    checks[id]=previas[id]
+                    return
+                await start(id)
+                try:
+                    await report(id,await fn())
+                except (OSError,ValueError,TypeError,KeyError,AttributeError,httpx.HTTPError,asyncio.TimeoutError):
+                    await report(id,cs.prueba(dict(preflight.CONTROLES)[id],"pendiente","No se obtuvo evidencia verificable para este control."))
+            await get_or_run("antivirus",lambda:preflight.antivirus(repo,cwd))
+            await get_or_run("semgrep",lambda:preflight.semgrep(repo,cwd))
+            async def scan_trivy():
+                try:
+                    r,packages=await inventario(repo,cwd)
+                    inventario_cache["packages"]=packages
+                    return r
+                except (OSError,ValueError,TypeError,KeyError,AttributeError):
+                    return cs.prueba("Trivy","pendiente","No se obtuvo inventario verificable de la fuente.")
+            await get_or_run("trivy",scan_trivy)
             if incluir_guarddog:
-                await start("guarddog")
-                await report("guarddog",await cs.guarddog(repo,cwd) if any(repo.rglob("package.json")) or any(repo.rglob("*.py")) else cs.prueba("GuardDog","pendiente","Ecosistema sin análisis heurístico disponible."))
-            await start("openssf")
-            try:
-                if packages is None:raise ValueError
-                ids=await asyncio.wait_for(osv_purls(packages),timeout=90)
-                r=cs.prueba("OpenSSF Malicious Packages","bloqueado" if ids else "ok",f"{len(packages)} identidades de dependencias declaradas contrastadas con OSV; {len(ids)} avisos MAL. La auditoría de imágenes es independiente.")
-            except (OSError,ValueError,KeyError,TypeError,httpx.HTTPError,asyncio.TimeoutError):r=cs.prueba("OpenSSF Malicious Packages","pendiente","Inventario de dependencias no contrastado.")
-            await report("openssf",r)
-    return {"estado":preflight.estado_controles(checks),"pruebas":checks,"autenticacion":preflight.autenticacion(repo),"stack":preflight.stack(repo)}
+                await get_or_run("guarddog",lambda:cs.guarddog(repo,cwd) if any(repo.rglob("package.json")) or any(repo.rglob("*.py")) else cs.prueba("GuardDog","pendiente","Ecosistema sin analisis heuristico disponible."))
+            async def scan_openssf():
+                try:
+                    packages=inventario_cache["packages"]
+                    if packages is None:
+                        packages,_,_=await _inventario_trivy(repo,cwd)
+                    ids=await asyncio.wait_for(osv_purls(packages),timeout=90)
+                    return cs.prueba("OpenSSF Malicious Packages","bloqueado" if ids else "ok",f"{len(packages)} identidades de dependencias declaradas contrastadas con OSV; {len(ids)} avisos MAL. La auditoria de imagenes es independiente.")
+                except (OSError,ValueError,KeyError,TypeError,httpx.HTTPError,asyncio.TimeoutError):
+                    return cs.prueba("OpenSSF Malicious Packages","pendiente","Inventario de dependencias no contrastado.")
+            await get_or_run("openssf",scan_openssf)
+    else:
+        for id,name in preflight.CONTROLES[1:]:
+            if id=="guarddog" and not incluir_guarddog:continue
+            checks[id]=cs.prueba(name,"pendiente","No se ejecuto porque el control de manifiesto no fue concluyente.")
+    ordered=[checks[i] for i,_ in preflight.CONTROLES if i in checks]
+    return {"estado":preflight.estado_controles(ordered),"pruebas":ordered,
+            "autenticacion":preflight.autenticacion(repo),"stack":preflight.stack(repo)}

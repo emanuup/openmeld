@@ -10,6 +10,8 @@ Si la construcción falla después de los cambios del modelo, el Tester los revi
 cambios por reglas (gestión de correcciones). El uso de IA se registra; el presupuesto es opcional.
 """
 import io
+import copy
+import logging
 import shutil
 import zipfile
 from datetime import datetime, timezone
@@ -75,7 +77,7 @@ def puede_retomar_entrevista(p: dict) -> bool:
     )
 
 
-async def proteger(pid,fuentes,req,cat,uso,usar_modelo=False):
+async def proteger(pid,fuentes,req,cat,uso,usar_modelo=False,*,actualizar_recomendacion=True):
     # Resume incomplete evaluation; scanner-only retries reuse completed grades.
     estado=store.get_project(pid).get("estado_calificacion")
     if usar_modelo and estado is None:
@@ -92,36 +94,77 @@ async def proteger(pid,fuentes,req,cat,uso,usar_modelo=False):
             await _evento(pid,"Evaluador","listo","Evaluación de candidatos completada.")
         ultimo=snapshot
         final=snapshot["estado"]=="finalizada"
-        mensaje=("Revisión de seguridad finalizada. GuardDog emite advertencias; los demás controles pendientes o bloqueados no se recomiendan."
+        mensaje=("Revisi.n de seguridad finalizada. Las amenazas confirmadas bloquean la selecci.n; los dem.s hallazgos se conservan como advertencias o restricciones de reutilizaci.n."
                  if final else "Analizando repositorios antes de recomendarte opciones.")
         await _evento(pid,"Protección","listo" if final else "trabajando",mensaje,{"proteccion":snapshot})
-    ev=await evaluador.evaluar(fuentes,req,cat,progreso=progreso,usar_modelo=usar_modelo,estado_calificacion=estado,progreso_calificacion=avance_calificacion,spari=bool(store.get_project(pid).get("spari")),trasplante=bool(store.get_project(pid).get("trasplante")),contexto_investigacion=store.get_project(pid).get("estado_investigacion"))
+    p=store.get_project(pid)
+    previos=dict(p.get("auditoria_fuentes") or {})
+    # The investigation source list is immutable discovery metadata; the
+    # candidate cards hold the richer saved diagnostics. Merge those fields
+    # only when both snapshots refer to the same pinned commit.
+    fichas_guardadas={c.get("repo"):c for c in p.get("candidatos") or [] if c.get("repo")}
+    fuentes_con_diagnostico=[]
+    for fuente in fuentes:
+        actual=copy.deepcopy(fuente)
+        guardada=fichas_guardadas.get(actual.get("repo")) or {}
+        if guardada and guardada.get("commit") and guardada.get("commit")==actual.get("commit"):
+            for campo in ("seguridad","autenticacion","stack","stack_compatibilidad","analisis_trasplante","bloqueo_seleccion","diagnosticos_historicos"):
+                if campo in guardada:
+                    actual[campo]=copy.deepcopy(guardada[campo])
+        fuentes_con_diagnostico.append(actual)
+    fuentes=fuentes_con_diagnostico
+    async def guardar_diagnostico(registro):
+        def guardar(actual):
+            actual.setdefault("auditoria_fuentes",{})[registro["repo"]]=registro
+            fichas={c["repo"]:c for c in actual.get("candidatos") or []}
+            fichas[registro["repo"]]=registro["ficha"]
+            actual["candidatos"]=list(fichas.values())
+            actual["uso"]=uso
+        await store.mutate(pid,guardar)
+    ev=await evaluador.evaluar(fuentes,req,cat,progreso=progreso,usar_modelo=usar_modelo,estado_calificacion=estado,progreso_calificacion=avance_calificacion,spari=bool(p.get("spari")),trasplante=bool(p.get("trasplante")),contexto_investigacion=p.get("estado_investigacion"),diagnosticos_previos=previos,guardar_diagnostico=guardar_diagnostico,forzar_diagnostico=bool(p.get("proteccion_forzar")))
     if ultimo is None or ultimo["estado"]!="finalizada":
         raise ValueError("La revisión de seguridad no produjo un resultado final verificable.")
     pendiente=any(r["estado"]=="pendiente" for r in ultimo["repositorios"])
-    permitidos={c["repo"] for c in ev["candidatos"] if not c.get("excluido") and (c.get("seguridad") or {}).get("estado")!="bloqueado"}
+    permitidos={c["repo"] for c in ev["candidatos"] if not preflight.bloqueo_seleccion(c)}
     seleccion=[r for r in store.get_project(pid).get("seleccion",[]) if r in permitidos]
-    await store.update(pid,proteccion_reintento=pendiente,uso=uso,candidatos=ev["candidatos"],
+    await store.update(pid,proteccion_reintento=pendiente,proteccion_forzar=False,uso=uso,candidatos=ev["candidatos"],
                        recomendado=ev["recomendado"],por_que=ev["por_que"],seleccion=seleccion,
                        motivo_calificacion=ev.get("motivo_calificacion",""))
     # Initial research includes the advisory decision. Scanner-only repeats
     # never spend IA; changed evidence makes the previous recommendation stale.
     p=store.get_project(pid)
-    if not recomendacion.elegibles(p):
+    if actualizar_recomendacion and usar_modelo:
+        from .agentes import ampliacion
+        if ampliacion.alcance(p,inicial=True):
+            await store.update(pid,etapa_orquestacion="recomendacion",resultado_ampliacion=None)
+            return await ampliar_ensamblaje(pid,inicial=True)
+    if actualizar_recomendacion and not recomendacion.elegibles(p):
         await store.update(pid,recomendacion_ia=recomendacion.vista(p))
-    elif usar_modelo and recomendacion.puede_generar(p):
+    elif actualizar_recomendacion and usar_modelo and recomendacion.puede_generar(p):
         await store.update(pid,etapa_orquestacion="recomendacion")
         await _generar_recomendacion(pid,uso)
-    await _evento(pid,"Tú","esperando","Elige qué proyecto adaptar")
-    await store.update(pid,status="esperando_aprobacion",etapa_orquestacion=None)
+    if actualizar_recomendacion:
+        await _abrir_eleccion(pid)
 
 
-async def _generar_recomendacion(pid,uso):
+async def _abrir_eleccion(pid, **campos):
+    from .auditoria_evidencias import cierre_verificador
+    def cerrar(p):
+        p.update(campos)
+        p.update(status="esperando_aprobacion",etapa_orquestacion=None,
+                 revision_evidencias=cierre_verificador(p),proteccion_reintento=True)
+    await store.mutate(pid,cerrar)
+    await _evento(pid,"Tú","esperando","Elige la base y los complementos que quieras usar.")
+
+
+async def _generar_recomendacion(pid,uso,forzar=False):
     p=store.get_project(pid)
     firma=recomendacion.huella(p)
-    await _evento(pid,"Tú","trabajando","La IA está preparando una recomendación con los diagnósticos y requisitos confirmados.")
+    await _evento(pid,"Tú","trabajando","La IA está preparando una recomendación con los diagnósticos y requisitos confirmados.",{"recomendacion_progreso":{"fase":"preparacion","pagina":0,"total":0,"completados":0,"pct":None,"detalle":f"Comparando {len(p['candidatos'])} repositorios con los requisitos…"}})
+    async def progreso_rec(datos):
+        await _evento(pid,"Tú","trabajando",datos.get("detalle") or "Analizando fuentes…",{"recomendacion_progreso":datos})
     try:
-        resultado=await recomendacion.generar(p)
+        resultado=await recomendacion.generar(p,forzar=forzar,progreso=progreso_rec)
     except Exception as exc:
         # An unsuccessful advisory decision does not undo the source audit.
         motivo=(str(exc) if isinstance(exc,ia.IAConexionInterrumpida) else
@@ -130,26 +173,215 @@ async def _generar_recomendacion(pid,uso):
     await store.update(pid,recomendacion_ia=resultado,uso=uso)
 
 
-async def actualizar_recomendacion(pid):
+async def ampliar_ensamblaje(pid, *, inicial=False, solo_calificar=False):
+    """Completa las fichas antes de pedir una única propuesta para el conjunto."""
+    from .agentes import ampliacion
+    p=store.get_project(pid)
+    uso=p["uso"]
+    resultados=[]
+    async def avisar(detalle):
+        await _evento(pid,"Tú","trabajando",detalle,{"recomendacion_progreso":{
+            "fase":"exploracion","pagina":0,"total":0,"pct":None,"detalle":detalle}})
+    mensaje="La revisión terminó. Comprueba los aportes y las fuentes pendientes."
+    try:
+        with ia.conexion(p.get("conexion")),ia.presupuesto(uso):
+            revision=None if inicial or solo_calificar else await ampliacion.verificar(p,categorias.CATEGORIAS[p["categoria"]],avisar)
+            if revision:
+                resumen,campos=revision
+                p=await store.update(pid,**campos)
+                await _evento(pid,"Protección","listo","Se actualizaron las verificaciones pendientes.",{"proteccion":resumen})
+            candidatas=recomendacion.sin_calificar(p) if solo_calificar else ampliacion.por_estudiar(p)
+            for i,c in enumerate(candidatas,1):
+                if uso.get("agotado"):
+                    raise ValueError("Presupuesto agotado")
+                await avisar(f"Calificando repositorios · {i} de {len(candidatas)} · {c['repo']}")
+                from copy import deepcopy
+                repo=c["repo"]
+                firma_pieza=ampliacion.firma_pieza(p,c)
+                previo=(p.get("evaluaciones_piezas") or {}).get(repo) or {}
+                estado_guardado=previo.get("checkpoint") if previo.get("firma")==firma_pieza else None
+                async def guardar_pieza(s):
+                    def guardar(actual):
+                        actual.setdefault("evaluaciones_piezas",{})[repo]={"firma":firma_pieza,
+                            "estado":"en_curso","checkpoint":deepcopy(s)}
+                        actual["uso"]=uso
+                    await store.mutate(pid,guardar)
+                concluida=True
+                try:
+                    cambio,motivo=await ampliacion.evaluar_pieza(p,c,estado_guardado,guardar_pieza)
+                except evaluador.calificacion.gh.Interrumpida:
+                    concluida=False
+                    cambio,motivo=None,"No se pudo leer la implementación en GitHub."
+                except ValueError:
+                    if uso.get("agotado"):
+                        raise
+                    concluida=False
+                    cambio,motivo=None,"No se pudo validar la ficha técnica de esta versión."
+                ficha=next((x for x in (cambio or {}).get("candidatos",[]) if x["repo"]==repo),c)
+                resultado={"repo":repo,"aporte":recomendacion.apta(ficha),"motivo":motivo}
+                if cambio:
+                    firma_pieza=ampliacion.firma_pieza(p,ficha)
+                resultados.append(resultado)
+                def guardar_resultado(actual):
+                    registro=actual.setdefault("evaluaciones_piezas",{}).get(repo) or {}
+                    checkpoint=registro.get("checkpoint") if registro.get("firma")==firma_pieza else None
+                    actual["evaluaciones_piezas"][repo]={"firma":firma_pieza,
+                        "estado":"concluida" if concluida else "fallida",
+                        "resultado":resultado,"checkpoint":None if concluida else checkpoint}
+                    actual.update(cambio or {})
+                    actual["uso"]=uso
+                    actual["resultado_ampliacion"]={"mensaje":"Evaluación de piezas en curso.","revisados":deepcopy(resultados)}
+                await store.mutate(pid,guardar_resultado)
+                p=store.get_project(pid)
+            if uso.get("agotado"):
+                raise ValueError("Presupuesto agotado")
+            if recomendacion.sin_calificar(p):
+                mensaje="Faltan calificaciones. Reintenta las pendientes antes de continuar."
+            elif recomendacion.elegibles(p):
+                if recomendacion.puede_generar(p):
+                    await _generar_recomendacion(pid,uso)
+                if (store.get_project(pid).get("recomendacion_ia") or {}).get("estado")=="error":
+                    mensaje="Se revisaron las piezas, pero la IA no pudo completar la propuesta."
+            else:
+                await store.update(pid,recomendacion_ia=recomendacion.vista(p))
+    except Exception:
+        logging.getLogger(__name__).exception("No se completó la búsqueda de piezas.")
+        mensaje="La búsqueda de piezas se interrumpió. Se conservaron los resultados completados. Revisa la conexión y el presupuesto antes de reintentar."
+    finally:
+        resultado={"mensaje":mensaje,"revisados":resultados}
+        if inicial:
+            await _abrir_eleccion(pid,uso=uso,resultado_ampliacion=resultado)
+        else:
+            await _evento(pid,"Tú","esperando",mensaje)
+            await store.update(pid,status="esperando_aprobacion",etapa_orquestacion=None,uso=uso,
+                               resultado_ampliacion=resultado)
+
+
+async def actualizar_recomendacion(pid, forzar=False):
     p=store.get_project(pid)
     uso=p["uso"]
     try:
         with ia.conexion(p.get("conexion")),ia.presupuesto(uso):
-            await _generar_recomendacion(pid,uso)
+            await _generar_recomendacion(pid,uso,forzar=forzar)
     finally:
         await _evento(pid,"Tú","esperando","Revisa la recomendación y decide qué reutilizar.")
         await store.update(pid,status="esperando_aprobacion",etapa_orquestacion=None,uso=uso)
 
 
-async def reintentar_proteccion(pid):
-    p=store.get_project(pid)
+async def validar_informe_guardado(pid, revision_id=None):
+    """Run exactly one compact IA comparison against a persisted report; no source work."""
+    from . import auditoria_evidencias as audit
+
+    actual=store.get_project(pid)
+    revision=actual.get("revision_evidencias") or {}
+    if revision_id and revision.get("id")!=revision_id:
+        return
+    informe=revision.get("informe") or {}
+    marcador=informe.get("validacion_ia") or {}
+    if marcador.get("estado")!="en_curso":
+        return
     try:
-        estado=p.get("estado_calificacion")
-        pendiente=bool(estado and not estado.get("finalizada"))
-        with ia.conexion(p.get("conexion")),ia.presupuesto(p["uso"]):
-            await proteger(pid,p["proteccion_fuentes"],p["requisitos"],categorias.CATEGORIAS[p["categoria"]],p["uso"],usar_modelo=pendiente)
+        with ia.conexion(actual.get("conexion")),ia.presupuesto(actual["uso"]):
+            validacion=await recomendacion.validar_informe(actual,informe)
     except Exception as exc:
-        await store.update(pid,proteccion_reintento=True)
+        validacion={
+            "estado":"error","decision":"revisar","fuentes":[],
+            "motivo":"No se pudo completar el contraste de IA en esta ejecución ("+
+                    type(exc).__name__+"). El informe se conserva y no se repetirá automáticamente.",
+            "fecha":datetime.now(timezone.utc).isoformat(),
+        }
+    uso=actual["uso"]
+    actual=store.get_project(pid)
+    if (actual.get("revision_evidencias") or {}).get("id")!=revision.get("id"):
+        return
+    informe_final=dict(revision.get("informe") or informe)
+    inicial=revision.get("consumo_inicial") or {}
+    if inicial:
+        informe_final["consumo"]=audit._delta_uso(inicial,uso)
+    informe_final["validacion_ia"]=validacion
+    await store.update(pid,revision_evidencias={**revision,"informe":informe_final},
+                       status="esperando_aprobacion",etapa_orquestacion=None,
+                       proteccion_reintento=False,uso=uso)
+    await _evento(pid,"Evaluador","listo",
+                  "Contraste de IA guardado junto al informe. No se repetirá automáticamente.",
+                  {"validacion_informe":validacion})
+
+async def _persistir_cierre_tecnico(pid, revision_id, informe, validacion_ia):
+    """Persist the completed technical review and project transition atomically."""
+    from . import auditoria_evidencias as audit
+
+    def cerrar(actual):
+        revision_actual=actual.get("revision_evidencias") or {}
+        if not revision_id or revision_actual.get("id")!=revision_id:
+            raise ValueError("La revisión cambió mientras se completaba el reintento técnico.")
+        informe_final=dict(informe)
+        informe_final["estado"]="completada"
+        informe_final.setdefault("fecha",_ahora())
+        informe_final["validacion_ia"]=validacion_ia
+        revision_final={**revision_actual,"estado":"completada",
+            "huella":audit.huella_revision(actual),
+            "completada_en":_ahora(),"informe":informe_final,"error":None}
+        candidato={**actual,"revision_evidencias":revision_final}
+        vigente=audit.estado_revision(candidato)=="completada"
+        revision_final["vigente"]=vigente
+        if not vigente or informe_final.get("estado")!="completada" or not informe_final.get("fecha"):
+            raise ValueError("La revisión técnica no superó la comprobación de vigencia; no se cerrará Eliges.")
+        actual.update(status="esperando_aprobacion",etapa_orquestacion=None,
+            revision_evidencias=revision_final,proteccion_reintento=False,
+            uso=actual.get("uso"),error=None)
+        return revision_final
+
+    return await store.mutate(pid,cerrar)
+
+
+async def reintentar_proteccion(pid):
+    from . import auditoria_evidencias as audit
+    p=store.get_project(pid)
+    revision_inicio=p.get("revision_evidencias") or {}
+    revision_id=revision_inicio.get("id")
+    try:
+        # This route is exclusively a security-scanner refresh. Qualification
+        # has its own explicit action and must never run as a side effect.
+        with ia.conexion(p.get("conexion")),ia.presupuesto(p["uso"]):
+            await proteger(pid,p["proteccion_fuentes"],p["requisitos"],categorias.CATEGORIAS[p["categoria"]],p["uso"],
+                           usar_modelo=False,actualizar_recomendacion=False)
+        actual=store.get_project(pid)
+        revision_actual=actual.get("revision_evidencias") or {}
+        if revision_id and revision_actual.get("id")==revision_id:
+            validacion_historica=revision_inicio.get("validacion_ia_historica")
+            if validacion_historica:
+                # Preserve the original AI result verbatim in revision history.
+                # The refreshed report labels it historical; no second AI call.
+                informe=audit.informe_revision(actual,revision_inicio)
+                informe["validacion_ia"]={**validacion_historica,"estado":"historica",
+                    "fecha_original":validacion_historica.get("fecha"),
+                    "motivo":(validacion_historica.get("motivo") or "")+
+                        " El contraste pertenece al informe anterior y no se repitio; esta decision no aprueba la revision actual."}
+                informe["nota"]=(informe.get("nota","")+" La decision IA mostrada es historica (revisar); no se genero una nueva llamada ni se presenta como aprobacion actual.").strip()
+                await _persistir_cierre_tecnico(pid,revision_id,informe,informe["validacion_ia"])
+                await _evento(pid,"Evaluador","listo",
+                    "Revalidacion selectiva terminada. Se conserva la decision IA historica: revisar; no se repitio el contraste.",
+                    {"validacion_informe_historica":informe["validacion_ia"]})
+            else:
+                # No historical result exists: record that AI was not run.
+                # A separate, explicitly authorized action may request it later.
+                informe=audit.informe_revision(actual,revision_inicio)
+                informe["validacion_ia"]={"estado":"no_ejecutada","decision":None,
+                    "motivo":"La revalidacion solicitada fue exclusivamente tecnica; no se invoco IA.","fuentes":[]}
+                await _persistir_cierre_tecnico(pid,revision_id,informe,informe["validacion_ia"])
+                await _evento(pid,"Evaluador","listo",
+                    "Revalidacion tecnica terminada. No se ejecuto una segunda validacion IA.",
+                    {"validacion_ia":{"estado":"no_ejecutada","decision":None}})
+    except Exception as exc:
+        actual=store.get_project(pid)
+        revision_actual=actual.get("revision_evidencias") or {}
+        if revision_id and revision_actual.get("id")==revision_id:
+            informe=audit.informe_revision(actual,revision_inicio,error="La revisión se interrumpió; los checkpoints completados se conservaron.")
+            revision_final={**revision_actual,"estado":"interrumpida","huella":audit.huella_revision(actual),"completada_en":None,
+                            "informe":informe,"error":type(exc).__name__}
+            await store.update(pid,revision_evidencias=revision_final,proteccion_reintento=True)
+        else:
+            await store.update(pid,proteccion_reintento=True)
         estado=store.get_project(pid).get("estado_calificacion")
         await _fallo(pid,"Evaluador" if estado and not estado.get("finalizada") else "Protección",exc)
 
@@ -172,7 +404,7 @@ async def buscar_y_proteger(pid,req,cat,uso):
         f"{len(inv['repos'])} proyectos encontrados · {len(inv['consultas'])} intentos de búsqueda en GitHub. Investigación concluida por la IA.",
         {"investigacion":inv["estadisticas"],"motivo":inv["motivo"]})
     # An empty research result is honest, not an invented candidate.
-    await store.update(pid,etapa_orquestacion="proteccion",proteccion_fuentes=inv["repos"],estado_calificacion=evaluador.calificacion.nuevo_estado(),proteccion_reintento=False,investigacion_reintento=False)
+    await store.update(pid,etapa_orquestacion="proteccion",proteccion_fuentes=inv["repos"],estado_calificacion=evaluador.calificacion.nuevo_estado(),proteccion_reintento=False,proteccion_forzar=False,investigacion_reintento=False)
     await proteger(pid,inv["repos"],req,cat,uso,usar_modelo=True)
 
 async def reintentar_investigacion(pid):

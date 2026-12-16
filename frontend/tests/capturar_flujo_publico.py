@@ -71,7 +71,7 @@ with sync_playwright() as pw:
                      evento("Tú","esperando","Elige qué reutilizar.")])
     page.set_viewport_size({"width":1280,"height":1450})
     page.reload()
-    expect(page.get_by_role("button",name="Sugerencias (3)")).to_be_visible()
+    expect(page.locator(".om-r-carta")).to_have_count(3)
     expect(page.get_by_role("checkbox",name="Seleccionar ejemplo/tablero-tareas")).to_be_enabled()
     expect(page.get_by_role("group",name="Pasos de tu proyecto").locator("li")).to_have_count(8)
     for card in page.locator(".om-r-carta").all():

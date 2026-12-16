@@ -22,7 +22,7 @@ const ETAPAS = [
   ["Busca lo que ya existe", "Los agentes investigan repositorios de GitHub y examinan código relevante. Encontrar una coincidencia no demuestra que la función ya esté resuelta."],
   ["Califica", "Evalúan qué puede reutilizarse, la arquitectura, la compatibilidad, el trabajo de adaptación y las licencias."],
   ["Verificador", "Revisa las fuentes con controles de seguridad antes de construir. Los riesgos sin resolver impiden instalar o ejecutar el código."],
-  ["Eliges", "Tú seleccionas uno o varios repositorios. Las sugerencias son orientativas y puedes consultar todos los resultados."],
+  ["Eliges", "La base y los complementos recomendados aparecen primero. Pulsa la nota para ver qué aporta cada uno."],
   ["Orquestación", "Los agentes preparan el plan de integración y las comprobaciones. Tú autorizas el alcance del trabajo."],
   ["Construye e integra", "Los agentes reutilizan, adaptan y conectan el código compatible dentro del alcance aprobado, sin modificar los repositorios originales."],
   ["Lo prueba como cliente", "Los agentes prueban las funciones en un navegador real, intentan corregir los defectos y repiten las pruebas. No necesitas dirigir las correcciones técnicas."],
@@ -108,7 +108,7 @@ export default function Documentacion() {
             <li><strong>Conecta tu IA.</strong> Elige un motor y un modelo disponibles. Consulta <Link to="/documentacion#configurar-ia">cómo conectar tu IA</Link> para seguir los pasos según el método que prefieras.</li>
             <li><strong>Configura tu presupuesto (opcional).</strong> Si quieres limitar el consumo estimado de IA, abre «Presupuesto de IA (opcional)», escribe una cantidad y pulsa «Aplicar presupuesto». Consulta la <Link to="/documentacion#presupuesto-ia">guía de presupuesto</Link> antes de pulsar «Buscar soluciones».</li>
             <li><strong>Confirma lo que necesitas.</strong> Responde las preguntas de OpenMeld, revisa los requisitos y pulsa «Confirmar y buscar».</li>
-            <li><strong>Elige las fuentes.</strong> Consulta las sugerencias, las licencias y el diagnóstico de seguridad. Selecciona los repositorios que quieras reutilizar.</li>
+            <li><strong>Elige las fuentes.</strong> Consulta el informe del Verificador. Si quieres una segunda opinión, pulsa «Validar informe con IA». Puedes hacerlo una vez por informe y consume tokens. Las recomendaciones aparecen primero. Pulsa la nota de cada repositorio para ver qué aporta y marca los que quieras usar. Solo puedes elegir repositorios calificados con evidencia de código y controles completos. Si quedan calificaciones pendientes entre los que pasaron los controles, complétalas con el botón de «Tu selección». Esta consulta consume tokens y puede cambiar las recomendaciones. En «Tu selección» puedes cambiar la base o quitar complementos antes de pulsar «Continuar a Orquestación».</li>
             <li><strong>Autoriza la construcción.</strong> Continúa a Orquestación, prepara el plan y confirma su alcance. Los agentes realizan el resto del trabajo técnico.</li>
           </ol>
           <h3>Un ejemplo de idea bien explicada</h3>

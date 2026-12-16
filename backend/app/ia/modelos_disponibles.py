@@ -180,7 +180,7 @@ async def consultar(sid, conexion, forzar=True, revision_esperada=None):
     # Native consent is checked before and after listing. No raw identity enters
     # the model snapshot. Legacy adapters that expose no identity remain blocked.
     try:
-        revision=await asyncio.wait_for(p.revision_conexion(sid),15)
+        revision=await asyncio.wait_for(p.revision_conexion(sid),35)
     except Exception:
         revision=None
     if not revision or (revision_esperada is not None and revision!=revision_esperada):
@@ -188,7 +188,11 @@ async def consultar(sid, conexion, forzar=True, revision_esperada=None):
     actual=None
     try:
         async with _CUPO_CLI:
-            data=await asyncio.wait_for(p.modelos(sid),15)
+            try:
+                data=await asyncio.wait_for(p.modelos(sid),35)
+            except (asyncio.TimeoutError, OSError, RuntimeError):
+                await asyncio.sleep(1)
+                data=await asyncio.wait_for(p.modelos(sid),35)
         if data is None:
             return _snapshot([],None,"CLI oficial","no_expuesto","no_informado")
         if not isinstance(data,list): raise CatalogoError("formato_no_confirmado")
@@ -211,7 +215,13 @@ async def consultar(sid, conexion, forzar=True, revision_esperada=None):
         configurados=[r["id"] for r in data if isinstance(r,dict) and r.get("isConfigured") and isinstance(r.get("id"),str)]
         if len(configurados)>1: raise CatalogoError("modelo_configurado_ambiguo")
         actual=configurados[0] if configurados else await p.modelo_configurado(sid)
-        if await asyncio.wait_for(p.revision_conexion(sid),15)!=revision or huella_binario(conexion)!=firma:
+        rev_post = await asyncio.wait_for(p.revision_conexion(sid),35)
+        if rev_post is None:
+            await asyncio.sleep(1)
+            rev_post = await asyncio.wait_for(p.revision_conexion(sid),35)
+        if rev_post is None:
+            raise ValueError("No se pudo reconfirmar la identidad CLI.")
+        if rev_post!=revision or huella_binario(conexion)!=firma:
             raise PermissionError("La autorización CLI cambió durante la consulta.")
         return _snapshot(filas,actual,"CLI oficial","listado","no_informado",recomendado=recomendado)
     except PermissionError:

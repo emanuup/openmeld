@@ -3,6 +3,10 @@ No user's records, accounts, inference or third-party project code are used.
 The browser's API requests for this fixture are forwarded to FastAPI TestClient,
 not replaced with fabricated JSON. OS Explorer launch is intercepted.
 """
+if __name__ != "__main__":
+    import pytest
+    pytest.skip("Smoke de navegador ejecutado por su harness dedicado, no durante collection", allow_module_level=True)
+
 import asyncio,os,sys,tempfile,zipfile,io,hashlib
 from pathlib import Path
 from unittest.mock import patch
@@ -15,8 +19,17 @@ with tempfile.TemporaryDirectory(prefix="openmeld-audit-delivery-") as tmp:
     from app.main import app
     from app import store,workspace,runtime_local,entrega_local,ia
     from app.validacion import navegador
+    # Isolate all workspace paths under this test's temporary directory.
+    workspace.RAIZ=Path(tmp)/"workspace"
+    workspace.REPOSITORIOS=workspace.RAIZ/"repositories"
+    workspace.PROYECTOS=workspace.RAIZ/"projects"
+    workspace.CUARENTENA=workspace.RAIZ/"quarantine"
+    workspace.EXPORTACIONES=workspace.RAIZ/"exports"
     workspace.inicializar()
-    pid="fixture-audit-entrega";sid="sesion_fixture_audit_00001";version="a"*16
+    import uuid
+    pid="fixture-audit-entrega-"+uuid.uuid4().hex[:12]
+    sid="sesion_fixture_audit_00001"
+    version=uuid.uuid4().hex[:16]
     contract={"perfil":"registro-local-v1","colecciones":{"precio":{"campos":{"valor":"numero"},"inicial":{"valor":10}}}}
     source=Path(tmp)/"source";source.mkdir();(source/"index.html").write_text("<h1>Editable</h1>",encoding="utf-8")
     import json
@@ -81,7 +94,8 @@ with tempfile.TemporaryDirectory(prefix="openmeld-audit-delivery-") as tmp:
                         response=client.request(req.method,u.path+("?" +u.query if u.query else ""),headers=headers,content=req.post_data_buffer)
                         route.fulfill(status=response.status_code,headers=dict(response.headers),body=response.content)
                     page.route("**/api/projects/**",forward)
-                    page.goto("http://localhost:5173/proyecto/"+pid)
+                    frontend_url=os.getenv("OPENMELD_FRONTEND_URL","http://localhost:5173")
+                    page.goto(frontend_url.rstrip("/")+"/proyecto/"+pid)
                     expect(page.get_by_role("heading",name="¡Tu proyecto está listo!")).to_be_visible()
                     link=page.get_by_role("link",name="Probar mi aplicación")
                     expect(link).to_be_visible()
@@ -107,7 +121,7 @@ with tempfile.TemporaryDirectory(prefix="openmeld-audit-delivery-") as tmp:
                     with zipfile.ZipFile(dl.value.path()) as z:
                         assert z.read("project/index.html")==b"<h1>Editable</h1>"
                     page.get_by_role("button",name="Detener aplicación").click()
-                    expect(page.get_by_role("button",name="Iniciar aplicación")).to_be_enabled()
+                    expect(page.get_by_role("button",name="Iniciar aplicación")).to_be_enabled(timeout=60000)
                     expect(link).to_have_count(0)
                     page.get_by_role("button",name="Iniciar aplicación").click()
                     expect(link).to_be_visible(timeout=60000)

@@ -85,8 +85,29 @@ async def _al_arrancar():
             await orquestador._evento(p["id"],"Investigador","error","La investigación se interrumpió. Conservamos la evidencia.")
         elif p.get("etapa_orquestacion")=="proteccion" and p.get("proteccion_en_plan"):
             await store.update(p["id"],status="orquestacion",etapa_orquestacion="plan",proteccion_en_plan=False,error_plan="La auditoría de la fuente se interrumpió; vuelve a preparar el plan.")
+        elif (p.get("etapa_orquestacion")=="proteccion"
+              and (p.get("revision_evidencias") or {}).get("estado") in ("completada","desactualizada")
+              and ((p.get("revision_evidencias") or {}).get("informe") or {}).get("validacion_ia",{}).get("estado")=="en_curso"):
+            revision=p.get("revision_evidencias") or {}
+            informe=dict(revision.get("informe") or {})
+            informe["validacion_ia"]={
+                "estado":"error","decision":"revisar","fuentes":[],
+                "motivo":"El servidor se reinició durante el contraste IA. El informe se conserva y no se repetirá automáticamente.",
+                "fecha":datetime.now(timezone.utc).isoformat(),
+            }
+            await store.update(p["id"],status="esperando_aprobacion",etapa_orquestacion=None,
+                               proteccion_reintento=False,revision_evidencias={**revision,"informe":informe},error=None)
+            await orquestador._evento(p["id"],"Evaluador","error","El contraste IA se interrumpió; el informe quedó guardado y no se repetirá automáticamente.")
         elif p.get("etapa_orquestacion")=="proteccion":
-            await store.update(p["id"],status="error",proteccion_reintento=True,error="La protección se interrumpió; puedes volver a analizar.")
+            campos={"status":"error","proteccion_reintento":True,
+                    "error":"La protección se interrumpió; puedes volver a analizar."}
+            revision=p.get("revision_evidencias") or {}
+            if revision.get("estado")=="en_curso":
+                from . import auditoria_evidencias as audit
+                informe=audit.informe_revision(p,revision,error="El servidor se reinició durante la revisión; los checkpoints completados se conservaron.")
+                campos["revision_evidencias"]={**revision,"estado":"interrumpida","huella":audit.huella_revision(p),"completada_en":None,
+                                                "informe":informe,"error":"reinicio"}
+            await store.update(p["id"],**campos)
             estado=p.get("estado_calificacion")
             agente="Evaluador" if estado and not estado.get("finalizada") else "Protección"
             await orquestador._evento(p["id"],agente,"error","La revisión se interrumpió. Ningún resultado incompleto se considera aprobado.")
@@ -272,15 +293,49 @@ async def eliminar(pid: str, request: Request):
 @app.get("/api/projects/{pid}", tags=["Proyectos"], summary="Ver un proyecto", description="""Documento completo: `status`, `events`, `preguntas`, `requisitos`, `candidatos`, `validacion`, `informe`, `uso` de tokens…""")
 def ver(pid: str):
     p = _proyecto(pid)
-    publico = {k: v for k, v in p.items() if k not in ("events", "conexion", "planes_previos", "proteccion_fuentes","contexto_entrevista","ajuste_pendiente","ejecucion_informe","busqueda_informe","estado_investigacion","estado_calificacion","estado_planificacion","investigaciones_previas","estado_edicion")}
+    publico = {k: v for k, v in p.items() if k not in ("events", "conexion", "planes_previos", "proteccion_fuentes","contexto_entrevista","ajuste_pendiente","ejecucion_informe","busqueda_informe","estado_investigacion","estado_calificacion","estado_planificacion","investigaciones_previas","estado_edicion","auditoria_fuentes","proteccion_forzar","evaluaciones_piezas","revision_evidencias")}
     from .agentes import evaluador, recomendacion
     publico.pop("recomendacion_ia",None)
     if p.get("status") in ("esperando_aprobacion","orquestacion") or p.get("etapa_orquestacion")=="recomendacion":
+        from .validacion import preflight
+        publico["candidatos"]=[{**c,"bloqueo_seleccion":preflight.bloqueo_seleccion(c)}
+                               for c in p.get("candidatos") or []]
         publico["recomendacion_ia"]=recomendacion.vista(p)
-        publico["fuentes_admisibles_recomendacion"]=list(recomendacion.elegibles(p))
+        from .agentes import ampliacion
+        publico["ampliacion_disponible"]=ampliacion.alcance(p)
+        publico["calificaciones_pendientes"]=[c["repo"] for c in recomendacion.sin_calificar(p)]
+        disponibles=recomendacion.elegibles(p)
+        publico["fuentes_admisibles_recomendacion"]=list(disponibles)
+        publico["solo_complementos"]=recomendacion.roles(disponibles)["solo_complementos"]
         publico["puede_generar_recomendacion"]=bool(p.get("status")=="esperando_aprobacion" and not (p.get("plan_integracion") or {}).get("aprobado") and not (p.get("uso") or {}).get("agotado") and recomendacion.puede_generar(p))
-    publico["proteccion_reintento"]=bool(p.get("proteccion_reintento") or evaluador.diagnostico_pendiente(p))
-    publico["proteccion_repetible"]=evaluador.diagnostico_repetible(p)
+    publico["proteccion_repetible"]=False
+    if p.get("requisitos_confirmados") and (p.get("proteccion_fuentes") or p.get("candidatos")):
+        from . import auditoria_evidencias
+        estado_revision=auditoria_evidencias.estado_revision(p)
+        dictamen=auditoria_evidencias.dictamen(p)
+        publico["revision_evidencias"]=auditoria_evidencias.vista_revision(p)
+        if not publico["revision_evidencias"] and p.get("status")=="esperando_aprobacion" and p.get("candidatos"):
+            # Proyección de proyectos antiguos sin crear una nueva fecha de verificación.
+            publico["revision_evidencias"]={"estado":"pendiente","tipo":"historico",
+                "informe":auditoria_evidencias.informe_revision(p,{"consumo_inicial":p.get("uso")})}
+        if p.get("status")=="error" and p.get("etapa_orquestacion")=="proteccion":
+            publico["proteccion_reintento"]=bool(p.get("proteccion_reintento"))
+        elif estado_revision in ("completada","desactualizada"):
+            informe_guardado=(p.get("revision_evidencias") or {}).get("informe") or {}
+            publico["proteccion_reintento"]=bool(
+                not informe_guardado.get("validacion_ia")
+                and p.get("status")=="esperando_aprobacion"
+                and not (p.get("plan_integracion") or {}).get("aprobado"))
+        elif estado_revision=="en_curso":
+            publico["proteccion_reintento"]=False
+        else:
+            publico["proteccion_reintento"]=bool(
+            p.get("proteccion_reintento") or evaluador.diagnostico_pendiente(p)
+                or dictamen["por_contrastar"]>0 or estado_revision=="interrumpida" or (p.get("status")=="esperando_aprobacion" and not (p.get("plan_integracion") or {}).get("aprobado")))
+        publico["dictamen_evidencias"]=dictamen
+    else:
+        publico["proteccion_reintento"]=bool(p.get("proteccion_reintento") or evaluador.diagnostico_pendiente(p))
+        publico["revision_evidencias"]=None
     if p.get("conexion"):
         publico["proveedor_ia"] = p["conexion"].get("proveedor")
         publico["roles_ia"] = {r:{"proveedor":c["proveedor"],"modelo":c["modelo"]} for r,c in p["conexion"].get("roles",{}).items()}
@@ -342,14 +397,18 @@ async def _mutar_orquestacion(pid,fn):
         raise HTTPException(404,"Proyecto no encontrado") from None
 
 
+def _validar_eleccion(p, repos, *, preparar_plan=False):
+    try:
+        orquestacion.seleccionar(p,repos,preparar_plan=preparar_plan)
+    except ValueError as exc:
+        raise HTTPException(422,str(exc)) from None
+
+
 def _guardar_seleccion(p, repos):
     revisable=(p.get("plan_integracion") or {}).get("esquema")==2 and (p["status"]=="error" or p["status"]=="listo" and p.get("resultado_funcional")=="revision")
     if p["status"] not in ("esperando_aprobacion","orquestacion") and not revisable:
         raise HTTPException(409,"No se puede cambiar la selección en esta etapa.")
-    try:
-        orquestacion.seleccionar(p,repos)
-    except ValueError as exc:
-        raise HTTPException(422,str(exc)) from None
+    _validar_eleccion(p,repos)
     if p["id"] in _despliegues_activos:
         raise HTTPException(409,"Hay una operación de la aplicación en curso.")
     if revisable:
@@ -379,7 +438,7 @@ def informe_ejecucion_proyecto(pid:str,request:Request,formato:str="json"):
     _dueno_orquestacion(p,request)
     from . import informe_ejecucion
     if not informe_ejecucion.disponible(p):
-        raise HTTPException(409,"El informe final estará disponible cuando termine o se interrumpa la ejecución.")
+        raise HTTPException(409,"El informe de ejecución estará disponible al confirmar los requisitos o al terminar/interrumpir la ejecución.")
     informe=informe_ejecucion.crear(p)
     if formato=="md":
         return Response(informe_ejecucion.markdown(informe),media_type="text/markdown; charset=utf-8",
@@ -441,8 +500,8 @@ async def buscar_alternativas(pid:str,body:SolicitudAlternativas,request:Request
         estado=investigador.nuevo_estado()
         estado["revision_anterior"]=list(feedback.values())
         estado["orientacion_alternativas"]=body.orientacion
-        p.update(status="trabajando",etapa_orquestacion="investigacion",estado_investigacion=estado,
-                 estado_calificacion=None,estado_planificacion=None,estado_edicion=None,proteccion_fuentes=[],candidatos=[],
+        p.update(status="trabajando",etapa_orquestacion="investigacion",estado_investigacion=estado,resultado_ampliacion=None,
+                 estado_calificacion=None,estado_planificacion=None,estado_edicion=None,proteccion_fuentes=[],candidatos=[],revision_evidencias=None,
                  seleccion=[],plan_integracion=None,error_plan=None,busqueda_informe=None,cobertura_spari=None,
                  recomendado=None,por_que=None,motivo_calificacion=None,recomendacion_ia=None,proteccion_reintento=False,
                  investigacion_reintento=False,investigacion_detener=False,error=None)
@@ -463,38 +522,109 @@ async def detener_investigacion(pid:str,request:Request):
 @app.post("/api/projects/{pid}/protection/retry",tags=["Proyectos"])
 async def reintentar_proteccion(pid:str,request:Request,tasks:BackgroundTasks,repetir:bool=False):
     _dueno_orquestacion(_proyecto(pid),request)
+    validar_solo=False
     def iniciar(p):
+        nonlocal validar_solo
         from .agentes import evaluador
-        pendiente=bool(p.get("proteccion_reintento") or evaluador.diagnostico_pendiente(p))
+        from . import auditoria_evidencias as audit
+        estado_revision=audit.estado_revision(p)
+        revision_previa=p.get("revision_evidencias") or {}
+        if repetir and p.get("status")=="esperando_aprobacion":
+            raise HTTPException(409,"Eliges permite un solo contraste del informe guardado.")
+        # Proyectos anteriores al cierre automático. Conservar los datos existentes.
+        if (not revision_previa and p.get("status")=="esperando_aprobacion"
+                and p.get("requisitos_confirmados") and p.get("candidatos")):
+            revision_previa=audit.cierre_verificador(p)
+            estado_revision="completada"
+        informe_previo=revision_previa.get("informe") or {}
+        validacion_previa=informe_previo.get("validacion_ia")
+        validacion_pendiente=p.get("status")=="esperando_aprobacion" and estado_revision in ("completada","desactualizada") and not validacion_previa
+        if validacion_pendiente and not repetir:
+            if (p.get("status")!="esperando_aprobacion"
+                    or (p.get("plan_integracion") or {}).get("aprobado")):
+                raise HTTPException(409,"El informe no puede validarse en esta etapa.")
+            if (p.get("uso") or {}).get("agotado"):
+                raise HTTPException(409,"Ajusta tu presupuesto de IA antes de validar el informe.")
+            informe_en_curso={**informe_previo,"validacion_ia":{
+                "estado":"en_curso","decision":"revisar",
+                "motivo":"La IA está contrastando una sola vez el informe guardado.",
+                "fuentes":[]}}
+            p.update(status="trabajando",etapa_orquestacion="proteccion",
+                     proteccion_reintento=False,
+                     revision_evidencias={**revision_previa,"informe":informe_en_curso})
+            validar_solo=True
+            return
+        reanudar_auditoria_completa=estado_revision=="interrumpida" and revision_previa.get("tipo")=="auditoria_completa"
+        forzar=repetir or reanudar_auditoria_completa
+        pendiente=bool((not p.get("revision_evidencias") and p.get("status")=="esperando_aprobacion"
+                        and p.get("requisitos_confirmados") and p.get("proteccion_fuentes")
+                        and not (p.get("plan_integracion") or {}).get("aprobado"))
+                       or p.get("proteccion_reintento") or evaluador.diagnostico_pendiente(p)
+                       or audit.dictamen(p)["por_contrastar"]>0
+                       or estado_revision in ("interrumpida","desactualizada"))
+        # A stale report with a saved IA decision may receive a scanner-only
+        # refresh. The historical IA decision is preserved and never repeated.
+        if (p.get("status")=="esperando_aprobacion" and not repetir
+                and estado_revision in ("completada","desactualizada")
+                and (estado_revision=="completada" or not validacion_previa)):
+            raise HTTPException(409,"El informe ya tiene una validacion IA vigente o no hay contraste historico que preservar.")
+        if estado_revision=="en_curso":
+            raise HTTPException(409,"La revisión o validación ya está en curso.")
         permitido=evaluador.diagnostico_repetible(p) if repetir else pendiente
-        if (p["status"] not in ("error","esperando_aprobacion") or (p["status"]=="error" and p.get("etapa_orquestacion")!="proteccion") or (p.get("plan_integracion") or {}).get("aprobado") or not permitido or not p.get("proteccion_fuentes")):
+        if (p["status"] not in ("error","esperando_aprobacion")
+                or (p["status"]=="error" and p.get("etapa_orquestacion")!="proteccion")
+                or (p.get("plan_integracion") or {}).get("aprobado")
+                or not permitido or not p.get("proteccion_fuentes")):
             raise HTTPException(409,"No hay una verificación disponible para repetir." if repetir else "No hay una revisión pendiente para reintentar.")
         if (p.get("estado_calificacion") or {}).get("finalizada") is False and (p.get("uso") or {}).get("agotado"):
             raise HTTPException(409,"Amplía o elimina tu presupuesto opcional para continuar la calificación.")
         if str(p.get("error") or "").startswith("GitHub ha limitado las consultas") and p.get("estado_calificacion"):
             p["estado_calificacion"]["retomar_cache"]=True
-        p.update(status="trabajando",etapa_orquestacion="proteccion",proteccion_reintento=False,error=None)
+        revision=audit.nueva_revision(p,repetir=forzar)
+        if validacion_previa and estado_revision=="desactualizada" and not repetir:
+            revision["tipo"]="reanudacion_selectiva_sin_ia"
+            revision["validacion_ia_historica"]=validacion_previa.copy()
+            revision["revision_historica_id"]=revision_previa.get("id")
+            p.setdefault("revision_evidencias_historicas",[]).append(revision_previa.copy())
+        p.update(status="trabajando",etapa_orquestacion="proteccion",proteccion_reintento=False,
+                 proteccion_forzar=forzar,error=None,resultado_ampliacion=None,revision_evidencias=revision)
     await _mutar_orquestacion(pid,iniciar)
-    tasks.add_task(orquestador.reintentar_proteccion,pid)
+    if validar_solo:
+        tasks.add_task(orquestador.validar_informe_guardado,pid)
+    else:
+        tasks.add_task(orquestador.reintentar_proteccion,pid)
+    return {"ok":True,"validacion_solo":validar_solo}
+
+@app.post("/api/projects/{pid}/assembly/explore",tags=["Proyectos"])
+async def explorar_piezas(pid:str,request:Request,tasks:BackgroundTasks,solo_calificar:bool=False):
+    _dueno_orquestacion(_proyecto(pid),request)
+    from .agentes import ampliacion, recomendacion
+    def iniciar(p):
+        if not ampliacion.alcance(p) or (solo_calificar and not recomendacion.sin_calificar(p)):
+            raise HTTPException(409,"No hay fuentes para ampliar en este momento. Revisa la etapa y el presupuesto.")
+        p.update(status="trabajando",etapa_orquestacion="recomendacion",resultado_ampliacion=None,error=None)
+    await _mutar_orquestacion(pid,iniciar)
+    tasks.add_task(orquestador.ampliar_ensamblaje,pid,solo_calificar=solo_calificar)
     return {"ok":True}
 
+
 @app.post("/api/projects/{pid}/recommendation",tags=["Proyectos"])
-async def recomendar_fuentes(pid:str,request:Request,tasks:BackgroundTasks):
+async def recomendar_fuentes(pid:str,request:Request,tasks:BackgroundTasks,forzar:bool=False):
     _dueno_orquestacion(_proyecto(pid),request)
     from .agentes import recomendacion
     def iniciar(p):
         if p["status"]!="esperando_aprobacion" or (p.get("plan_integracion") or {}).get("aprobado"):
             raise HTTPException(409,"No se puede generar una recomendación en esta etapa.")
-        if recomendacion.vista(p)["estado"] in ("lista","alternativas"):
+        if not forzar and recomendacion.vista(p)["estado"] in ("lista","alternativas"):
             return False
         if (p.get("uso") or {}).get("agotado"):
             raise HTTPException(409,"El presupuesto opcional no permite generar la recomendación.")
-        if not recomendacion.puede_generar(p):
+        if not (recomendacion.puede_generar(p) or (forzar and p.get("requisitos_confirmados") and (p.get("estado_calificacion") or {}).get("finalizada") and (p.get("conexion") or {}).get("proveedor") not in (None,"","prueba") and (p.get("conexion") or {}).get("modelo") and recomendacion.elegibles(p))):
             raise HTTPException(409,"Todavía no hay fuentes admisibles o conexión vinculada para recomendar.")
         p.update(status="trabajando",etapa_orquestacion="recomendacion",error=None)
         return True
     if await _mutar_orquestacion(pid,iniciar):
-        tasks.add_task(orquestador.actualizar_recomendacion,pid)
+        tasks.add_task(orquestador.actualizar_recomendacion,pid,True) if forzar else tasks.add_task(orquestador.actualizar_recomendacion,pid)
         return {"ok":True,"iniciada":True}
     return {"ok":True,"iniciada":False}
 
@@ -527,6 +657,7 @@ def _iniciar_plan(p):
         raise HTTPException(409,"Hay una operación en curso.")
     if not p.get("seleccion"):
         raise HTTPException(422,"Selecciona al menos un repositorio.")
+    _validar_eleccion(p,p["seleccion"],preparar_plan=True)
     _archivar_plan(p)
     p.update(status="trabajando",plan_integracion=None,error_plan=None,etapa_orquestacion="plan",proteccion_reintento=False)
 
@@ -537,6 +668,7 @@ async def abrir_orquestacion(pid:str,request:Request):
     def abrir(p):
         if p["status"]!="esperando_aprobacion" or not p.get("seleccion"):
             raise HTTPException(409,"Selecciona al menos un repositorio.")
+        _validar_eleccion(p,p["seleccion"])
         p.update(status="orquestacion",plan_integracion=None,error_plan=None)
     await _mutar_orquestacion(pid,abrir)
     return {"ok":True}
@@ -556,6 +688,7 @@ async def aprobar(pid:str,body:Eleccion,request:Request,tasks:BackgroundTasks):
     # Legacy callers must also pass the new explicit plan approval.
     _dueno_orquestacion(_proyecto(pid),request)
     def elegir(p):
+        _validar_eleccion(p,[body.repo],preparar_plan=True)
         _guardar_seleccion(p,[body.repo])
         _iniciar_plan(p)
     await _mutar_orquestacion(pid,elegir)

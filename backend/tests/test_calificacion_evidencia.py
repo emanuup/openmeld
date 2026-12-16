@@ -26,12 +26,18 @@ async def baseline():
     async def model(*args,**kwargs):
         assert calls.await_count==0,f"Before the first model decision, fetched {calls.await_count} manifests"
         return ca.Decision(accion="finalizar",motivo="No sufficient evidence")
-    with patch.object(ev.github,"archivo_json",calls),patch.object(ia,"estructurado",side_effect=model),patch.object(ev.github,"descargar",AsyncMock()) as download:
+    informe={"estado":"pendiente","pruebas":[],"autenticacion":{},"stack":[]}
+    with patch.object(ev.github,"archivo_json",calls),patch.object(ia,"estructurado",side_effect=model), \
+         patch.object(ev.github,"commit",AsyncMock(return_value=SHA)) as commit, \
+         patch.object(ev.github,"descargar",AsyncMock(return_value=b"fixture")) as download, \
+         patch.object(ev.preflight,"archivo",AsyncMock(return_value=informe)) as scan:
         result=await ev.evaluar(rows,REQ,{},estado_calificacion=ca.nuevo_estado())
         assert len(result["candidatos"])==63 and result["recomendado"] is None
         assert calls.await_count==0
-        download.assert_not_awaited()
-    print("PASS 63 candidates retained, zero unnecessary manifest requests before evaluation or after honest no-priority closure")
+        assert commit.await_count==62 and scan.await_count==download.await_count==len(rows)
+        assert {call.args[0] for call in download.await_args_list}=={r["repo"] for r in rows}
+        assert all(not c["sugerida"] for c in result["candidatos"])
+    print("PASS 63 ungraded sources scanned once each, no redundant manifest requests or suggestions")
 
 def grade(ref="E1",priority=True):
     return {"accion":"calificar","repo":A,"valoracion":{
