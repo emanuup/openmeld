@@ -45,7 +45,7 @@
   pointer-events: auto;
   width: min(860px, calc(100% - 32px));
   height: 54px;
-  padding-inline: 12px 8px 8px 14px;
+  padding-inline: 14px 7px;
   border-radius: 999px;
   background: rgba(18, 18, 20, 0.55);
   backdrop-filter: blur(18px) saturate(1.4);
@@ -101,6 +101,7 @@
 .om-site-header .oml-brand-icon {
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   width: 28px;
   height: 28px;
   border-radius: 8px;
@@ -251,7 +252,7 @@ header.om-site-header.om-site-header--float:not(.is-scrolled) .oml-brand-icon {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    padding: 6px 8px 6px 12px;
+    padding: 6px 8px 6px 13px;
   }
   .om-site-header .oml-cta {
     height: 36px;
