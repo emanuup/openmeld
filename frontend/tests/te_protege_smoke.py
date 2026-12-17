@@ -115,7 +115,8 @@ with sync_playwright() as pw:
         expect(cobertura).to_contain_text("Segunda validación IA actual completada.")
         expect(cobertura).to_contain_text("Cobertura por control")
         expect(cobertura).to_contain_text("manifiesto: 3 vigentes · 1 pendientes")
-        for idx, esperado, pct in ((0,"Revalidación técnica finalizada · 4 de 4 · 100%","100"),(1,"Revalidación técnica finalizada · 3 de 4 · 75%","75"),(2,"Revalidación técnica finalizada · 3 de 4 · 75%","75")):
+        expect(cobertura).to_contain_text("Revalidación técnica finalizada")
+        for idx, esperado, pct in ((0,"COMPLETADA · 4 de 4 · 100%","100"),(1,"COMPLETADA · 3 de 4 · 75%","75"),(2,"COMPLETADA · 3 de 4 · 75%","75")):
             fila=cobertura.locator(".om-r-progreso-wrap").nth(idx)
             expect(fila).to_contain_text(esperado)
             expect(fila.locator("[role=progressbar]")).to_have_attribute("aria-valuenow",pct)
@@ -135,15 +136,40 @@ with sync_playwright() as pw:
         expect(track.locator("li").nth(3)).to_have_class("om-r-paso is-revision")
         expect(page.get_by_role("button",name="Validar informe con IA")).to_have_count(0)
 
-        # A completed IA marker on a stale report must NOT force 100%.
+        # A completed IA marker on a stale report must NOT force 100%, and offers scanner-only refresh.
         state["revision_evidencias"]["estado"]="desactualizada"
         state["revision_evidencias"]["vigente"]=False
+        state["revalidacion_selectiva_disponible"]=True
+        state["uso"]["agotado"]=True
         page.reload()
         cobertura=page.locator(".om-cobertura")
-        expect(cobertura).not_to_contain_text("Revalidación técnica finalizada · 4 de 4 · 100%")
+        expect(cobertura).not_to_contain_text("COMPLETADA · 4 de 4 · 100%")
         expect(cobertura).to_contain_text("3 de 4 · 75%")
         expect(cobertura.get_by_role("progressbar",name="Calificación")).to_have_attribute("aria-valuenow","75")
         expect(cobertura.get_by_role("progressbar",name="Verificación")).to_have_attribute("aria-valuenow","75")
+        actualizar_btn=saved.get_by_role("button",name="Actualizar revisión técnica")
+        expect(actualizar_btn).to_be_visible()
+        expect(actualizar_btn).to_be_enabled()
+        state["uso"]["agotado"]=False
+        state["revalidacion_selectiva_disponible"]=False
+
+        # Policy migration reconciling a blocked symlink repo to pending aligns left & right counters.
+        state["candidatos"][1]["seguridad"]={"estado":"pendiente","pruebas":[{"nombre":"Manifiesto npm","estado":"aviso","detalle":"Enlaces simbólicos internos omitidos."}]}
+        state["dictamen_evidencias"].update(concluyentes=2,pendientes=2,bloqueados=0)
+        state["puede_generar_recomendacion"]=True
+        state["calificaciones_pendientes"]=[]
+        state["recomendacion_ia"]={"estado":"desactualizada","origen":"controles","motivo":"Los diagnósticos cambiaron."}
+        page.reload()
+        expect(page.get_by_text("1 sin hallazgos · 1 con advertencias · 0 bloqueados · 2 pendientes",exact=True)).to_be_visible()
+        expect(cobertura).to_contain_text("2 concluyentes · 2 pendientes")
+        comparar_btn=page.get_by_role("button",name="Volver a comparar con IA")
+        expect(comparar_btn).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        state["candidatos"][1]["seguridad"]={"estado":"bloqueado","pruebas":[]}
+        state["dictamen_evidencias"].update(concluyentes=3,pendientes=1,bloqueados=0)
+        state["puede_generar_recomendacion"]=False
+        state.pop("recomendacion_ia",None)
+        page.reload()
 
         expect(track.locator("li").nth(1)).to_have_class("om-r-paso is-listo")
         expect(track.locator("li").nth(2)).to_have_class("om-r-paso is-revision")

@@ -309,6 +309,7 @@ def ver(pid: str):
         publico["solo_complementos"]=recomendacion.roles(disponibles)["solo_complementos"]
         publico["puede_generar_recomendacion"]=bool(p.get("status")=="esperando_aprobacion" and not (p.get("plan_integracion") or {}).get("aprobado") and not (p.get("uso") or {}).get("agotado") and recomendacion.puede_generar(p))
     publico["proteccion_repetible"]=False
+    publico["revalidacion_selectiva_disponible"]=False
     if p.get("requisitos_confirmados") and (p.get("proteccion_fuentes") or p.get("candidatos")):
         from . import auditoria_evidencias
         estado_revision=auditoria_evidencias.estado_revision(p)
@@ -318,14 +319,21 @@ def ver(pid: str):
             # Proyección de proyectos antiguos sin crear una nueva fecha de verificación.
             publico["revision_evidencias"]={"estado":"pendiente","tipo":"historico",
                 "informe":auditoria_evidencias.informe_revision(p,{"consumo_inicial":p.get("uso")})}
+        revision_guardada=p.get("revision_evidencias") or {}
+        informe_guardado=revision_guardada.get("informe") or {}
+        tiene_contraste=bool(informe_guardado.get("validacion_ia") or revision_guardada.get("validacion_ia_historica"))
+        en_eleccion=bool(p.get("status")=="esperando_aprobacion"
+                         and not (p.get("plan_integracion") or {}).get("aprobado"))
+        publico["revalidacion_selectiva_disponible"]=bool(
+            en_eleccion and p.get("proteccion_fuentes")
+            and estado_revision in ("desactualizada","interrumpida")
+            and tiene_contraste)
         if p.get("status")=="error" and p.get("etapa_orquestacion")=="proteccion":
             publico["proteccion_reintento"]=bool(p.get("proteccion_reintento"))
         elif estado_revision in ("completada","desactualizada"):
-            informe_guardado=(p.get("revision_evidencias") or {}).get("informe") or {}
             publico["proteccion_reintento"]=bool(
                 not informe_guardado.get("validacion_ia")
-                and p.get("status")=="esperando_aprobacion"
-                and not (p.get("plan_integracion") or {}).get("aprobado"))
+                and en_eleccion)
         elif estado_revision=="en_curso":
             publico["proteccion_reintento"]=False
         else:
@@ -581,11 +589,13 @@ async def reintentar_proteccion(pid:str,request:Request,tasks:BackgroundTasks,re
         if str(p.get("error") or "").startswith("GitHub ha limitado las consultas") and p.get("estado_calificacion"):
             p["estado_calificacion"]["retomar_cache"]=True
         revision=audit.nueva_revision(p,repetir=forzar)
-        if validacion_previa and estado_revision=="desactualizada" and not repetir:
+        historica_previa=validacion_previa or revision_previa.get("validacion_ia_historica")
+        if historica_previa and estado_revision in ("desactualizada","interrumpida") and not repetir:
             revision["tipo"]="reanudacion_selectiva_sin_ia"
-            revision["validacion_ia_historica"]=validacion_previa.copy()
-            revision["revision_historica_id"]=revision_previa.get("id")
-            p.setdefault("revision_evidencias_historicas",[]).append(revision_previa.copy())
+            revision["validacion_ia_historica"]=historica_previa.copy()
+            revision["revision_historica_id"]=revision_previa.get("revision_historica_id") or revision_previa.get("id")
+            if validacion_previa:
+                p.setdefault("revision_evidencias_historicas",[]).append(revision_previa.copy())
         p.update(status="trabajando",etapa_orquestacion="proteccion",proteccion_reintento=False,
                  proteccion_forzar=forzar,error=None,resultado_ampliacion=None,revision_evidencias=revision)
     await _mutar_orquestacion(pid,iniciar)

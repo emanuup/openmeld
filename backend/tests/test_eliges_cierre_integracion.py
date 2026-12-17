@@ -230,3 +230,77 @@ def test_reintento_persiste_cierre_y_se_recupera_tras_reinicio(isolated_store, m
     assert recovered["revision_evidencias"]["vigente"] is True
     assert audit.estado_revision(recovered) == "completada"
     assert audit.vista_revision(recovered)["informe"]["estado"] == "completada"
+
+
+def test_api_proyecta_revalidacion_selectiva_sin_ia_y_preserva_historica_si_se_interrumpe(isolated_store):
+    from app import main
+    from starlette.background import BackgroundTasks
+    from unittest.mock import patch
+
+    p = _project()
+    p["requisitos_confirmados"] = True
+    p["proteccion_fuentes"] = [{"repo": "fixture/base", "commit": "a" * 40}]
+    p["candidatos"] = [{
+        "repo": "fixture/base",
+        "commit": "a" * 40,
+        "calificacion": {"estado": "evaluada", "puntos": 80},
+        "seguridad": {"estado": "con_avisos", "pruebas": []},
+    }]
+    p["uso"]["agotado"] = True
+    decision = {
+        "estado": "completada",
+        "decision": "revisar",
+        "motivo": "Revisar advertencias antes de reutilizar.",
+        "fuentes": ["fixture/base"],
+        "fecha": "2026-12-10T10:00:00+00:00",
+    }
+    _completed(p, report={
+        "estado": "completada",
+        "veredicto": "Revisión completada con pendientes",
+        "conclusion": "Una fuente revisada.",
+        "fecha": datetime.now(timezone.utc).isoformat(),
+        "cobertura": {"total": 1, "calificados": 1, "concluyentes": 1, "pendientes": 0, "bloqueados": 0},
+        "consumo": {"tokens": 0},
+        "validacion_ia": decision,
+    })
+    asyncio.run(store.put_project(deepcopy(p)))
+
+    fresh_view = main.ver(p["id"])
+    assert fresh_view["revalidacion_selectiva_disponible"] is False
+    assert fresh_view["proteccion_reintento"] is False
+
+    # Un cambio de requisitos o política deja desactualizado el informe con contraste IA previo.
+    p["requisitos"]["criterios"].append("reservas")
+    asyncio.run(store.put_project(deepcopy(p)))
+    stale_view = main.ver(p["id"])
+    assert stale_view["revision_evidencias"]["estado"] == "desactualizada"
+    assert stale_view["proteccion_reintento"] is False
+    assert stale_view["revalidacion_selectiva_disponible"] is True
+
+    # Incluso con presupuesto IA agotado, la revalidación selectiva sin IA se acepta y conserva el contraste histórico.
+    tasks = BackgroundTasks()
+    with patch.object(main, "_dueno_orquestacion", return_value=None):
+        resp = asyncio.run(main.reintentar_proteccion(p["id"], None, tasks, repetir=False))
+    assert resp == {"ok": True, "validacion_solo": False}
+
+    en_curso = store.get_project(p["id"])
+    assert en_curso["revision_evidencias"]["tipo"] == "reanudacion_selectiva_sin_ia"
+    assert en_curso["revision_evidencias"]["validacion_ia_historica"] == decision
+    assert len(en_curso["revision_evidencias_historicas"]) == 1
+
+    # Si esa reanudación se interrumpe antes de cerrar, sigue disponible y no duplica el archivo histórico al reintentar.
+    en_curso["status"] = "esperando_aprobacion"
+    en_curso["etapa_orquestacion"] = None
+    en_curso["revision_evidencias"]["estado"] = "interrumpida"
+    asyncio.run(store.put_project(deepcopy(en_curso)))
+
+    interrupted_view = main.ver(p["id"])
+    assert interrupted_view["revalidacion_selectiva_disponible"] is True
+
+    tasks2 = BackgroundTasks()
+    with patch.object(main, "_dueno_orquestacion", return_value=None):
+        resp2 = asyncio.run(main.reintentar_proteccion(p["id"], None, tasks2, repetir=False))
+    assert resp2 == {"ok": True, "validacion_solo": False}
+    retried = store.get_project(p["id"])
+    assert retried["revision_evidencias"]["validacion_ia_historica"] == decision
+    assert len(retried["revision_evidencias_historicas"]) == 1

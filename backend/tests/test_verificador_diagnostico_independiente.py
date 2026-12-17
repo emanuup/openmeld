@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory(prefix="om-diagnostico-") as temp:
         state["commits"][f["repo"]]=sha
     state.update(finalizada=True,motivo="Alternativas parciales; ninguna priorizada.")
     scans=[]
-    async def scan(data,progreso=None):
+    async def scan(data,progreso=None,**_kwargs):
         name=data.decode().split("/")[-1]
         scans.append(name)
         tests=[]
@@ -143,10 +143,26 @@ with tempfile.TemporaryDirectory(prefix="om-diagnostico-") as temp:
             retry.assert_not_awaited()
         revision["informe"]["validacion_ia"]={"estado":"completada","decision":"revisar","motivo":"El informe histórico requiere revisión.","fuentes":[]}
         asyncio.run(store.update("fixture-diagnostico",status="esperando_aprobacion",revision_evidencias=revision,proteccion_reintento=True))
+        validado_vencido=client.get(path).json()
+        assert validado_vencido["revision_evidencias"]["estado"]=="desactualizada"
+        assert validado_vencido["revision_evidencias"]["informe"]["validacion_ia"]["motivo"]
+        assert validado_vencido["proteccion_reintento"] is False
+        assert validado_vencido["proteccion_repetible"] is False
+        assert validado_vencido["revalidacion_selectiva_disponible"] is True
+        with patch.object(orquestador,"validar_informe_guardado",AsyncMock()) as validar, \
+             patch.object(orquestador,"reintentar_proteccion",AsyncMock()) as retry:
+            resp=client.post(path+"/protection/retry",headers={"X-Sesion":sid})
+            assert resp.status_code==200 and resp.json()=={"ok":True,"validacion_solo":False}
+            retry.assert_awaited_once_with("fixture-diagnostico")
+            validar.assert_not_awaited()
+        revision["completada_en"]=audit.datetime.now(audit.timezone.utc).isoformat()
+        revision["huella"]=audit.huella_revision(store.get_project("fixture-diagnostico"))
+        asyncio.run(store.update("fixture-diagnostico",status="esperando_aprobacion",etapa_orquestacion=None,revision_evidencias=revision,proteccion_reintento=False))
         validado=client.get(path).json()
-        assert validado["revision_evidencias"]["informe"]["validacion_ia"]["motivo"]
+        assert validado["revision_evidencias"]["estado"]=="completada"
         assert validado["proteccion_reintento"] is False
         assert validado["proteccion_repetible"] is False
+        assert validado["revalidacion_selectiva_disponible"] is False
         with patch.object(orquestador,"reintentar_proteccion",AsyncMock()) as retry:
             assert client.post(path+"/protection/retry",headers={"X-Sesion":sid}).status_code==409
             retry.assert_not_awaited()

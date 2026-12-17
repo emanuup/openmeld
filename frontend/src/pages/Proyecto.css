@@ -622,8 +622,10 @@
   min-height:36px; justify-self:start; cursor:pointer;
 }
 .om-pendientes-ia { display:grid; gap:10px; }
-.om-contraste:has(>details:first-child) { display:flex; flex-wrap:wrap; gap:4px 18px; }
-.om-contraste:has(>details:first-child) details[open] { flex-basis:100%; }
+.om-contraste:has(>details:first-child) { display:flex; flex-wrap:wrap; gap:6px 18px; }
+.om-contraste:has(>details:first-child) details[open],
+.om-contraste:has(>details:first-child) > :not(details) { flex-basis:100%; }
+.om-contraste-aviso { margin:0; }
 .om-destino-seleccion { min-width:0; }
 .om-seleccion-actual {
   display:grid; gap:12px; grid-template-columns:minmax(0,1fr); padding:16px;

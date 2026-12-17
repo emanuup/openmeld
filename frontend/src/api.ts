@@ -159,6 +159,7 @@ export interface Proyecto {
   requisitos_confirmados?:boolean;
   proteccion_reintento?:boolean;
   proteccion_repetible?:boolean;
+  revalidacion_selectiva_disponible?:boolean;
   dictamen_evidencias?:{estado:string;origen:string;mensaje:string;total:number;calificados:number;sin_calificar:number;concluyentes:number;pendientes:number;bloqueados:number;vigentes:number;por_contrastar:number;cobertura_por_control?:Record<string,{total:number;vigente:number;pendiente:number;vencido:number;bloqueado:number;no_ejecutado:number}>};
   revision_evidencias?:RevisionEvidencias|null;
   investigacion_reintento?:boolean;

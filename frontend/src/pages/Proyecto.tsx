@@ -49,15 +49,32 @@ function resumenProteccion(eventos:EventoAgente[], proyecto:P|null):ProteccionRe
     if(e.agente==="Evaluador" && e.estado==="trabajando")reevaluando=true;
     const resumen=e.datos?.proteccion as ProteccionResumen|undefined;
     if(e.agente!=="Protección" || !resumen)continue;
-    if(!reevaluando)return resumen;
     // Un reintento fallido puede dejar intacto el catálogo anterior.
-    if(proyecto?.status!=="esperando_aprobacion" && proyecto?.etapa_orquestacion!=="recomendacion")return undefined;
-    const actuales=new Map(proyecto.candidatos?.map(c=>[c.repo,c]));
-    if(resumen.estado!=="finalizada" || resumen.total!==actuales.size)return undefined;
-    return resumen.repositorios.every(r=>{
+    if(reevaluando && proyecto?.status!=="esperando_aprobacion" && proyecto?.etapa_orquestacion!=="recomendacion")return undefined;
+    if(resumen.estado!=="finalizada" || !proyecto?.candidatos?.length)return reevaluando ? undefined : resumen;
+    const actuales=new Map(proyecto.candidatos.map(c=>[c.repo,c]));
+    if(reevaluando && resumen.total!==actuales.size)return undefined;
+    const mismoCommit=resumen.repositorios.every(r=>{
       const c=actuales.get(r.repo);
-      return c && c.commit===r.commit && c.seguridad?.estado===r.estado;
-    }) ? resumen : undefined;
+      return reevaluando ? Boolean(c && c.commit===r.commit) : (!c || !c.commit || !r.commit || c.commit===r.commit);
+    });
+    if(!mismoCommit)return undefined;
+    return {
+      ...resumen,
+      repositorios:resumen.repositorios.map(r=>{
+        const seg=actuales.get(r.repo)?.seguridad;
+        if(!seg?.estado)return r;
+        const pruebas=seg.pruebas??[];
+        return {
+          ...r,
+          estado:seg.estado,
+          controles:pruebas.length ? r.controles.map(ctrl=>{
+            const p=pruebas.find(x=>x.nombre===ctrl.nombre);
+            return p ? {...ctrl,estado:p.estado,detalle:p.detalle} : ctrl;
+          }) : r.controles,
+        };
+      }),
+    };
   }
 }
 
@@ -345,23 +362,29 @@ export default function Proyecto() {
               <ProteccionPanel resumen={proteccion} compacto>
                 <section className="om-contraste" aria-label="Informe de revisión de evidencias">
                   {contraste ? <details>
-                    <summary>{contraste.estado==="historica"?"La IA pidi\u00f3 revisar estos puntos (contraste hist\u00f3rico)":contraste.estado==="error"?"La IA no pudo validar el informe":contraste.estado==="en_curso"?"Validando el informe?":contraste.decision==="continuar"?"La IA coincide con el informe":"La IA pide revisar estos puntos"}</summary>
+                    <summary>{contraste.estado==="historica"?"La IA pidi\u00f3 revisar estos puntos (contraste hist\u00f3rico)":contraste.estado==="error"?"La IA no pudo validar el informe":contraste.estado==="en_curso"?"Validando el informe\u2026":contraste.decision==="continuar"?"La IA coincide con el informe":"La IA pide revisar estos puntos"}</summary>
                     <p>{contraste.motivo}</p>
                     {contraste.estado==="historica"&&<p>Este dictamen pertenece al informe anterior. No se repiti\u00f3 la llamada de IA y no constituye una aprobaci\u00f3n de la revisi\u00f3n actual.</p>}
                     {!!contraste.fuentes.length&&<p>{contraste.fuentes.join(" · ")}</p>}
                   </details>:proyecto.proteccion_reintento&&<div className="om-contraste-accion">
-                    <button type="button" className={buttonVariants({variant:"outline"})} disabled={reintentando||operandoEleccion||proyecto.uso.agotado} onClick={()=>void reintentar()}>
-                      <Sparkles size={16} aria-hidden="true"/>{reintentando?"Validando…":"Validar informe con IA"}
+                    <button type="button" className={buttonVariants({variant:"outline"})} disabled={reintentando||operandoEleccion||(revisionEvidencias?.estado!=="interrumpida"&&proyecto.uso.agotado)} onClick={()=>void reintentar()}>
+                      {revisionEvidencias?.estado==="interrumpida"?<><ShieldCheck size={16} aria-hidden="true"/>{reintentando?"Retomando…":"Retomar revisión técnica"}</>:<><Sparkles size={16} aria-hidden="true"/>{reintentando?"Validando…":"Validar informe con IA"}</>}
                     </button>
-                    <p>{proyecto.uso.agotado?"Ajusta el presupuesto de IA para validar.":revisionEvidencias?.estado==="interrumpida"?"Retoma la revisión pendiente antes del contraste.":"Opcional. La IA comprueba el informe una sola vez e indica qué corregir. Consume tokens."}</p>
+                    <p>{revisionEvidencias?.estado==="interrumpida"?"Continúa desde los controles ya guardados sin consumir tokens de IA.":proyecto.uso.agotado?"Ajusta el presupuesto de IA para validar.":"Opcional. La IA comprueba el informe una sola vez e indica qué corregir. Consume tokens."}</p>
                   </div>}
-                  {revisionEvidencias?.estado==="desactualizada"&&<p>Informe anterior. Cambiaron los datos o venció la revisión.</p>}
                   {informeRevision&&<details>
                     <summary>Informe del Verificador</summary>
                     <strong>{informeRevision.veredicto}</strong>
                     <p>{informeRevision.conclusion}</p>
                     {revisionEvidencias?.tipo!=="historico"&&<p>{informeRevision.consumo.tokens.toLocaleString("es-CO")} tokens en esta revisión</p>}
                   </details>}
+                  {revisionEvidencias?.estado==="desactualizada"&&<p className="om-contraste-aviso">Informe anterior. Cambiaron los datos o venció la revisión.</p>}
+                  {proyecto.revalidacion_selectiva_disponible&&<div className="om-contraste-accion">
+                    <button type="button" className={buttonVariants({variant:"outline"})} disabled={reintentando||operandoEleccion} onClick={()=>void reintentar()}>
+                      <ShieldCheck size={16} aria-hidden="true"/>{reintentando?"Actualizando…":"Actualizar revisión técnica"}
+                    </button>
+                    <p>Revalida solo los controles pendientes o vencidos y conserva el contraste histórico sin consumir tokens de IA.</p>
+                  </div>}
                 </section>
               </ProteccionPanel>
 
@@ -858,7 +881,7 @@ function CoberturaCatalogo({eventos,proyecto,resumen,cierreEtapasEliges=false,re
   const procesados=concluyentesRonda+pendientesRonda;
   const actual=filas.find(r=>r.estado==="analizando");
   function fila(nombre:string,n:number,detalle:string){
-    // El cierre del proceso y la cobertura son m?tricas distintas: nunca inflar la barra.
+    // El cierre del proceso y la cobertura son métricas distintas: nunca inflar la barra.
     const etapaCerrada=revalidacionTecnicaFinalizada;
     const pct=total ? Math.min(100,Math.round(100*n/total)) : 0;
     const estadoEtapa=etapaCerrada?"COMPLETADA · ":"";
@@ -989,6 +1012,8 @@ function Eleccion({ panel, proyecto, alElegir, alAlternativas, buscando, alOcupa
   const inactivos=guardados.filter(repo=>!seleccion.includes(repo));
   const seleccionValida=seleccion.length>0&&!inactivos.length;
   const recomendados=filas.filter(x=>x.aporte).length;
+  const puedeCalificarPendientes=pendientes.size>0&&Boolean(proyecto.ampliacion_disponible)&&!proyecto.uso.agotado;
+  const puedeCompararIA=!puedeCalificarPendientes&&Boolean(proyecto.puede_generar_recomendacion)&&!proyecto.uso.agotado;
 
   async function guardar(repos:string[]) {
     setEnviando("seleccion");setError("");
@@ -1005,6 +1030,15 @@ function Eleccion({ panel, proyecto, alElegir, alAlternativas, buscando, alOcupa
     setEnviando("calificar");setError("");
     try{
       await api.calificarPendientes(proyecto.id);
+      alElegir();
+    }catch(e){setError((e as Error).message);}
+    finally{setEnviando("");}
+  }
+  async function compararConIA(){
+    if(ocupado||!proyecto.puede_generar_recomendacion)return;
+    setEnviando("recomendar");setError("");
+    try{
+      await api.recomendar(proyecto.id,true);
       alElegir();
     }catch(e){setError((e as Error).message);}
     finally{setEnviando("");}
@@ -1030,7 +1064,7 @@ function Eleccion({ panel, proyecto, alElegir, alAlternativas, buscando, alOcupa
           {recomendacion?.estado==="desactualizada"&&<p>Cambiaron los datos. La recomendación anterior ya no se aplica.</p>}
         </header>
         {panel&&createPortal(
-          <section className="om-seleccion-actual" aria-label="Tu selección" data-abierta={listaAbierta} data-vacia={!seleccion.length&&!error&&!inactivos.length}>
+          <section className="om-seleccion-actual" aria-label="Tu selección" data-abierta={listaAbierta} data-vacia={!seleccion.length&&!error&&!inactivos.length&&!puedeCalificarPendientes&&!puedeCompararIA}>
             <h2>Tu selección ({seleccion.length})</h2>
             <button type="button" className="om-ver-seleccion" aria-expanded={listaAbierta} aria-controls="om-elegidos" onClick={()=>setListaAbierta(!listaAbierta)}>
               Tu selección ({seleccion.length}) <ChevronDown size={18} aria-hidden="true"/>
@@ -1055,11 +1089,17 @@ function Eleccion({ panel, proyecto, alElegir, alAlternativas, buscando, alOcupa
             {inactivos.length>0?<button className="om-btn-suave" type="button" disabled={ocupado} onClick={()=>void guardar(seleccion)}>Quitar fuentes no disponibles</button>:seleccion.length>0&&<button type="button" className="om-ir-plan" disabled={ocupado||!seleccionValida} onClick={()=>void continuar()}>
               {enviando==="continuar"?"Abriendo Orquestación…":"Continuar a Orquestación"} <ArrowRight size={18} aria-hidden="true"/>
             </button>}
-            {pendientes.size>0&&proyecto.ampliacion_disponible&&!proyecto.uso.agotado&&<div className="om-pendientes-ia">
+            {puedeCalificarPendientes&&<div className="om-pendientes-ia">
               <button type="button" className="om-btn-suave" disabled={ocupado} onClick={()=>void calificarPendientes()}>
                 {enviando==="calificar"?"Calificando…":"Calificar "+pendientes.size+(pendientes.size===1?" pendiente":" pendientes")+" con IA"}
               </button>
-              <p>Opcional. Usa tokens y puede actualizar la recomendación.</p>
+              <p>Opcional. Califica las fuentes verificadas sin nota y puede actualizar la recomendación.</p>
+            </div>}
+            {puedeCompararIA&&<div className="om-pendientes-ia">
+              <button type="button" className="om-btn-suave" disabled={ocupado} onClick={()=>void compararConIA()}>
+                {enviando==="recomendar"?"Comparando…":recomendacion?.estado==="desactualizada"||recomendacion?.estado==="error"?"Volver a comparar con IA":"Comparar repositorios con IA"}
+              </button>
+              <p>Opcional. Usa tokens para proponer una base y complementos con las evidencias actuales.</p>
             </div>}
           </section>,panel)}
         {todos.length>0&&<ul className="om-r-cartas" aria-label="Repositorios">
