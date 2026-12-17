@@ -74,11 +74,37 @@ def load() -> None:
     # In-memory schema migration: preserve recorded usage, remove historical
     # mandatory ceilings. Persist on the next normal project write.
     from .ia import normalizar_uso
+    migrados = []
+    from .agentes.evaluador import reconciliar_proyecto_politica
     for p in _db["projects"].values():
         if isinstance(p.get("uso"),dict):normalizar_uso(p["uso"])
+        if (p.get("status") in ("esperando_aprobacion", "orquestacion")
+                and not (p.get("plan_integracion") or {}).get("aprobado")):
+            if reconciliar_proyecto_politica(p):
+                migrados.append(p)
         # Historical blocking results remain historical; offer a fresh stage-4 review.
-        if p.get("status")=="esperando_aprobacion" and p.get("proteccion_fuentes") and not (p.get("plan_integracion") or {}).get("aprobado") and any(r.get("nombre")=="GuardDog" and r.get("estado")=="bloqueado" for c in p.get("candidatos",[]) for r in (c.get("seguridad") or {}).get("pruebas",[])):
+        if p.get("status")=="esperando_aprobacion" and p.get("proteccion_fuentes") and not (p.get("plan_integracion") or {}).get("aprobado") and (p.get("revision_evidencias") or {}).get("estado") != "completada" and any(r.get("nombre")=="GuardDog" and r.get("estado")=="bloqueado" for c in p.get("candidatos",[]) for r in (c.get("seguridad") or {}).get("pruebas",[])):
             p["proteccion_reintento"]=True
+    if migrados:
+        if not usa_supabase():
+            _save()
+        else:
+            # Startup runs outside an event loop; persist only migrated project
+            # documents synchronously, using the same public projection as _copiar.
+            for project in migrados:
+                doc = _documento_publico(project)
+                fila = {"id": project["id"], "descripcion": project.get("descripcion", ""),
+                        "categoria": project.get("categoria"), "status": project.get("status", "trabajando"),
+                        "error": project.get("error"), "uso_tokens": project.get("uso") or {},
+                        "documento": doc}
+                try:
+                    r = httpx.post(f"{SUPABASE_URL}/rest/v1/projects", json=fila,
+                                   headers=_cabeceras({"Prefer": "resolution=merge-duplicates,return=minimal",
+                                                      "Content-Type": "application/json"}), timeout=20)
+                    r.raise_for_status()
+                except httpx.HTTPError as exc:
+                    log.warning("No se pudo persistir la politica migrada en Supabase para %s: %s",
+                                project.get("id"), exc)
 
 
 def _save() -> None:
@@ -126,6 +152,8 @@ def _documento_publico(project: dict) -> dict:
     doc.pop("estado_calificacion",None)
     doc.pop("estado_planificacion",None)
     doc.pop("estado_edicion",None)
+    doc.pop("auditoria_fuentes",None) # Local scanner checkpoint, not a public document.
+    doc.pop("evaluaciones_piezas",None) # Private source fragments and evaluation checkpoints.
     return doc
 
 

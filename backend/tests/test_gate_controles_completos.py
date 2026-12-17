@@ -16,6 +16,9 @@ for manifest in ("Manifiesto npm", "Manifiesto de fuente"):
         assert preflight.estado_controles(partial) == "pendiente", (
             "Missing mandatory evidence", controls[i]["nombre"])
     assert preflight.estado_controles(controls + [ok("Antivirus")]) == "pendiente"
+    antivirus_aviso = [dict(x) for x in controls]
+    next(x for x in antivirus_aviso if x["nombre"] == "Antivirus")["estado"] = "aviso"
+    assert preflight.estado_controles(antivirus_aviso) == "con_avisos"
     assert preflight.estado_controles(controls + [
         {"nombre": "GuardDog", "estado": "aviso"}]) == "con_avisos"
     assert preflight.estado_controles(controls + [

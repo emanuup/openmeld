@@ -257,8 +257,12 @@ async def proponer(requisitos, evidencia, ajuste="", *, fuentes, estado=None, pr
     with tempfile.TemporaryDirectory(prefix="openmeld-plan-lectura-") as tmp:
         raices, archivos = {}, {}
         for i,c in enumerate(evidencia):
-            if not preflight.apta(c["seguridad"]["estado"]):
-                raise ValueError("Fuente no aprobada para planificacion.")
+            # Planning is static analysis, not authorization to execute or reuse.
+            # Secondary findings and incomplete scans remain visible as plan blockers,
+            # but must not prevent studying a selected source.
+            bloqueo = preflight.bloqueo_seleccion(c)
+            if bloqueo:
+                raise ValueError(f"Fuente bloqueada para selección: {bloqueo}")
             raiz = Path(tmp)/str(i)
             archivo=fuentes(c)
             if trasplante and hashlib.sha256(archivo).hexdigest()!=c["sha256"]:

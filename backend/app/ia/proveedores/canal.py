@@ -53,8 +53,12 @@ def actual(proveedor,sid,modelo,exe=None):
 
 async def confirmar(proveedor,sid,modelo,exe=None):
     t=actual(proveedor,sid,modelo,exe)
-    if t and await proveedor.revision_conexion(sid)!=t.revision:
-        raise PermissionError("Cambio la autorizacion del turno.")
+    if t:
+        rev=await proveedor.revision_conexion(sid)
+        if rev is None:
+            rev=await proveedor.revision_conexion(sid)
+        if rev!=t.revision:
+            raise PermissionError("Cambio la autorizacion del turno.")
     if t:actual(proveedor,sid,modelo,exe)
     return t
 

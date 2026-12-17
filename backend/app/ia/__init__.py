@@ -268,12 +268,22 @@ async def _estructurado(c,tarea,system,prompt,schema,max_tokens):
                 revision = c.get("revision")
                 if not revision:
                     raise ValueError("Autorización sin vínculo")
-                await modelos_disponibles.validar(c["sesion"],c["proveedor"],modelo,revision_esperada=revision)
-                if await prov.revision_conexion(c["sesion"]) != revision:
+                try:
+                    await modelos_disponibles.validar(c["sesion"],c["proveedor"],modelo,revision_esperada=revision)
+                except ValueError:
+                    await asyncio.sleep(1)
+                    await modelos_disponibles.validar(c["sesion"],c["proveedor"],modelo,revision_esperada=revision)
+                rev_actual = await prov.revision_conexion(c["sesion"])
+                if rev_actual is None:
+                    await asyncio.sleep(1)
+                    rev_actual = await prov.revision_conexion(c["sesion"])
+                if rev_actual != revision:
                     raise ValueError("Autorización distinta")
                 if huella_binario(c["proveedor"])!=firma:
                     raise PermissionError("Cambio el ejecutable durante la validacion.")
-        except Exception:
+        except Exception as exc:
+            import logging
+            logging.getLogger(__name__).warning("validacion_modelo_identidad fallo: %s", type(exc).__name__)
             raise IAConexionInterrumpida("No se pudo confirmar el modelo CLI elegido. Actualiza el catálogo y revisa la conexión.") from None
         try:
             with telemetria.medir("adaptador"), canal.validado(prov,c["sesion"],modelo,revision,firma):

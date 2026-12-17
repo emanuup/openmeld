@@ -100,6 +100,8 @@ with tempfile.TemporaryDirectory(prefix="openmeld-delivery-fixture-") as tmp:
         with patch.object(preflight,"archivo",new=AsyncMock(return_value=seg)),patch.object(preflight,"revisar",new=AsyncMock(return_value=seg)),patch.object(preflight,"antivirus",new=AsyncMock(return_value={"estado":"ok","detalle":"scanner fixture"})),patch.object(ia,"estructurado",side_effect=structured):
             await o.construir(pid,"fixture/base","http://127.0.0.1:8000")
         p=store.get_project(pid)
+        print("BUILD DEBUG:",p.get("error"),"ACEPTACION:",p.get("aceptacion"),"EVENTOS:",(p.get("events") or [])[-12:],flush=True)
+
         assert p["status"]=="listo",p.get("error")
         assert p["resultado_funcional"]=="verificado",p.get("aceptacion")
         assert all(r["estado"]=="verificada" for r in p["aceptacion"])

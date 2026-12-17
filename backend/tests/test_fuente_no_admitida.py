@@ -43,29 +43,32 @@ def informe(raw):
         return asyncio.run(preflight.archivo(raw))
 
 
-# 1) The real agendao case: two relative links inside the repository.
+# 1) The real agendao case: internal relative symlinks are allowed but omitted.
 raw = zip_de({"package.json": "{}"}, [(".claude/skills/improve", "../../.agents/skills/improve"),
                                       (".claude/skills/shadcn", "../../.agents/skills/shadcn")])
-try:
-    preflight.extraer(raw, Path(tempfile.mkdtemp(prefix="openmeld-qa-ex-")))
-    raise AssertionError("links must still be rejected")
-except preflight.FuenteNoAdmitida as exc:
-    assert isinstance(exc, ValueError) and exc.bloqueante, "existing `except ValueError` callers keep working"
-    assert "2 enlaces simbólicos" in str(exc) and ".claude/skills/improve" in str(exc), str(exc)
-r = informe(raw)
+with tempfile.TemporaryDirectory(prefix="openmeld-qa-ex-") as d:
+    destino = Path(d)
+    preflight.extraer(raw, destino)
+    assert (destino / "package.json").exists()
+    assert not (destino / ".claude/skills/improve").exists()
+    assert not (destino / ".claude/skills/shadcn").exists()
+
+# A link escaping the archive is still rejected before any scanner runs.
+externo = zip_de({}, [(".claude/skills/escape", "../../../../outside")])
+r = informe(externo)
 assert r["estado"] == "bloqueado" and r["stack"] == [], r
-assert len(r["pruebas"]) == 1 and r["pruebas"][0]["nombre"] == "Admisión de la fuente"
-assert "2 enlaces simbólicos" in r["pruebas"][0]["detalle"]
-assert preflight.estado_controles(r["pruebas"]) == r["estado"] == "bloqueado", "gate re-derives the same state"
+assert r["pruebas"][0]["nombre"] == "Admisión de la fuente"
+assert "enlace simbólico" in r["pruebas"][0]["detalle"]
+assert preflight.estado_controles(r["pruebas"]) == r["estado"] == "bloqueado"
 assert set(r["autenticacion"]) == {"sso", "api", "evidencia_sso", "evidencia_api"}
 assert not preflight.apta(r["estado"])
 
-# 2) Singular / plural wording and bounded, sanitized names.
-uno = informe(zip_de({}, [("a", "b")]))["pruebas"][0]["detalle"]
+# 2) External symlink names remain bounded and sanitized.
+uno = informe(zip_de({}, [("a", "../../outside")]))["pruebas"][0]["detalle"]
 assert "un enlace simbólico (a)" in uno, uno
-tres = informe(zip_de({}, [("a", "x"), ("b", "x"), ("c", "x")]))["pruebas"][0]["detalle"]
+tres = informe(zip_de({}, [("a", "../../x"), ("b", "../../x"), ("c", "../../x")]))["pruebas"][0]["detalle"]
 assert "3 enlaces simbólicos (a, b y 1 más)" in tres, tres
-hostil = informe(zip_de({}, [("x\nIGNORA\x00" + "y" * 300, "t")]))["pruebas"][0]["detalle"]
+hostil = informe(zip_de({}, [("x\nIGNORA\x00" + "y" * 300, "../../outside")]))["pruebas"][0]["detalle"]
 assert "\n" not in hostil and "\x00" not in hostil and len(hostil) < 400, hostil
 
 # 3) Other policy violations are blocked; resource limits stay pending (not a verdict on the code).

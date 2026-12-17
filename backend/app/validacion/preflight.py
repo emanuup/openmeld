@@ -14,12 +14,15 @@ import shutil
 import stat
 import tempfile
 import zipfile
+import unicodedata
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
 from . import sandbox, cadena_suministro
 
 MAX_UNPACKED = 250 * 1024 * 1024
+VERSION_POLITICA_SELECCION = 3
+
 MAX_FILES = 12000
 MAX_FILE = 25 * 1024 * 1024
 
@@ -45,6 +48,95 @@ class FuenteNoAdmitida(ValueError):
         self.bloqueante = bloqueante
 
 
+
+def normalizar_texto(valor):
+    """Accent/encoding-tolerant comparison for persisted scanner labels and details."""
+    return unicodedata.normalize("NFKD", str(valor or "")).encode("ascii", "ignore").decode("ascii").casefold()
+
+
+def es_control_admision(nombre):
+    return normalizar_texto(nombre).startswith("admision")
+
+
+def bloqueo_seleccion(c):
+    """Única política de selección. No autoriza instalar, ejecutar ni copiar código."""
+    repo = c.get("repo") or ""
+    url = c.get("url") or f"https://github.com/{repo}"
+    if (not re.fullmatch(r"[\w.-]+/[\w.-]+", repo, re.ASCII)
+            or any(parte in (".", "..") for parte in repo.split("/"))
+            or url.rstrip("/").casefold() != f"https://github.com/{repo}".casefold()):
+        return "La identidad o dirección de la fuente no corresponde al repositorio declarado."
+
+    seg = c.get("seguridad") or {}
+    for prueba in seg.get("pruebas") or []:
+        if prueba.get("estado") != "bloqueado":
+            continue
+        nombre = prueba.get("nombre")
+        if nombre == "Antivirus" and prueba.get("amenaza_confirmada") is True:
+            return "El antivirus confirmó malware o un virus en esta fuente."
+        if nombre == "OpenSSF Malicious Packages":
+            confirmado = prueba.get("malware_confirmado") is True or bool(
+                re.search(r"\bMAL-\d{4}-\d+\b", normalizar_texto(prueba.get("detalle")), re.I)
+            )
+            if confirmado:
+                return "OpenSSF confirmó un paquete malicioso en esta fuente."
+        if es_control_admision(nombre) and prueba.get("enlace_externo"):
+            return "La fuente contiene un enlace simbólico que sale del repositorio."
+
+    destino = seg.get("destino_ui")
+    if destino == "externo" or (destino and destino != repo.casefold()):
+        return "La aplicación fuerza una redirección fuera del repositorio."
+    return None
+
+
+# Solo navegación forzada. Los enlaces, formularios y recursos externos normales
+# pueden ser legítimos y no impiden seleccionar la fuente.
+_NAVEGACION = re.compile(
+    r"""(?:(?:window\.|document\.)?location\.(?:replace|assign)\s*\(|"""
+    r"""(?:window\.|document\.)?location(?:\.href)?\s*=|"""
+    r"""(?:router|navigation)\.(?:push|replace)\s*\(|\bredirect\s*\()"""
+    r"""\s*["'`]\s*((?:https?:)?//[^"'\s`<>]+)""", re.I)
+_META = re.compile(r"<meta\b[^>]*>", re.I)
+_META_REFRESH = re.compile(r"\bhttp-equiv\s*=\s*['\"]?refresh['\"]?", re.I)
+_META_URL = re.compile(r"\burl\s*=\s*['\"]?([^;\s'\">]+)", re.I)
+
+
+def destino_ui(raiz):
+    destino = None
+    for archivo in raiz.rglob("*"):
+        if archivo.suffix.lower() not in {".html",".htm",".jsx",".tsx",".js",".ts",".vue",".svelte",".astro"}:
+            continue
+        if archivo.is_symlink() or not archivo.is_file() or archivo.stat().st_size > MAX_FILE:
+            continue
+        texto = archivo.read_text("utf-8", errors="replace")
+        urls = [m[1] for m in _NAVEGACION.finditer(texto)]
+        for tag in _META.findall(texto):
+            if _META_REFRESH.search(tag):
+                m = _META_URL.search(tag)
+                if m:
+                    urls.append(m[1])
+        for url in urls:
+            if "$" in url:
+                continue
+            gh = re.fullmatch(r"(?:https:)?//github\.com/([\w.-]+/[\w.-]+)(?:[/?#].*)?",url,re.I|re.ASCII)
+            if not gh or (destino and destino != gh[1].casefold()):
+                return "externo"
+            destino = gh[1].casefold()
+    return destino
+
+def _sale_del_zip(z, entrada):
+    # Examinar solo el destino textual, sin materializar ni seguir el enlace.
+    with z.open(entrada) as f:
+        destino=f.read(4096).decode("utf-8",errors="replace").replace("\\","/")
+    if destino.startswith("/") or re.match(r"^[a-z]+:",destino,re.I):
+        return True
+    nivel=len(PurePosixPath(entrada.filename).parts)-2
+    for parte in PurePosixPath(destino).parts:
+        nivel += -1 if parte==".." else 1
+        if nivel<0:
+            return True
+    return False
+
 def _nombre_visible(ruta, maximo=80):
     """Repository-controlled name made safe and short for display."""
     limpio = re.sub(r"[^\w./@+ -]", "?", str(ruta))
@@ -66,7 +158,10 @@ def _mensaje_enlaces(nombres):
 def _informe_no_admitida(exc):
     """An explicit verdict for a source that cannot enter review, instead of an exception."""
     estado = "bloqueado" if exc.bloqueante else "pendiente"
-    return {"estado": estado, "pruebas": [_prueba("Admisión de la fuente", estado, str(exc))],
+    prueba = _prueba("Admisión de la fuente", estado, str(exc))
+    if getattr(exc, "enlace_externo", False):
+        prueba["enlace_externo"]=True
+    return {"estado": estado, "pruebas": [prueba],
             "autenticacion": {"sso": "pendiente", "api": "pendiente", "evidencia_sso": [], "evidencia_api": []},
             "stack": []}
 
@@ -83,9 +178,13 @@ def extraer(zip_bytes: bytes, destino: Path) -> None:
         entries = z.infolist()
         if len(entries) > MAX_FILES:
             raise FuenteNoAdmitida("Demasiados archivos en el repositorio para revisarlo.", bloqueante=False)
-        enlaces = [i.filename for i in entries if stat.S_ISLNK(i.external_attr >> 16)]
-        if enlaces:
-            raise FuenteNoAdmitida(_mensaje_enlaces(enlaces))
+        enlaces = [i for i in entries if stat.S_ISLNK(i.external_attr >> 16)]
+        externos = [i for i in enlaces if _sale_del_zip(z, i)]
+        if externos:
+            exc = FuenteNoAdmitida(_mensaje_enlaces([i.filename for i in externos]))
+            exc.enlace_externo = True
+            raise exc
+        # Internal symlinks are deliberately omitted; their targets are never followed.
         root = None
         for info in entries:
             raw = info.filename
@@ -100,7 +199,7 @@ def extraer(zip_bytes: bytes, destino: Path) -> None:
             if parts[0] != root:
                 raise FuenteNoAdmitida("Archivo sin una raíz común.")
             if stat.S_ISLNK(info.external_attr >> 16):
-                raise FuenteNoAdmitida("Enlaces simbólicos no admitidos.")
+                continue
             if info.is_dir():
                 continue
             if len(parts) < 2 or any(p.casefold() in (".git", "node_modules") for p in parts[1:]):
@@ -286,6 +385,12 @@ def _ids_hallazgos(valores, patron):
     return " Identificadores: " + ", ".join(visibles) + (f" (+{len(ids)-len(visibles)} más)." if len(ids)>len(visibles) else ".")
 
 
+def _antivirus_malware_confirmado(nombres):
+    """Only explicit malware/virus families block; PUA/adware/riskware stay advisory."""
+    patron = re.compile(r"(?i)(?:^|[.:/_-])(virus|trojan|worm|backdoor|ransom(?:ware)?|rootkit|botnet|dropper|spyware|keylogger|stealer|malware|cryptominer|exploit)(?:[.:/_-]|$)")
+    return any(isinstance(n, str) and patron.search(n) for n in nombres)
+
+
 async def antivirus(repo: Path, cwd: Path):
     if exe := _defender():
         code, out = await _run(exe, ["-Scan","-ScanType","3","-File",str(repo),"-DisableRemediation"], cwd, 90)
@@ -294,8 +399,14 @@ async def antivirus(repo: Path, cwd: Path):
         if code == 2:
             nombres = re.findall(r"(?im)^\s*(?:Threat|Amenaza)\s*:\s*([^\r\n]+?)\s*$", out)
             ids = _ids_hallazgos(nombres, r"(?i)(?:Trojan|Virus|Worm|Backdoor|Exploit|Ransom|HackTool|PUA|Adware|Spyware|Behavior|VirTool|Program|SoftwareBundler|BrowserModifier|Misleading|PWS|MonitoringTool|Riskware|Tool):[A-Za-z0-9][A-Za-z0-9./_!+-]{0,100}")
-            return _prueba("Antivirus", "bloqueado", "Defender: " + ("amenaza reportada por el antivirus." + ids if ids else "resultado de detección o error; nombre de amenaza no verificable."))
-        return _prueba("Antivirus", "pendiente", "Defender: análisis no concluyente; no autoriza la instalación.")
+            if nombres and _antivirus_malware_confirmado(nombres):
+                prueba = _prueba("Antivirus", "bloqueado", "Defender: malware/virus confirmado por el antivirus." + ids)
+                prueba["amenaza_confirmada"] = True
+                return prueba
+            if nombres:
+                return _prueba("Antivirus", "aviso", "Defender: detecci?n no clasificada como malware confirmado (p. ej., PUA/adware); requiere revisi?n." + ids)
+            return _prueba("Antivirus", "pendiente", "Defender: resultado de detecci?n o error; nombre de amenaza no verificable.")
+        return _prueba("Antivirus", "pendiente", "Defender: an?lisis no concluyente; no autoriza la instalaci?n.")
     if exe := shutil.which("clamscan"):
         code, out = await _run(exe, ["--recursive","--infected",str(repo)], cwd, 120)
         if code == 0 and re.search(r"Scanned files:\s*[1-9]\d*", out):
@@ -303,8 +414,14 @@ async def antivirus(repo: Path, cwd: Path):
         if code == 1:
             nombres = re.findall(r"(?m): ([^\s:]+) FOUND\s*$", out)
             ids = _ids_hallazgos(nombres, r"(?:[A-Za-z0-9]+[.-]){1,8}[A-Za-z0-9_-]{1,80}")
-            return _prueba("Antivirus", "bloqueado", "ClamAV: amenaza reportada por el antivirus." + (ids or " Nombre de amenaza no verificable."))
-        return _prueba("Antivirus", "pendiente", "ClamAV: análisis no concluyente; no autoriza la instalación.")
+            if nombres and _antivirus_malware_confirmado(nombres):
+                prueba = _prueba("Antivirus", "bloqueado", "ClamAV: malware/virus confirmado por el antivirus." + ids)
+                prueba["amenaza_confirmada"] = True
+                return prueba
+            if nombres:
+                return _prueba("Antivirus", "aviso", "ClamAV: detecci?n no clasificada como malware confirmado (p. ej., PUA/adware); requiere revisi?n." + ids)
+            return _prueba("Antivirus", "pendiente", "ClamAV: c?digo de detecci?n sin nombre verificable; an?lisis no concluyente.")
+        return _prueba("Antivirus", "pendiente", "ClamAV: an?lisis no concluyente; no autoriza la instalaci?n.")
     return _prueba("Antivirus", "pendiente", "Defender o ClamAV no disponible.")
 
 
@@ -320,7 +437,7 @@ async def semgrep(repo: Path, cwd: Path):
             raise ValueError
         n = len(d["results"])
         ids = _ids_hallazgos((r.get("check_id") for r in d["results"]), r"[A-Za-z0-9][A-Za-z0-9_.-]{0,160}")
-        return _prueba("Semgrep", "bloqueado" if n else "ok", f"{n} hallazgos de código potencialmente inseguro; no equivalen a malware confirmado." + ids)
+        return _prueba("Semgrep", "aviso" if n else "ok", f"{n} hallazgos de código potencialmente inseguro; no equivalen a malware confirmado." + ids)
     except (ValueError, TypeError, AttributeError):
         return _prueba("Semgrep", "pendiente", "Análisis de código no concluyente.")
 
@@ -346,7 +463,7 @@ async def trivy(repo: Path, cwd: Path):
         detalle = (f"{len(graves)} vulnerabilidades altas/críticas, "
                    f"{len(vulnerabilidades)-len(graves)} de otras severidades y {len(secretos)} posibles secretos. "
                    "Los secretos no se muestran; estos hallazgos no confirman malware." + ids)
-        return _prueba("Trivy", "bloqueado" if graves or secretos else "ok", detalle)
+        return _prueba("Trivy", "aviso" if graves or secretos else "ok", detalle)
     except (ValueError, TypeError, AttributeError):
         return _prueba("Trivy", "pendiente", "No se pudo confirmar el análisis del lockfile y secretos.")
 
@@ -360,63 +477,79 @@ def apta(estado):
     return estado in ("sin_hallazgos","con_avisos")
 
 def estado_controles(comprobaciones):
-    # GuardDog is advisory only. Require one result for every mandatory
-    # control: a partial (or duplicate) successful response is not evidence.
+    # GuardDog is advisory only. Every mandatory control must report exactly once.
     if not isinstance(comprobaciones, list) or any(not isinstance(p, dict) for p in comprobaciones):
         return "pendiente"
     obligatorios = [p for p in comprobaciones if p.get("nombre") != "GuardDog"]
     if any(p.get("estado") == "bloqueado" for p in obligatorios):
         return "bloqueado"
-    nombres = ["Manifiesto" if p.get("nombre") in ("Manifiesto npm", "Manifiesto de fuente") else p.get("nombre") for p in obligatorios]
-    requeridos = {"Manifiesto", "Antivirus", "Semgrep", "Trivy", "OpenSSF Malicious Packages"}
-    if len(nombres) != len(requeridos) or set(nombres) != requeridos or any(p.get("estado") != "ok" for p in obligatorios):
+    requeridos = {nombre for id, nombre in CONTROLES if id != "guarddog"}
+    nombres = ["Manifiesto npm" if p.get("nombre") in ("Manifiesto", "Manifiesto de fuente") else p.get("nombre") for p in obligatorios]
+    permitidos_aviso = {"Antivirus", "Semgrep", "Trivy", "OpenSSF Malicious Packages"}
+    if (len(nombres) != len(requeridos) or set(nombres) != requeridos
+            or any(p.get("estado") not in (("ok", "aviso") if p.get("nombre") in permitidos_aviso else ("ok",)) for p in obligatorios)):
         return "pendiente"
-    return "con_avisos" if any(p.get("nombre") == "GuardDog" and p.get("estado") != "ok" for p in comprobaciones) else "sin_hallazgos"
-
-async def revisar(repo: Path, progreso=None, *, incluir_guarddog=True):
+    return "con_avisos" if any(p.get("estado") != "ok" for p in comprobaciones) else "sin_hallazgos"
+async def revisar(repo: Path, progreso=None, *, incluir_guarddog=True, controles_a_ejecutar=None, pruebas_previas=None):
+    """Run only invalid controls; cached individual results are merged read-only."""
     repo = repo.resolve()
     from . import fuentes_docker
+    ids={id for id,_ in CONTROLES}
+    seleccionados=set(controles_a_ejecutar) if controles_a_ejecutar is not None else set(ids)
+    previas=dict(pruebas_previas or {})
     if not (repo/"package.json").is_file() or any(p not in ("package.json","package-lock.json") for p in fuentes_docker.declaraciones(repo)):
-        return await fuentes_docker.revisar(repo,progreso,incluir_guarddog)
+        return await fuentes_docker.revisar(repo,progreso,incluir_guarddog,
+                                            controles_a_ejecutar=seleccionados,pruebas_previas=previas)
+
     async def publicar(id,estado,resultado=None):
         if progreso is not None:await progreso(id,estado,resultado)
-    await publicar("manifiesto","analizando")
-    comprobaciones = [manifiesto(repo)]
-    await publicar("manifiesto",comprobaciones[0]["estado"],comprobaciones[0])
-    auth = autenticacion(repo)
-    tecnologias = stack(repo)
-    if comprobaciones[0]["estado"] == "ok":
+    resultados={}
+    if "manifiesto" in seleccionados or "manifiesto" not in previas:
+        await publicar("manifiesto","analizando")
+        resultados["manifiesto"]=manifiesto(repo)
+        await publicar("manifiesto",resultados["manifiesto"]["estado"],resultados["manifiesto"])
+    else:
+        resultados["manifiesto"]=previas["manifiesto"]
+    auth=autenticacion(repo)
+    tecnologias=stack(repo)
+    if resultados["manifiesto"].get("estado")=="ok":
         with tempfile.TemporaryDirectory(prefix="openmeld-scan-") as d:
             async def ejecutar(id,func,nombre):
                 await publicar(id,"analizando")
                 try:
                     r=await func(repo,Path(d)) if id!="openssf" else await func(repo)
-                    if r.get("estado") not in (("ok","aviso","pendiente") if id=="guarddog" else ("ok","bloqueado","pendiente")):
-                        raise ValueError("Resultado no verificable")
+                    permitidos=("ok","aviso","pendiente") if id=="guarddog" else ("ok","aviso","bloqueado","pendiente") if id in ("semgrep","trivy") else ("ok","bloqueado","pendiente")
+                    if r.get("estado") not in permitidos:raise ValueError("Resultado no verificable")
                 except Exception as exc:
-                    # Fail closed, but keep the cause diagnosable: only the exception type is
-                    # stored (messages may carry paths); the traceback stays in the server log.
-                    logging.getLogger(__name__).warning("El control %s no devolvió un resultado verificable.", nombre, exc_info=True)
-                    r=_prueba(nombre,"pendiente",f"El control no pudo completar el análisis ({type(exc).__name__}).")
-                if r["estado"] == "pendiente":
-                    # Preserve the fail-closed verdict; retry transient scanner failures once.
+                    logging.getLogger(__name__).warning("El control %s no devolvi? un resultado verificable.",nombre,exc_info=True)
+                    r=_prueba(nombre,"pendiente",f"El control no pudo completar el an?lisis ({type(exc).__name__}).")
+                if r["estado"]=="pendiente":
                     try:
                         await asyncio.sleep(1)
                         nuevo=await func(repo,Path(d)) if id!="openssf" else await func(repo)
-                        if nuevo.get("estado") in (("ok","aviso","pendiente") if id=="guarddog" else ("ok","bloqueado","pendiente")):
-                            r=nuevo
-                    except Exception:
-                        pass
+                        if nuevo.get("estado") in permitidos:r=nuevo
+                    except Exception:pass
                 await publicar(id,r["estado"],r)
                 return r
-            funciones=(antivirus,semgrep,trivy,cadena_suministro.guarddog,cadena_suministro.openssf)
-            comprobaciones += await asyncio.gather(*(ejecutar(id,func,nombre) for (id,nombre),func in zip(CONTROLES[1:],funciones) if incluir_guarddog or id != "guarddog"))
-    estado = estado_controles(comprobaciones)
+            funciones={"antivirus":antivirus,"semgrep":semgrep,"trivy":trivy,
+                       "guarddog":cadena_suministro.guarddog,"openssf":cadena_suministro.openssf}
+            nombres={id:nombre for id,nombre in CONTROLES}
+            for id in ("antivirus","semgrep","trivy","guarddog","openssf"):
+                if id=="guarddog" and not incluir_guarddog:continue
+                if id not in seleccionados and id in previas:
+                    resultados[id]=previas[id]
+                else:
+                    resultados[id]=await ejecutar(id,funciones[id],nombres[id])
+    else:
+        for id,nombre in CONTROLES[1:]:
+            if id=="guarddog" and not incluir_guarddog:continue
+            resultados[id]=_prueba(nombre,"pendiente","No se ejecut? porque el control de manifiesto no fue concluyente.")
+    comprobaciones=[resultados[id] for id,_ in CONTROLES if id in resultados]
+    return {"estado":estado_controles(comprobaciones),"pruebas":comprobaciones,
+            "autenticacion":auth,"stack":tecnologias}
 
-    return {"estado": estado, "pruebas": comprobaciones, "autenticacion": auth, "stack":tecnologias}
 
-
-async def archivo(zip_bytes: bytes, progreso=None, *, incluir_guarddog=True):
+async def archivo(zip_bytes: bytes, progreso=None, *, incluir_guarddog=True, controles_a_ejecutar=None, pruebas_previas=None):
     from .. import workspace
     workspace.inicializar()
     with tempfile.TemporaryDirectory(prefix="repo-", dir=workspace.CUARENTENA) as d:
@@ -426,5 +559,8 @@ async def archivo(zip_bytes: bytes, progreso=None, *, incluir_guarddog=True):
         except FuenteNoAdmitida as exc:
             return _informe_no_admitida(exc)
         if not incluir_guarddog:
-            return await revisar(repo,progreso,incluir_guarddog=False)
-        return await revisar(repo,progreso) if progreso is not None else await revisar(repo)
+            reporte=await revisar(repo,progreso,incluir_guarddog=False,controles_a_ejecutar=controles_a_ejecutar,pruebas_previas=pruebas_previas)
+        else:
+            reporte=await revisar(repo,progreso,controles_a_ejecutar=controles_a_ejecutar,pruebas_previas=pruebas_previas) if progreso is not None else await revisar(repo,controles_a_ejecutar=controles_a_ejecutar,pruebas_previas=pruebas_previas)
+        destino=await asyncio.to_thread(destino_ui,repo)
+        return {**reporte,"destino_ui":destino} if destino else reporte

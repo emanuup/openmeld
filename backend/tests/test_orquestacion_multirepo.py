@@ -26,8 +26,13 @@ with tempfile.TemporaryDirectory() as d:
     archives={"a/base":host,"a/widget":mod,"a/incompatible":bad}
     def c(repo,sha,excluded=False):
         return {"repo":repo,"commit":sha*40,"licencia":"MIT","constructor":"Vite","rama":"main",
-                "excluido":excluded,"seguridad":{"estado":"sin_hallazgos"}}
+                "excluido":excluded,"licencia_veredicto":"aprobada","sugerida":True,
+                "calificacion":{"estado":"evaluada","puntos":65},"stack_compatibilidad":{"estado":"compatible"},
+                "evidencia_inspeccion":[{"id":"E1","repo":repo,"commit":sha*40,"ruta":"src/main.js","desde":1,"hasta":2}],
+                "seguridad":{"estado":"sin_hallazgos","sha256_fuente":"e"*64,
+                             "pruebas":[{"nombre":n,"estado":"ok"} for _,n in preflight.CONTROLES]}}
     rows=[c("a/base","a"),c("a/widget","b"),c("a/incompatible","c"),c("a/blocked","d",True)]
+    rows[-1]["seguridad"]={"estado":"bloqueado","pruebas":[{"nombre":"Antivirus","estado":"bloqueado","amenaza_confirmada":True,"detalle":"ClamAV: malware/virus confirmado por el antivirus."}]}
     def project(pid):
         return {"id":pid,"descripcion":"Base y componente web","status":"esperando_aprobacion","categoria":"general",
                 "conexion":{"sesion":sid,"proveedor":"codex","modelo":"fixture","revision":"fixture-revision"},
@@ -43,12 +48,83 @@ with tempfile.TemporaryDirectory() as d:
         assert put(["a/base"],{"X-Sesion":"sesion_fixture_00000002"}).status_code==404
         assert put(["a/blocked"]).status_code==422
         assert put(["a/no"]).status_code==422
+        # Solo navegación externa o amenazas impiden elegir. Una pantalla
+        # de acceso y la presencia de secretos ocultos no son malware.
+        z=project("policy")
+        z["candidatos"]=[
+            {**c("a/login","1"),"calificacion":{"estado":"pendiente"},"sugerida":False,
+             "evidencia_inspeccion":[{"posibles_credenciales":True}],
+             "seguridad":{"estado":"con_avisos","pruebas":[{"nombre":"Trivy","estado":"aviso","detalle":"Posibles secretos"}]}},
+            {**c("a/unknown","2"),"licencia":"NOASSERTION","licencia_veredicto":"excluida","excluido":True},
+            {**c("a/other","3"),"url":"https://github.com/other/project"},
+            {**c("a/mal","4"),"seguridad":{"estado":"bloqueado","pruebas":[{"nombre":"OpenSSF Malicious Packages","estado":"bloqueado","malware_confirmado":True}]}},
+            {**c("a/site","5"),"seguridad":{"estado":"sin_hallazgos","destino_ui":"externo"}},
+            {**c("a/error","6"),"seguridad":{"estado":"bloqueado","pruebas":[{"nombre":"Antivirus","estado":"bloqueado","detalle":"Defender: resultado de detecci?n o error; nombre de amenaza no verificable."}]}},
+            {**c("a/pua","6b"),"seguridad":{"estado":"bloqueado","pruebas":[{"nombre":"Antivirus","estado":"bloqueado","detalle":"ClamAV: detecci?n PUA no confirmada como malware."}]}},
+            {**c("a/virus","7"),"seguridad":{"estado":"bloqueado","pruebas":[{"nombre":"Antivirus","estado":"bloqueado","amenaza_confirmada":True,"detalle":"ClamAV: amenaza reportada por el antivirus."}]}},
+            {**c("a/vuln","8"),"seguridad":{"estado":"bloqueado","pruebas":[{"nombre":"Trivy","estado":"bloqueado","detalle":"Vulnerabilidades altas/cr?ticas"}]}},
+            {**c("a/guarddog","9"),"seguridad":{"estado":"con_avisos","pruebas":[{"nombre":"GuardDog","estado":"aviso","detalle":"Heur?stica"}]}},
+            {**c("a/unavailable","a"),"seguridad":{"estado":"pendiente","pruebas":[]}},
+            {**c("a/stack","b"),"stack_compatibilidad":{"estado":"incompatible","faltantes":["PostgreSQL"]}},
+            {**c("a/low","c"),"puntos":0,"calificacion":{"estado":"evaluada","puntos":0}},
+            {**c("a/gpl","d"),"licencia":"GPL-3.0-only","licencia_veredicto":"con_aviso","excluido":False},
+            {**c("a/credentials","f"),"seguridad":{"estado":"con_avisos","pruebas":[{"nombre":"Secretos","estado":"aviso","detalle":"Credenciales expuestas; deben ocultarse."}]}},
+            {**c("a/openssf-unclear","e"),"seguridad":{"estado":"bloqueado","pruebas":[{"nombre":"OpenSSF Malicious Packages","estado":"bloqueado","detalle":"Scanner result not conclusive"}]}}]
+        store._db["projects"]["policy"]=z
+        path="/api/projects/policy"
+        public=client.get(path).json()["candidatos"]
+        assert preflight._antivirus_malware_confirmado(["Win.Trojan.Agent-123"])
+        assert preflight._antivirus_malware_confirmado(["Virus:Win32/Test"])
+        assert not preflight._antivirus_malware_confirmado(["Win.PUA.Toolbar"])
+        assert not preflight._antivirus_malware_confirmado(["Win.Adware.Bundle"])
+        assert set(r["repo"] for r in public if r["bloqueo_seleccion"])=={"a/other","a/mal","a/virus","a/site"}
+        for source in ("a/other","a/mal","a/virus","a/site"):
+            assert client.put(path+"/selection",headers=h,json={"repos":["a/login",source]}).status_code==422
+        valid=["a/login","a/error","a/unknown","a/pua","a/vuln","a/guarddog","a/unavailable","a/stack","a/low","a/gpl","a/credentials","a/openssf-unclear"]
+        assert client.put(path+"/selection",headers=h,json={"repos":valid}).status_code==200
+        assert client.post(path+"/orchestration",headers=h).status_code==200
+        assert client.get(path).json()["seleccion"]==valid
+        # Every manually selected, non-blocked source reaches the planning boundary,
+        # including unknown-license and ambiguous-antivirus results.
+        assert [x["repo"] for x in o.seleccionar(store.get_project("policy"),valid,preparar_plan=True)]==valid
+        folder=Path(d)/"ui"
+        folder.mkdir()
+        page=folder/"login.tsx"
+        page.write_text('<input type="password"><a href="/home">Home</a><link href="https://cdn.example/site.css">')
+        assert preflight.destino_ui(folder) is None
+        for text in ('<a href="https://example.org/">','<form action="//example.org/login">'):
+            page.write_text(text)
+            assert preflight.destino_ui(folder) is None,text
+        page.write_text('window.location.href="https://example.org"')
+        assert preflight.destino_ui(folder)=="externo"
+        page.write_text('<meta http-equiv="refresh" content="0; url=https://example.org">')
+        assert preflight.destino_ui(folder)=="externo"
+        page.write_text('router.push("https://example.org/login")')
+        assert preflight.destino_ui(folder)=="externo"
+        page.write_text('<a href="https://github.com/a/login/issues">')
+        assert preflight.destino_ui(folder) is None
+        page.write_text('window.location.href="https://github.com/a/login/issues"')
+        assert preflight.destino_ui(folder)=="a/login"
+        for target,blocked in (("../inside",False),("../../outside",True)):
+            data=io.BytesIO()
+            with zipfile.ZipFile(data,"w") as archive:
+                entry=zipfile.ZipInfo("root/folder/link")
+                entry.external_attr=0o120777 << 16
+                archive.writestr(entry,target)
+            seg=asyncio.run(preflight.archivo(data.getvalue()))
+            if blocked:
+                assert seg["estado"]=="bloqueado"
+            else:
+                assert seg["estado"]!="bloqueado"
+            assert bool(preflight.bloqueo_seleccion({"repo":"a/repo","seguridad":seg}))==blocked
+        print("PASS UI credentials, manual selection, malware, virus, external URLs, symlinks, independent plan gates")
         assert put(["a/base","a/base"]).status_code==422
         # Selection count is determined by actual eligible sources, not a fixed quota.
         p3=project("p3")
         p3["candidatos"]=[c(f"a/repo{i}","a") for i in range(35)]
-        p3["candidatos"][0]["seguridad"]={"estado":"pendiente"}
+        p3["candidatos"].append({**c("a/pending","f"),"seguridad":{"estado":"pendiente"}})
         store._db["projects"]["p3"]=p3
+        assert client.put("/api/projects/p3/selection",headers=h,json={"repos":["a/pending"]}).status_code==200
         many=[x["repo"] for x in reversed(p3["candidatos"])]
         with patch.object(orquestador,"construir",new=AsyncMock()) as build,patch.object(o.github,"descargar",new=AsyncMock()) as fetch:
             assert client.put("/api/projects/p3/selection",headers=h,json={"repos":many}).status_code==200
@@ -56,7 +132,7 @@ with tempfile.TemporaryDirectory() as d:
             assert client.post("/api/projects/p3/orchestration",headers=h).status_code==200
             build.assert_not_awaited()
             fetch.assert_not_awaited()
-        print("35 candidates selected in exact user order, including pending for review, no installation or download")
+        print("36 candidates selected in exact user order, pending included, no installation or download")
         assert put(["a/base","a/widget"]).status_code==200
         assert client.get("/api/projects/p1").json()["seleccion"]==["a/base","a/widget"]
         assert client.post("/api/projects/p1/orchestration",headers=h).status_code==200

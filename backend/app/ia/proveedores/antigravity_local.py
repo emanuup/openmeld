@@ -91,6 +91,7 @@ class AntigravityLocal(ProveedorCLI):
         from .identidad_agy import consultar
         datos=await consultar(self,sid)
         if not datos and self._permiso(sid).is_file() and vinculo_cli.leer(self._vinculo(sid))==d:
+            await asyncio.sleep(0.5)
             datos=await consultar(self,sid)
         if not self._permiso(sid).is_file(): return None
         return vinculo_cli.comprobar(self._vinculo(sid),d,datos,permitir_sellado)
@@ -123,8 +124,14 @@ class AntigravityLocal(ProveedorCLI):
             return None
         d=vinculo_cli.leer(self._vinculo(sid))
         if not d or not d["huella"]: return None
+        cached = self._cache.get(sid)
+        if cached and cached[1] and cached[2]==d["revision"] and time.monotonic() - cached[0] < 15:
+            return d["revision"]
         try:
-            return await self._revision_identidad(sid,d)
+            rev = await self._revision_identidad(sid,d)
+            if rev == d["revision"]:
+                self._cache[sid] = (time.monotonic(), True, d["revision"])
+            return rev
         except (OSError,RuntimeError,ValueError,asyncio.TimeoutError):
             return None
 

@@ -18,6 +18,7 @@ export interface Pregunta { id: string; pregunta: string; ejemplo: string }
 export interface Criterio { nombre: string; ok: boolean; detalle: string }
 
 export interface Candidato {
+  bloqueo_seleccion?:string|null;
   repo: string;
   url: string;
   descripcion: string;
@@ -89,6 +90,18 @@ export interface InformeEjecucion {
   titulo:string;proyecto:string;estado:string;veredicto:string;nota:string;
   secciones:{titulo:string;nota:string;metricas:{nombre:string;valor:number|null}[];filas:{titulo:string;detalle:string;estado:string|null}[]}[];
 }
+export interface RevisionEvidencias {
+  id?:string;estado:"pendiente"|"en_curso"|"completada"|"interrumpida"|"desactualizada";
+  tipo?:string;iniciada_en?:string|null;completada_en?:string|null;vigente?:boolean;motivo?:string;
+  informe?:{
+    version:number;estado:string;veredicto:string;conclusion:string;fecha:string;
+    cobertura:Record<string,number>;
+    cobertura_por_control?:Record<string,{total:number;vigente:number;pendiente:number;vencido:number;bloqueado:number;no_ejecutado:number}>;
+    fuentes_reutilizadas:number;fuentes_revisadas:number;fuentes_sin_checkpoint:number;
+    consumo:{entrada:number;salida:number;llamadas:number;tokens:number;por_tarea:Record<string,{entrada:number;salida:number;llamadas:number}>};
+    contraste:string;motivo_interrupcion?:string|null;nota:string;validacion_ia?:{estado:"completada"|"error"|"en_curso"|"historica"|"no_ejecutada"|"fallida"|"interrumpida";decision:"continuar"|"revisar"|null;motivo:string;fuentes:string[];fecha?:string;fecha_original?:string;huella?:string}|null;
+  }|null;
+}
 
 export interface ProyectoResumen {
   id: string;
@@ -129,10 +142,13 @@ export interface FuenteRecomendada {
   seguridad:string; autenticacion?:Candidato["autenticacion"]; evidencias:NonNullable<Candidato["evidencia_inspeccion"]>;
 }
 export interface RecomendacionIA {
+  revisados?:number;
   estado:"lista"|"alternativas"|"sin_fuentes"|"pendiente"|"desactualizada"|"error";
   origen:"ia"|"controles"; version?:string; fecha?:string; motivo:string;
+  revision_informe?:{decision:"continuar"|"revisar";motivo:string;fuentes:string[]}|null;
   integracion?:string; pendientes?:string[]; orientacion?:string;
   base?:FuenteRecomendada|null; complementos?:FuenteRecomendada[];
+  descartes?:{repo:string;motivo:string}[];
 }
 export interface Proyecto {
   id: string;
@@ -143,6 +159,9 @@ export interface Proyecto {
   requisitos_confirmados?:boolean;
   proteccion_reintento?:boolean;
   proteccion_repetible?:boolean;
+  revalidacion_selectiva_disponible?:boolean;
+  dictamen_evidencias?:{estado:string;origen:string;mensaje:string;total:number;calificados:number;sin_calificar:number;concluyentes:number;pendientes:number;bloqueados:number;vigentes:number;por_contrastar:number;cobertura_por_control?:Record<string,{total:number;vigente:number;pendiente:number;vencido:number;bloqueado:number;no_ejecutado:number}>};
+  revision_evidencias?:RevisionEvidencias|null;
   investigacion_reintento?:boolean;
   investigacion_detener?:boolean;
   preguntas?: Pregunta[];
@@ -167,7 +186,11 @@ export interface Proyecto {
   motivo_calificacion?: string;
   recomendacion_ia?:RecomendacionIA;
   puede_generar_recomendacion?:boolean;
+  calificaciones_pendientes?:string[];
   fuentes_admisibles_recomendacion?:string[];
+  solo_complementos?:string[];
+  ampliacion_disponible?:{verificar:number;evaluar:number}|null;
+  resultado_ampliacion?:{mensaje:string;revisados:{repo:string;aporte:boolean;motivo?:string}[]}|null;
   base?: string;
   adaptacion?: { resumen: string; cambios: Cambio[]; vista_previa: Cambio[]; con_modelo: boolean; corregido?: boolean };
   validacion?: Resultado[];
@@ -325,7 +348,9 @@ export const api = {
   proyecto: (id: string) => pedir<Proyecto>(`/api/projects/${encodeURIComponent(id)}`,{cache:"no-store",signal:AbortSignal.timeout(15000)}),
   reintentarInvestigacion:(id:string)=>enviar(`/api/projects/${encodeURIComponent(id)}/investigation/retry`,{}),
   buscarAlternativas:(id:string,orientacion="")=>enviar(`/api/projects/${encodeURIComponent(id)}/investigation/alternatives`,{orientacion}),
-  recomendar:(id:string)=>enviar(`/api/projects/${encodeURIComponent(id)}/recommendation`,{}),
+  calificarPendientes:(id:string)=>enviar("/api/projects/"+encodeURIComponent(id)+"/assembly/explore?solo_calificar=true",{}),
+  explorarPiezas:(id:string)=>enviar(`/api/projects/${encodeURIComponent(id)}/assembly/explore`,{}),
+  recomendar:(id:string,forzar=false)=>enviar(`/api/projects/${encodeURIComponent(id)}/recommendation${forzar?"?forzar=true":""}`,{}),
   detenerInvestigacion:(id:string)=>enviar(`/api/projects/${encodeURIComponent(id)}/investigation/stop`,{}),
   reintentarProteccion:(id:string,repetir=false)=>enviar(`/api/projects/${encodeURIComponent(id)}/protection/retry${repetir?"?repetir=true":""}`,{}),
   responder: (id: string, respuestas: Record<string, string>, ajuste?: string) => enviar(`/api/projects/${id}/answers`, { respuestas, ...(ajuste ? {ajuste} : {}) }),

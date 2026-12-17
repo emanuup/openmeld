@@ -20,6 +20,9 @@ export default function OrquestacionProyecto({proyecto,alCambiar}:{proyecto:Proy
   const [ocupado,setOcupado]=useState(false);
   const [error,setError]=useState("");
   const plan=proyecto.plan_integracion;
+  const seleccion=proyecto.seleccion??[];
+  const fuentes=new Map(proyecto.candidatos?.map(c=>[c.repo,c]));
+  const permitidos=seleccion.filter(repo=>!fuentes.get(repo)?.bloqueo_seleccion);
   const principal={proveedor:proyecto.proveedor_ia??"",modelo:proyecto.modelo_ia??""};
   const incompleto=modo==="manual" && Object.values(roles).some(c=>!c.proveedor||!c.modelo);
   async function accion(fn:()=>Promise<unknown>){
@@ -39,9 +42,12 @@ export default function OrquestacionProyecto({proyecto,alCambiar}:{proyecto:Proy
     <div className="om-orq-box">
       <h3>Repositorios seleccionados</h3>
       <ul className="om-orq-list">
-        {(proyecto.seleccion??[]).map((repo,i)=><li key={repo}><span className="break-all">{repo}</span><span className="text-xs text-muted-foreground">{i===0?"Base principal":"Componente"}</span></li>)}
+        {seleccion.map((repo,i)=>{
+          const c=fuentes.get(repo);
+          const motivo=c?.bloqueo_seleccion||(c?.licencia_veredicto==="excluida"?"La licencia impide reutilizar el c\u00f3digo autom\u00e1ticamente.":c?.seguridad?.estado==="bloqueado"?"Hallazgo por resolver antes de reutilizar.":c?.seguridad?.estado==="pendiente"?"Diagn\u00f3stico pendiente; puedes continuar con el an\u00e1lisis.":"");
+          return <li key={repo}><span className="break-all">{repo}{motivo&&<small className="block text-amber-800">{motivo}</small>}</span><span className="text-xs text-muted-foreground">{i===0?"Base principal":"Componente"}</span></li>})}
       </ul>
-      <button type="button" className="om-btn-suave" disabled={ocupado} onClick={()=>void accion(()=>api.seleccion(proyecto.id,proyecto.seleccion??[]))}><ArrowLeft size={15}/> Cambiar selección</button>
+      <button type="button" className="om-btn-suave" disabled={ocupado} onClick={()=>void accion(()=>api.seleccion(proyecto.id,permitidos))}><ArrowLeft size={15}/> Cambiar selección</button>
     </div>
     <div className="om-orq-box">
       <h3>¿Cómo quieres que trabajen los agentes?</h3>
